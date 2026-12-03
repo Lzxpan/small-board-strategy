@@ -174,3 +174,55 @@ dialog p,.rules-copy{font-size:14px;line-height:1.65}
  .unit-pick{font-size:11px}
  .phase-steps{font-size:11px}
 }
+
+/* v0.1.2: one private, reviewable turn draft for both play modes */
+.turn-choice{display:grid;gap:12px}
+.turn-block{border:1px solid #3b4940;background:#18221d;border-radius:9px;padding:11px}
+.turn-block-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:9px}
+.turn-block-head b{font-size:13px;color:#edf2ec}
+.turn-block-head span{max-width:68%;font-size:11px;line-height:1.4;color:#a5b2a8;text-align:right}
+.move-options{grid-template-columns:repeat(3,minmax(0,1fr))}
+.move-options .action-btn{min-height:58px}
+.unit-select{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:9px 0}
+.unit-pick{justify-content:flex-start;text-align:left;min-width:0;line-height:1.35}
+.unit-pick>span:last-child{display:grid;gap:2px;min-width:0}
+.unit-pick small{font-size:10px;color:#92a096}
+.skill-picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.skill-picks .skill-btn{min-height:53px}
+.skill-picks #noSkill{grid-column:1/-1}
+.confirm-row{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid #526548;background:linear-gradient(100deg,#263528,#1b251f);border-radius:9px;padding:10px 11px}
+.confirm-row>div{display:grid;gap:3px;min-width:0}
+.confirm-row>div b{font-size:12px;color:#e7eee7}
+.confirm-row>div small{font-size:11px;line-height:1.4;color:#9eada1;overflow-wrap:anywhere}
+.confirm-row .primary-button{width:auto;flex:0 0 auto;min-width:132px;margin:0}
+.primary-button:disabled,.secondary-button:disabled{opacity:.4;cursor:not-allowed}
+.inline-button{border:0;background:none;color:var(--lime);font:inherit;font-size:12px;padding:3px;cursor:pointer}
+.cell.move-preview{background:#c5ee7240;box-shadow:inset 0 0 0 2px #d7f78b}
+.stone.ghost{opacity:.5;border-style:dashed;filter:saturate(.75)}
+.stone.withdrawing{opacity:.48;filter:grayscale(.8)}
+.cell.withdraw-preview:after{content:'撤回';position:absolute;z-index:4;bottom:1px;left:50%;transform:translateX(-50%);font-size:9px;white-space:nowrap;color:#fff;background:#9c5949;border-radius:4px;padding:1px 4px}
+.cell.skill-target .stone{outline:3px solid var(--rust);outline-offset:2px}
+.legal-dot{width:11px;height:11px;border-radius:50%;background:#d9f78b;box-shadow:0 0 0 4px #27352966}
+.online-status{overflow-wrap:anywhere}
+@media(max-width:680px){
+ .turn-choice{gap:9px}
+ .turn-block{padding:10px}
+ .turn-block-head b{font-size:13px}
+ .turn-block-head span{font-size:10px;max-width:62%}
+ .move-options{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .move-options .action-btn{padding:8px 5px;min-height:59px}
+ .move-options .action-btn b{font-size:12px}
+ .move-options .action-btn small{font-size:10px;line-height:1.3}
+ .unit-select{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .unit-pick{font-size:11px;padding:7px 6px}
+ .unit-pick small{font-size:10px}
+ .skill-picks{grid-template-columns:1fr}
+ .skill-picks .skill-btn{min-height:48px}
+ .skill-picks #noSkill{grid-column:auto}
+ .confirm-row{align-items:stretch;flex-direction:column}
+ .confirm-row .primary-button{width:100%;min-height:48px}
+}
+@media(max-width:370px){
+ .move-options{grid-template-columns:1fr}
+ .move-options .action-btn{min-height:48px}
+}
