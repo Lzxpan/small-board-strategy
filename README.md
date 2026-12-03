@@ -5,7 +5,7 @@
 ## 公開測試版
 
 - 遊戲網址：<https://lzxpan.github.io/small-board-strategy/>
-- 版本：**v0.1.0**
+- 版本：**v0.1.1**
 - 更新紀錄：[CHANGELOG.md](CHANGELOG.md)
 
 ## 對戰模式
