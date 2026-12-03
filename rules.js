@@ -6,7 +6,7 @@
   if (root) root.FangcunRules = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   const CONFIG = freeze({
-    gameVersion: 'v0.1.4',
+    gameVersion: 'v0.1.5',
     networkVersion: 'fc-rules-2',
     boardSize: 7,
     roundLimit: 24,
@@ -255,6 +255,7 @@
         afterMemberIds: nextRecords.map(item => item.memberIds),
         beforeAir: oldAir,
         afterAir: nextAir,
+        afterLiberties: nextRecords.map(item => item.libertyCoords.map(([x, y]) => pointLabel(x, y))),
         split: nextAir.length > 1,
         closesLastAir: oldAir === 1 && nextAir.includes(0),
       });
@@ -634,9 +635,9 @@
       if (intent.skill === 'heal') {
         const target = unitById(state, intent.targetId), amount = Math.min(configuredHeal(actor), maxHp(target) - target.hp);
         target.hp += amount;
-        appendLog(state, `${side === 'white' ? '白' : '黑'}方將軍 ${coord(actor)} 對${unitName(target)} ${coord(target)}施放整隊救援，恢復 ${amount} HP。`);
+        appendLog(state, `${side === 'white' ? '白' : '黑'}方將軍 ${coord(actor)} 對${unitName(target)} ${coord(target)}施放整隊救援，恢復 ${amount} HP；技能費 −${config.cost} 士氣。`);
       } else {
-        appendLog(state, `${side === 'white' ? '白' : '黑'}方${config.name}：${unitName(actor)} ${coord(actor)}。`);
+        appendLog(state, `${side === 'white' ? '白' : '黑'}方${config.name}：${unitName(actor)} ${coord(actor)}；技能費 −${config.cost} 士氣。`);
       }
     }
     const candidates = surroundCandidates(state), preHp = new Map(state.units.filter(onBoard).map(unit => [unit.id, unit.hp]));

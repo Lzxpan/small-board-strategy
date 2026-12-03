@@ -38,6 +38,13 @@ test('uses one centralized rules configuration and a new rules protocol version'
   ]);
 });
 
+test('the initial page footer version matches the game rules version', () => {
+  const packageInfo = JSON.parse(fs.readFileSync(path.join(__dirname, '../package.json'), 'utf8'));
+  const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
+  assert.equal(packageInfo.version, Rules.CONFIG.gameVersion.replace(/^v/, ''));
+  assert.ok(html.includes(`id="appVersion">${Rules.CONFIG.gameVersion}</b>`));
+});
+
 test('A remains the official profile and B/C change only the requested surround and skill values', () => {
   assert.deepEqual(
     [Rules.settingsFor(Rules.createState()).surroundMoralePerUnit, Rules.settingsFor(Rules.createState()).surroundMoraleCap],
@@ -142,6 +149,20 @@ test('placement preview identifies a last-liberty closure and scoring ceiling wi
   assert.doesNotMatch(JSON.stringify(Rules.publicSnapshot(later)), /actorId|targetId|skillIntent/);
 });
 
+test('placement preview shows the surviving shared air coordinate of a joined friendly chain', () => {
+  const state = scenario({ round: 3, units: [
+    { owner: 'white', type: 'shield', x: 0, y: 0 },
+    { owner: 'black', type: 'shield', x: 2, y: 0 },
+    { owner: 'black', type: 'shield', x: 1, y: 1 },
+  ] });
+  const before = JSON.stringify(state);
+  const preview = Rules.analyzeMovePreview(state, 'white', { kind: 'deploy', unitType: 'shield', x: 1, y: 0 });
+  const joined = preview.changedChains.find(chain => chain.owner === 'white' && chain.anchor === 'A1');
+  assert.deepEqual(joined.afterAir, [1]);
+  assert.deepEqual(joined.afterLiberties, [['A2']]);
+  assert.equal(JSON.stringify(state), before);
+});
+
 test('same-board replay branches contrast a kill, a scored surround, and a defensive liberty', () => {
   const fixture = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/tactical-paths-v0.1.4.json'), 'utf8'));
   for (const branch of fixture.branches) {
@@ -158,6 +179,31 @@ test('same-board replay branches contrast a kill, a scored surround, and a defen
     assert.equal(surroundIncome, branch.expected.surroundIncome, branch.name);
     if (branch.name === '防守接氣') assert.ok(Rules.liberties(state, Rules.group(state, target)) > 0);
   }
+});
+
+test('replays the v0.1.4 13-round move list with its corrected terminal morale', () => {
+  const fixture = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/13-round-black-100-v0.1.4.json'), 'utf8'));
+  const state = Rules.createState({ profile: fixture.profile, first: 'white', morale: fixture.startingMorale });
+  const moveFor = ([square, unitType]) => {
+    const x = square.charCodeAt(0) - 65, y = Number(square.slice(1)) - 1;
+    return { kind: 'deploy', unitType, x, y };
+  };
+  for (const [index, entry] of fixture.rounds.entries()) {
+    const expectedOrder = index % 2 ? ['black', 'white'] : ['white', 'black'];
+    assert.deepEqual(state.order, expectedOrder, `round ${index + 1} turn order`);
+    for (const side of state.order) confirm(state, side, moveFor(entry[side]));
+    const result = Rules.resolveRound(state, {});
+    assert.equal(result.ok, true, `round ${index + 1}`);
+    const expected = index === fixture.rounds.length - 1 ? fixture.expectedFinal : entry.morale;
+    assert.deepEqual([state.morale.white, state.morale.black], expected, `round ${index + 1} morale`);
+    if (index < fixture.rounds.length - 1) assert.equal(state.done, false, `round ${index + 1} should continue`);
+  }
+  assert.equal(state.done, true);
+  assert.equal(state.result.winner, 'black');
+  assert.equal(state.round, 13);
+  assert.deepEqual([state.morale.white, state.morale.black], fixture.expectedFinal);
+  assert.notDeepEqual(fixture.expectedFinal, fixture.originallyReportedFinal,
+    'the originally reported 1:100 terminal score conflicts with the specified moves and rules');
 });
 
 test('regression: D4 white spear and D5 black shield settle at 8/10 and 11/14', () => {
