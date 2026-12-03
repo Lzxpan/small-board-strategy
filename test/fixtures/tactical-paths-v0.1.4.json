@@ -1,0 +1,37 @@
+{
+  "description": "Three legal branches from one identical public board. Tactical illustration, not a full-game/browser result.",
+  "profile": "A",
+  "round": 6,
+  "first": "white",
+  "morale": { "white": 95, "black": 50 },
+  "units": [
+    { "owner": "black", "type": "shield", "x": 0, "y": 0, "hp": 9, "enteredRound": 4 },
+    { "owner": "white", "type": "shield", "x": 1, "y": 0, "hp": 14, "enteredRound": 4 }
+  ],
+  "branches": [
+    {
+      "name": "擊殺短線",
+      "moves": {
+        "white": { "kind": "deploy", "unitType": "spear", "x": 0, "y": 1 },
+        "black": { "kind": "skip" }
+      },
+      "expected": { "winner": null, "whiteMorale": 98, "blackMorale": 45, "targetAlive": false, "surroundIncome": 0 }
+    },
+    {
+      "name": "放棄擊殺、封氣",
+      "moves": {
+        "white": { "kind": "deploy", "unitType": "shield", "x": 0, "y": 1 },
+        "black": { "kind": "skip" }
+      },
+      "expected": { "winner": "white", "whiteMorale": 100, "blackMorale": 50, "targetAlive": true, "targetHp": 2, "surroundIncome": 5 }
+    },
+    {
+      "name": "防守接氣",
+      "moves": {
+        "white": { "kind": "deploy", "unitType": "shield", "x": 2, "y": 0 },
+        "black": { "kind": "deploy", "unitType": "shield", "x": 0, "y": 1 }
+      },
+      "expected": { "winner": null, "whiteMorale": 95, "blackMorale": 50, "targetAlive": true, "surroundIncome": 0 }
+    }
+  ]
+}

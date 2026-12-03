@@ -6,7 +6,7 @@
   if (root) root.FangcunRules = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   const CONFIG = freeze({
-    gameVersion: 'v0.1.3',
+    gameVersion: 'v0.1.4',
     networkVersion: 'fc-rules-2',
     boardSize: 7,
     roundLimit: 24,
@@ -44,6 +44,31 @@
     generalWithdrawal: true,
   });
 
+  function makeProfile(overrides = {}) {
+    const costs = overrides.skillCosts || {};
+    const skills = Object.fromEntries(Object.entries(CONFIG.skills).map(([key, skill]) => [
+      key, { ...skill, cost: costs[key] ?? skill.cost },
+    ]));
+    const { skillCosts, ...publicOverrides } = overrides;
+    return freeze({ ...CONFIG, ...publicOverrides, profileId: overrides.profileId || 'A', skills });
+  }
+
+  const PROFILES = freeze({
+    A: CONFIG,
+    B: makeProfile({ profileId: 'B', surroundMoralePerUnit: 7, surroundMoraleCap: 14 }),
+    C: makeProfile({ profileId: 'C', surroundMoralePerUnit: 7, surroundMoraleCap: 14,
+      skillCosts: { charge: 6, guard: 5, heal: 6 } }),
+  });
+  const AI_STYLES = freeze({
+    balanced: { pressure: 1, rescue: 1, combat: 1, spear: 0, shield: 0, skills: 0.45 },
+    spearRush: { pressure: 1.2, rescue: 0.75, combat: 1.45, spear: 1.8, shield: -0.1, skills: 0.4 },
+    shieldDefense: { pressure: 0.8, rescue: 1.45, combat: 0.85, spear: -0.2, shield: 1.35, skills: 0.5 },
+    surround: { pressure: 2.1, rescue: 1, combat: 0.85, spear: 0.15, shield: 0.25, skills: 0.45 },
+    rescueCounter: { pressure: 0.85, rescue: 1.5, combat: 1.35, spear: 0.25, shield: 0.2, skills: 0.5 },
+    conserveSkills: { pressure: 1, rescue: 1.1, combat: 1, spear: 0, shield: 0, skills: 1.1 },
+  });
+  const settingsFor = state => PROFILES[state?.profile] || CONFIG;
+
   const SIDES = ['white', 'black'];
   const DELTAS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
   const other = side => side === 'white' ? 'black' : 'white';
@@ -63,13 +88,15 @@
     return mode === 'online' ? 'online' : 'vs-ai';
   }
 
-  function createState({ mode = 'vs-ai', round = 1, first = 'white', morale, gameId = null } = {}) {
+  function createState({ mode = 'vs-ai', round = 1, first = 'white', morale, gameId = null, profile = 'A' } = {}) {
+    const matchMode = normalizeMode(mode);
     const opening = validSide(first) ? first : 'white';
     return {
       rulesVersion: CONFIG.networkVersion,
       gameId,
       actionIds: [],
-      matchMode: normalizeMode(mode),
+      matchMode,
+      profile: matchMode === 'online' ? 'A' : (PROFILES[profile] ? profile : 'A'),
       units: [],
       morale: { white: morale?.white ?? CONFIG.startingMorale, black: morale?.black ?? CONFIG.startingMorale },
       reserve: { white: [], black: [] },
@@ -150,6 +177,10 @@
   }
 
   function liberties(state, members) {
+    return libertyPoints(state, members).size;
+  }
+
+  function libertyPoints(state, members) {
     const points = new Set();
     for (const unit of members) {
       if (!onBoard(unit)) continue;
@@ -158,7 +189,122 @@
         if (inside(x, y) && !boardUnitAt(state, x, y)) points.add(`${x},${y}`);
       }
     }
-    return points.size;
+    return points;
+  }
+
+  function chainRecords(state) {
+    const seen = new Set(), records = [];
+    for (const unit of state.units.filter(onBoard)) {
+      if (seen.has(unit.id)) continue;
+      const members = group(state, unit);
+      for (const member of members) seen.add(member.id);
+      const libertyKeys = libertyPoints(state, members);
+      const libertyCoords = [...libertyKeys].map(point => point.split(',').map(Number))
+        .sort((a, b) => a[1] - b[1] || a[0] - b[0]);
+      const orderedMembers = [...members].sort((a, b) => a.y - b.y || a.x - b.x);
+      records.push({
+        owner: unit.owner,
+        members: orderedMembers,
+        memberIds: orderedMembers.map(member => member.id),
+        libertyKeys,
+        libertyCoords,
+        libertyCount: libertyKeys.size,
+        anchor: orderedMembers[0],
+      });
+    }
+    return records;
+  }
+
+  function pointLabel(x, y) { return `${String.fromCharCode(65 + x)}${y + 1}`; }
+
+  function analyzeProjectedMove(state, side, move, projected) {
+    const before = chainRecords(state), after = chainRecords(projected);
+    const afterByUnit = new Map();
+    for (const record of after) for (const id of record.memberIds) afterByUnit.set(id, record);
+    const changedChains = [], affectedUnitIds = new Set(), affectedPoints = new Set();
+    const moveUnit = move?.kind === 'withdraw' ? unitById(state, move.unitId) : null;
+    const moveX = move?.kind === 'deploy' ? Number(move.x) : moveUnit?.x;
+    const moveY = move?.kind === 'deploy' ? Number(move.y) : moveUnit?.y;
+    for (const record of before) {
+      const descendants = new Map();
+      for (const id of record.memberIds) {
+        const next = afterByUnit.get(id);
+        if (next) descendants.set(next.memberIds.join(','), next);
+      }
+      const nextRecords = [...descendants.values()];
+      const oldAir = record.libertyCount;
+      const nextAir = nextRecords.map(item => item.libertyCount);
+      const touchesMove = Number.isInteger(moveX) && Number.isInteger(moveY)
+        && (record.members.some(member => Math.abs(member.x - moveX) + Math.abs(member.y - moveY) === 1)
+          || record.libertyKeys.has(`${moveX},${moveY}`)
+          || (moveUnit && record.memberIds.includes(moveUnit.id)));
+      const changedAir = nextAir.length !== 1 || nextAir[0] !== oldAir;
+      if (!touchesMove && !changedAir) continue;
+      for (const member of record.members) {
+        affectedUnitIds.add(member.id);
+        affectedPoints.add(`${member.x},${member.y}`);
+      }
+      for (const next of nextRecords) for (const member of next.members) {
+        affectedUnitIds.add(member.id);
+        affectedPoints.add(`${member.x},${member.y}`);
+      }
+      changedChains.push({
+        owner: record.owner,
+        anchor: pointLabel(record.anchor.x, record.anchor.y),
+        memberIds: record.memberIds,
+        afterMemberIds: nextRecords.map(item => item.memberIds),
+        beforeAir: oldAir,
+        afterAir: nextAir,
+        split: nextAir.length > 1,
+        closesLastAir: oldAir === 1 && nextAir.includes(0),
+      });
+    }
+    for (const record of after) {
+      if (record.owner === side || record.libertyCount !== 0) continue;
+      const directTargets = record.members.filter(member => hasContact(projected, member));
+      if (!directTargets.length) continue;
+      for (const member of record.members) affectedUnitIds.add(member.id);
+      for (const member of record.members) affectedPoints.add(`${member.x},${member.y}`);
+    }
+    const zeroAirGroups = after.filter(record => record.owner !== side && record.libertyCount === 0)
+      .map(record => {
+        const targets = record.members.filter(member => hasContact(projected, member));
+        const alreadyScored = targets.filter(member => member.scoredBy[side]).length;
+        const unscored = targets.filter(member => !member.scoredBy[side]).length;
+        return {
+          anchor: pointLabel(record.anchor.x, record.anchor.y),
+          memberIds: record.memberIds,
+          memberCount: record.members.length,
+          directContactCount: targets.length,
+          alreadyScored,
+          unscored,
+        };
+      }).filter(record => record.directContactCount > 0);
+    const rules = settingsFor(state);
+    const alreadyScored = zeroAirGroups.reduce((sum, record) => sum + record.alreadyScored, 0);
+    const unscored = zeroAirGroups.reduce((sum, record) => sum + record.unscored, 0);
+    return {
+      move: { ...move },
+      changedChains,
+      affectedUnitIds: [...affectedUnitIds],
+      affectedPoints: [...affectedPoints],
+      zeroAirUnitIds: after.filter(record => record.owner !== side && record.libertyCount === 0)
+        .flatMap(record => record.members.filter(member => hasContact(projected, member)).map(member => member.id)),
+      zeroAirGroups,
+      surround: {
+        perUnit: rules.surroundMoralePerUnit,
+        cap: rules.surroundMoraleCap,
+        alreadyScored,
+        unscored,
+        maximumMorale: Math.min(unscored * rules.surroundMoralePerUnit, rules.surroundMoraleCap),
+      },
+      opponentConfirmed: !!state.confirmations[other(side)],
+    };
+  }
+
+  function analyzeMovePreview(state, side, move) {
+    const projected = projectMove(state, side, move);
+    return projected ? analyzeProjectedMove(state, side, move, projected) : null;
   }
 
   function isLegalPlacement(state, side, x, y) {
@@ -203,6 +349,7 @@
   }
 
   function validateMove(state, side, move) {
+    const rules = settingsFor(state);
     const normalized = normalizeMove(move);
     if (!normalized) return { ok: false, reason: '無效的佈陣動作。' };
     if (state.done || state.phase !== 'turn') return { ok: false, reason: '目前不能佈陣。' };
@@ -210,8 +357,8 @@
     if (normalized.kind === 'skip') return { ok: true, move: normalized };
     if (normalized.kind === 'withdraw') {
       const general = generalOf(state, side);
-      if (!CONFIG.generalWithdrawal || !general || general.inReserve || !onBoard(general) || general.id !== normalized.unitId) return { ok: false, reason: '只有己方在場將軍可以撤回。' };
-      if (state.morale[side] - CONFIG.withdrawalCost < CONFIG.minimumMorale) return { ok: false, reason: '撤回將軍後士氣至少須保留 1。' };
+      if (!rules.generalWithdrawal || !general || general.inReserve || !onBoard(general) || general.id !== normalized.unitId) return { ok: false, reason: '只有己方在場將軍可以撤回。' };
+      if (state.morale[side] - rules.withdrawalCost < rules.minimumMorale) return { ok: false, reason: '撤回將軍後士氣至少須保留 1。' };
       return { ok: true, move: normalized };
     }
     if (!isLegalPlacement(state, side, normalized.x, normalized.y)) return { ok: false, reason: '該位置不可部署。' };
@@ -241,7 +388,8 @@
     const reserve = reservedGeneral(state, side);
     if (reserve) for (const point of placements) moves.push({ kind: 'deploy', unitId: reserve.id, unitType: 'general', ...point });
     const general = generalOf(state, side);
-    if (general && onBoard(general) && state.morale[side] - CONFIG.withdrawalCost >= CONFIG.minimumMorale) moves.push({ kind: 'withdraw', unitId: general.id });
+    const rules = settingsFor(state);
+    if (general && onBoard(general) && state.morale[side] - rules.withdrawalCost >= rules.minimumMorale) moves.push({ kind: 'withdraw', unitId: general.id });
     return moves;
   }
 
@@ -251,6 +399,7 @@
   }
 
   function applyTurn(state, side, move, { actionId, commitment = null } = {}) {
+    const rules = settingsFor(state);
     if (!actionId || typeof actionId !== 'string' || actionId.length > 128) return { ok: false, reason: '缺少有效動作 ID。' };
     if (!Array.isArray(state.actionIds)) state.actionIds = [];
     if (state.actionIds.includes(actionId)) return { ok: false, reason: '重複動作 ID。' };
@@ -266,8 +415,8 @@
       unit.x = -1;
       unit.y = -1;
       if (!state.reserve[side].includes(unit.id)) state.reserve[side].push(unit.id);
-      state.morale[side] -= CONFIG.withdrawalCost;
-      appendLog(state, `${actorName}從 ${from} 撤回將軍，士氣 -${CONFIG.withdrawalCost}。`);
+      state.morale[side] -= rules.withdrawalCost;
+      appendLog(state, `${actorName}從 ${from} 撤回將軍，士氣 -${rules.withdrawalCost}。`);
     } else if (normalized.kind === 'deploy') {
       if (normalized.unitId !== undefined) {
         const unit = state.units.find(item => item.id === normalized.unitId);
@@ -316,11 +465,12 @@
   }
 
   function canUseSkill(state, side, rawIntent) {
+    const rules = settingsFor(state);
     const intent = normalizeSkill(rawIntent);
-    if (!intent || !validSide(side) || !CONFIG.skills[intent.skill]) return false;
-    const skill = CONFIG.skills[intent.skill], actor = unitById(state, intent.actorId);
+    if (!intent || !validSide(side) || !rules.skills[intent.skill]) return false;
+    const skill = rules.skills[intent.skill], actor = unitById(state, intent.actorId);
     if (!actor || actor.owner !== side || !onBoard(actor) || actor.enteredRound >= state.round || actor.type !== skill.unitType) return false;
-    if (state.morale[side] - skill.cost < CONFIG.minimumMorale) return false;
+    if (state.morale[side] - skill.cost < rules.minimumMorale) return false;
     if (intent.skill !== 'heal') return intent.targetId === undefined;
     const target = unitById(state, intent.targetId);
     return !!target && target.id !== actor.id && target.owner === side && onBoard(target) && target.enteredRound < state.round && target.hp < maxHp(target)
@@ -345,6 +495,7 @@
   function hasContact(state, unit) { return neighbors(state, unit).some(adjacent => adjacent.owner !== unit.owner); }
 
   function validatedSkills(state, intents, appendMessages = true) {
+    const rules = settingsFor(state);
     const valid = { white: null, black: null };
     for (const side of SIDES) {
       const intent = normalizeSkill(intents?.[side]);
@@ -355,7 +506,7 @@
       }
       const actor = unitById(state, intent.actorId);
       if (intent.skill !== 'heal' && !hasContact(state, actor)) {
-        if (appendMessages) appendLog(state, `${side === 'white' ? '白' : '黑'}方${CONFIG.skills[intent.skill].name}無接敵，未發動且不扣士氣。`);
+        if (appendMessages) appendLog(state, `${side === 'white' ? '白' : '黑'}方${rules.skills[intent.skill].name}無接敵，未發動且不扣士氣。`);
         continue;
       }
       valid[side] = intent;
@@ -364,15 +515,16 @@
   }
 
   function combatSnapshot(state, intents = {}) {
+    const rules = settingsFor(state);
     const valid = validatedSkills(state, intents, false), boosts = new Map(), guards = new Map();
     const moraleForAttack = { ...state.morale };
     for (const side of SIDES) {
       const intent = valid[side];
       if (!intent) continue;
       const actor = unitById(state, intent.actorId);
-      if (intent.skill === 'charge') boosts.set(actor.id, CONFIG.skills.charge.attackBonus);
-      if (intent.skill === 'guard') guards.set(actor.id, CONFIG.skills.guard.defenseBonus);
-      moraleForAttack[side] -= CONFIG.skills[intent.skill].cost;
+      if (intent.skill === 'charge') boosts.set(actor.id, rules.skills.charge.attackBonus);
+      if (intent.skill === 'guard') guards.set(actor.id, rules.skills.guard.defenseBonus);
+      moraleForAttack[side] -= rules.skills[intent.skill].cost;
     }
     const incoming = new Map(), adjacentAttackers = new Map(), flankBonus = new Map(), attackShares = new Map(), attackTotals = new Map();
     const active = state.units.filter(onBoard);
@@ -380,7 +532,7 @@
       const attackers = neighbors(state, target).filter(unit => unit.owner !== target.owner);
       adjacentAttackers.set(target.id, attackers.length);
       const count = Math.min(4, attackers.length);
-      flankBonus.set(target.id, attackers.length > 1 ? CONFIG.flankBonusByAdjacentAttackers[count] || 0 : 0);
+      flankBonus.set(target.id, attackers.length > 1 ? rules.flankBonusByAdjacentAttackers[count] || 0 : 0);
     }
     for (const unit of active) {
       const foes = neighbors(state, unit).filter(adjacent => adjacent.owner !== unit.owner);
@@ -388,7 +540,7 @@
       const allies = neighbors(state, unit).filter(adjacent => adjacent.owner === unit.owner).length;
       const ownGroup = group(state, unit), air = liberties(state, ownGroup);
       const attackValue = Math.max(1, attack(unit) + Math.min(2, allies) + (air === 1 ? -1 : air === 0 ? -2 : 0)
-        + (boosts.get(unit.id) || 0) + (moraleForAttack[unit.owner] >= CONFIG.attackMoraleThreshold ? 1 : 0));
+        + (boosts.get(unit.id) || 0) + (moraleForAttack[unit.owner] >= rules.attackMoraleThreshold ? 1 : 0));
       const orderedFoes = [...foes].sort((a, b) => a.hp - b.hp || a.y - b.y || a.x - b.x);
       const each = Math.floor(attackValue / orderedFoes.length), remainder = attackValue % orderedFoes.length;
       orderedFoes.forEach((foe, index) => {
@@ -422,7 +574,7 @@
       if (liberties(state, members) !== 0) continue;
       for (const member of members) {
         const scorer = other(member.owner);
-        if (!member.scoredBy[scorer] && hasContact(state, member)) result[scorer].push(member.id);
+        if (hasContact(state, member)) result[scorer].push({ id: member.id, scored: !!member.scoredBy[scorer] });
       }
     }
     return result;
@@ -467,15 +619,16 @@
 
   function resolveRound(state, intents = {}) {
     if (state.done || state.phase !== 'reveal' || !state.confirmations.white || !state.confirmations.black) return { ok: false, reason: '雙方尚未確認本手。' };
+    const rules = settingsFor(state);
     const withdrawalCost = Object.fromEntries(SIDES.map(side => [
-      side, state.confirmations[side]?.move?.kind === 'withdraw' ? CONFIG.withdrawalCost : 0,
+      side, state.confirmations[side]?.move?.kind === 'withdraw' ? rules.withdrawalCost : 0,
     ]));
     const skills = validatedSkills(state, intents, true), delta = { white: 0, black: 0 }, combat = combatSnapshot(state, skills);
     const skillCost = { white: 0, black: 0 };
     for (const side of SIDES) {
       const intent = skills[side];
       if (!intent) continue;
-      const actor = unitById(state, intent.actorId), config = CONFIG.skills[intent.skill];
+      const actor = unitById(state, intent.actorId), config = rules.skills[intent.skill];
       delta[side] -= config.cost;
       skillCost[side] += config.cost;
       if (intent.skill === 'heal') {
@@ -519,20 +672,25 @@
       if (unit.level > oldLevel) appendLog(state, `將軍 ${coord(unit)}升至 Lv.${unit.level + 1}，戰功 ${unit.experience}。`);
     }
     for (const side of SIDES) {
-      const targets = [...new Set(candidates[side])].filter(id => {
-        const unit = unitById(state, id);
-        return unit && unit.alive && unit.hp > 0 && !unit.inReserve && !killedIds.has(id);
-      });
-      let remaining = CONFIG.surroundMoraleCap;
-      for (const id of targets) {
-        const unit = unitById(state, id);
+      let remaining = rules.surroundMoraleCap;
+      for (const candidate of candidates[side]) {
+        const unit = unitById(state, candidate.id);
+        if (!unit || unit.inReserve) continue;
+        if (killedIds.has(candidate.id) || !unit.alive || unit.hp <= 0) {
+          appendLog(state, `${side === 'white' ? '白' : '黑'}方包圍目標${unitName(unit)} ${coord(unit)}本輪陣亡；本輪只計擊殺，不計包圍分。`);
+          continue;
+        }
+        if (candidate.scored || unit.scoredBy[side]) {
+          appendLog(state, `${side === 'white' ? '白' : '黑'}方包圍目標${unitName(unit)} ${coord(unit)}已計過分，不重複得分。`);
+          continue;
+        }
         unit.scoredBy[side] = true;
-        const award = Math.min(CONFIG.surroundMoralePerUnit, remaining);
+        const award = Math.min(rules.surroundMoralePerUnit, remaining);
         remaining -= award;
         delta[side] += award;
         appendLog(state, award
-          ? `${side === 'white' ? '白' : '黑'}方包圍${unitName(unit)} ${coord(unit)}，士氣 +${award}。`
-          : `${side === 'white' ? '白' : '黑'}方包圍計分封頂：${unitName(unit)} ${coord(unit)}已記錄。`);
+          ? `${side === 'white' ? '白' : '黑'}方包圍得分：${unitName(unit)} ${coord(unit)}，士氣 +${award}。`
+          : `${side === 'white' ? '白' : '黑'}方包圍計分已達每輪上限：${unitName(unit)} ${coord(unit)}已標記為已計分。`);
       }
     }
     const moraleBreakdown = {};
@@ -623,10 +781,40 @@
     return value;
   }
 
-  function quickMoveScore(state, side, move) {
-    const next = projectMove(state, side, move);
-    if (!next) return -Infinity;
-    return scorePosition(next, side);
+  function moveTactics(state, side, projected, preview) {
+    let pressure = 0, rescue = 0;
+    for (const chain of preview.changedChains) {
+      const after = chain.afterAir;
+      if (!after.length) continue;
+      if (chain.owner !== side) {
+        const lostAir = Math.max(0, chain.beforeAir - Math.min(...after));
+        pressure += lostAir * 0.65;
+        if (chain.closesLastAir) {
+          const target = preview.zeroAirGroups.find(groupInfo => groupInfo.anchor === chain.anchor);
+          pressure += 2 + Math.min(2, (target?.unscored || 0) * 0.45);
+        }
+      } else {
+        const bestAir = Math.max(...after);
+        if (chain.beforeAir <= 1 && bestAir > chain.beforeAir) rescue += 2.5 + (bestAir - chain.beforeAir) * 0.8;
+        else if (bestAir > chain.beforeAir) rescue += Math.min(2, bestAir - chain.beforeAir) * 0.4;
+      }
+    }
+    let combatValue = 0;
+    if (hasBoardContact(projected)) {
+      const combat = combatSnapshot(projected, {});
+      for (const unit of projected.units.filter(onBoard)) {
+        const damage = combat.damage.get(unit.id) || 0;
+        if (!damage) continue;
+        const sign = unit.owner === side ? -1 : 1;
+        const inflicted = Math.min(unit.hp, damage);
+        combatValue += sign * inflicted * 0.55;
+        if (damage >= unit.hp) {
+          const stats = CONFIG.units[unit.type];
+          combatValue += sign * ((stats.moraleOnDeath || 0) + (stats.moraleOnKill || 8)) * 0.3;
+        }
+      }
+    }
+    return { pressure, rescue, combat: combatValue, total: pressure + rescue + combatValue };
   }
 
   function hasBoardContact(state) {
@@ -639,9 +827,19 @@
 
   function sameMove(left, right) { return JSON.stringify(left) === JSON.stringify(right); }
 
-  function rankedMoves(state, side, limit) {
-    const scored = listLegalMoves(state, side).map(move => ({ move, score: quickMoveScore(state, side, move) }))
-      .sort((a, b) => b.score - a.score);
+  function rankedMoves(state, side, limit, style = AI_STYLES.balanced) {
+    const scored = listLegalMoves(state, side).map(move => {
+      const projected = projectMove(state, side, move);
+      if (!projected) return { move, score: -Infinity, tactics: { pressure: 0, rescue: 0, combat: 0 } };
+      const preview = analyzeProjectedMove(state, side, move, projected);
+      const tactics = moveTactics(state, side, projected, preview);
+      const typeBias = move.kind === 'deploy'
+        ? (move.unitType === 'spear' ? style.spear : move.unitType === 'shield' ? style.shield : 0)
+        : 0;
+      const score = scorePosition(projected, side) + tactics.pressure * style.pressure
+        + tactics.rescue * style.rescue + tactics.combat * style.combat + typeBias;
+      return { move, score, tactics };
+    }).sort((a, b) => b.score - a.score);
     let selected;
     if (scored.length && isOpeningPosition(state)) {
       const threshold = scored[0].score - CONFIG.ai.openingNearTieMargin;
@@ -666,7 +864,16 @@
       }
       selected = selected.slice(0, Math.min(limit, CONFIG.ai.openingCandidateCount));
     } else {
-      selected = scored.slice(0, limit).map(item => item.move);
+      const add = move => { if (move && !selected.some(item => sameMove(item, move))) selected.push(move); };
+      selected = scored.slice(0, Math.max(0, limit - 3)).map(item => item.move);
+      for (const metric of ['pressure', 'rescue', 'combat']) {
+        const tactical = scored.filter(item => item.tactics[metric] > 0).sort((a, b) => b.tactics[metric] - a.tactics[metric] || b.score - a.score)[0];
+        add(tactical?.move);
+      }
+      for (const item of scored) {
+        if (selected.length >= limit) break;
+        add(item.move);
+      }
     }
     for (const kind of ['skip', 'withdraw']) {
       const special = scored.find(item => item.move.kind === kind)?.move;
@@ -677,19 +884,19 @@
     return selected;
   }
 
-  function skillValue(state, side, intent) {
+  function skillValue(state, side, intent, style = AI_STYLES.balanced) {
     if (!intent) return 0;
-    const unit = unitById(state, intent.actorId), skill = CONFIG.skills[intent.skill];
+    const unit = unitById(state, intent.actorId), skill = settingsFor(state).skills[intent.skill];
     if (!unit || !skill) return -1000;
     let benefit = 0;
     if (intent.skill === 'heal') benefit = Math.min(configuredHeal(unit), maxHp(unit) - unitById(state, intent.targetId).hp) * 1.6;
     else if (intent.skill === 'charge') benefit = hasContact(state, unit) ? 3.5 : 0.2;
     else if (intent.skill === 'guard') benefit = hasContact(state, unit) ? Math.min(3, neighbors(state, unit).filter(adjacent => adjacent.owner !== side).length * 2.5) : 0.2;
-    return benefit - skill.cost * 0.45;
+    return benefit - skill.cost * style.skills;
   }
 
-  function rankedSkills(state, side, limit) {
-    const ranked = listSkillChoices(state, side).map(skill => ({ skill, score: skillValue(state, side, skill) }))
+  function rankedSkills(state, side, limit, style = AI_STYLES.balanced) {
+    const ranked = listSkillChoices(state, side).map(skill => ({ skill, score: skillValue(state, side, skill, style) }))
       .sort((a, b) => b.score - a.score).slice(0, limit).map(item => item.skill);
     if (!ranked.includes(null)) ranked[ranked.length - 1] = null;
     return ranked;
@@ -706,36 +913,69 @@
     return result;
   }
 
-  function chooseAiTurn(state, side, random = Math.random) {
+  function generalCyclePenalty(state, side, move) {
+    if (move.kind !== 'deploy' || move.unitId === undefined) return 0;
+    const general = unitById(state, move.unitId);
+    if (!general || general.type !== 'general' || !general.inReserve) return 0;
+    const actor = state.matchMode === 'vs-ai' && side === 'black' ? '電腦' : `${side === 'white' ? '白' : '黑'}方`;
+    const location = `${String.fromCharCode(65 + move.x)}${move.y + 1}`;
+    const priorRedeploy = state.log.some(line => line.includes(`${actor}重派將軍至 ${location}`));
+    const recentAtLocationWithdrawal = state.log.some(line => {
+      const round = Number(line.match(/^第\s*(\d+)\s*輪/)?.[1]);
+      return Number.isFinite(round) && state.round - round <= 2
+        && line.includes(`${actor}從 ${location} 撤回將軍`);
+    });
+    // This only affects AI evaluation: do not repeat an already tried same-square
+    // redeploy after that square has just been withdrawn. A new safe square remains eligible.
+    if (priorRedeploy && recentAtLocationWithdrawal) return 32;
+    const hasRecentWithdrawal = state.log.some(line => {
+      const round = Number(line.match(/^第\s*(\d+)\s*輪/)?.[1]);
+      return Number.isFinite(round) && state.round - round <= 2
+        && line.includes(`${actor}從 `) && line.includes('撤回將軍');
+    });
+    // When a 1-2 HP general was just pulled out of combat, do not immediately
+    // redeploy it into an unknown square merely to recover the active-board bonus.
+    // This is a search cost, not a legality rule or a player cooldown.
+    return general?.hp <= 2 && hasRecentWithdrawal ? 18 : 0;
+  }
+
+  function chooseAiTurn(state, side, random = Math.random, options = {}) {
     if (state.done || state.phase !== 'turn' || state.order[state.turnIndex] !== side) return null;
-    const enemy = other(side), ownMoves = rankedMoves(state, side, 7);
+    const style = AI_STYLES[options.style] || AI_STYLES.balanced;
+    const moveLimit = Math.max(1, Number(options.moveLimit) || 7);
+    const skillLimit = Math.max(1, Number(options.skillLimit) || 4);
+    const replyLimit = Math.max(1, Number(options.replyLimit) || 4);
+    const replySkillLimit = Math.max(1, Number(options.replySkillLimit) || 3);
+    const enemy = other(side), ownMoves = rankedMoves(state, side, moveLimit, style);
     const choices = [];
     for (const move of ownMoves) {
       const afterOwn = projectMove(state, side, move);
       if (!afterOwn) continue;
-      const ownSkills = rankedSkills(afterOwn, side, 4);
+      const ownSkills = rankedSkills(afterOwn, side, skillLimit, style);
       for (const skill of ownSkills) {
         const ownIntent = { [side]: skill, [enemy]: null };
         let worst = Infinity;
         if (afterOwn.phase === 'reveal') {
-          for (const enemySkill of rankedSkills(afterOwn, enemy, 3)) {
+          for (const enemySkill of rankedSkills(afterOwn, enemy, replySkillLimit, style)) {
             const outcome = copyState(afterOwn);
             resolveRound(outcome, { ...ownIntent, [enemy]: enemySkill });
             worst = Math.min(worst, scorePosition(outcome, side));
           }
         } else {
-          const responses = rankedMoves(afterOwn, enemy, 4);
+          const responses = rankedMoves(afterOwn, enemy, replyLimit, style);
           for (const reply of responses) {
             const afterReply = projectMove(afterOwn, enemy, reply);
             if (!afterReply || afterReply.phase !== 'reveal') continue;
-            for (const enemySkill of rankedSkills(afterReply, enemy, 3)) {
+            for (const enemySkill of rankedSkills(afterReply, enemy, replySkillLimit, style)) {
               const outcome = copyState(afterReply);
               resolveRound(outcome, { ...ownIntent, [enemy]: enemySkill });
               worst = Math.min(worst, scorePosition(outcome, side));
             }
           }
         }
-        const choice = { move, skill, value: worst, rationale: '以公開棋面比較候選佈陣、技能與對手合理回應。' };
+        const cyclePenalty = generalCyclePenalty(state, side, move);
+        const choice = { move, skill, value: worst - cyclePenalty,
+          rationale: cyclePenalty ? '避免重複在剛撤回的同一格重派將軍。' : '以公開棋面比較候選佈陣、技能與對手合理回應。' };
         choices.push(choice);
       }
     }
@@ -759,12 +999,12 @@
   }
 
   return {
-    CONFIG, SIDES, other, inside, coord, unitName, normalizeMode,
+    CONFIG, PROFILES, AI_STYLES, SIDES, other, inside, coord, unitName, normalizeMode, settingsFor,
     createState, copyState, addUnit, unitById, unitByOwnerType, generalOf, reservedGeneral,
     maxHp, attack, defense, configuredHeal, levelStats,
-    boardUnitAt, onBoard, neighbors, group, liberties, isLegalPlacement,
+    boardUnitAt, onBoard, neighbors, group, liberties, libertyPoints, isLegalPlacement,
     legalPlacements, listLegalMoves, validateMove, applyTurn, projectMove,
     canUseSkill, listSkillChoices, combatSnapshot, resolveRound,
-    publicSnapshot, totalLivingHp, moraleWinner, chooseAiTurn,
+    publicSnapshot, totalLivingHp, moraleWinner, analyzeMovePreview, chooseAiTurn,
   };
 });

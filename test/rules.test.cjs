@@ -2,13 +2,15 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
 const Rules = require('../rules.js');
 
 const skip = { kind: 'skip' };
 let actionSequence = 0;
 
-function scenario({ round = 1, first = 'white', morale, units = [], gameId = null } = {}) {
-  const state = Rules.createState({ round, first, morale, gameId });
+function scenario({ round = 1, first = 'white', morale, units = [], gameId = null, profile = 'A' } = {}) {
+  const state = Rules.createState({ round, first, morale, gameId, profile });
   for (const unit of units) Rules.addUnit(state, unit.owner, unit.type, unit.x, unit.y, unit);
   return state;
 }
@@ -34,6 +36,128 @@ test('uses one centralized rules configuration and a new rules protocol version'
   assert.deepEqual(Rules.CONFIG.units.general.levels.map(level => [level.attack, level.defense, level.maxHp, level.heal, level.defeats]), [
     [5, 2, 16, 4, 0], [5, 2, 18, 5, 2], [6, 2, 18, 6, 5],
   ]);
+});
+
+test('A remains the official profile and B/C change only the requested surround and skill values', () => {
+  assert.deepEqual(
+    [Rules.settingsFor(Rules.createState()).surroundMoralePerUnit, Rules.settingsFor(Rules.createState()).surroundMoraleCap],
+    [5, 10],
+  );
+  assert.deepEqual(
+    [Rules.settingsFor(Rules.createState({ profile: 'B' })).surroundMoralePerUnit, Rules.settingsFor(Rules.createState({ profile: 'B' })).surroundMoraleCap],
+    [7, 14],
+  );
+  const c = Rules.settingsFor(Rules.createState({ profile: 'C' }));
+  assert.deepEqual([c.surroundMoralePerUnit, c.surroundMoraleCap], [7, 14]);
+  assert.deepEqual(Object.fromEntries(Object.entries(c.skills).map(([key, skill]) => [key, skill.cost])), { charge: 6, guard: 5, heal: 6 });
+  assert.deepEqual(Object.fromEntries(Object.entries(Rules.CONFIG.skills).map(([key, skill]) => [key, skill.cost])), { charge: 5, guard: 4, heal: 5 });
+  assert.equal(Rules.createState({ mode: 'online', profile: 'C' }).profile, 'A');
+});
+
+test('C skill fees keep one morale after withdrawal and do not borrow this round results', () => {
+  const make = morale => scenario({ profile: 'C', morale: { white: morale, black: 50 }, units: [
+    { owner: 'white', type: 'general', x: 3, y: 3 },
+    { owner: 'white', type: 'shield', x: 3, y: 2, hp: 8 },
+    { owner: 'white', type: 'spear', x: 2, y: 3 },
+    { owner: 'black', type: 'shield', x: 4, y: 3 },
+  ] });
+  for (const morale of [5]) {
+    const state = make(morale);
+    assert.equal(Rules.canUseSkill(state, 'white', { skill: 'guard', actorId: 2 }), false);
+    assert.equal(Rules.canUseSkill(state, 'white', { skill: 'charge', actorId: 3 }), false);
+    assert.equal(Rules.canUseSkill(state, 'white', { skill: 'heal', actorId: 1, targetId: 2 }), false);
+  }
+  assert.equal(Rules.canUseSkill(make(6), 'white', { skill: 'guard', actorId: 2 }), true);
+  assert.equal(Rules.canUseSkill(make(6), 'white', { skill: 'charge', actorId: 3 }), false);
+  assert.equal(Rules.canUseSkill(make(7), 'white', { skill: 'charge', actorId: 3 }), true);
+  assert.equal(Rules.canUseSkill(make(7), 'white', { skill: 'heal', actorId: 1, targetId: 2 }), true);
+
+  for (const [morale, skill, actorId] of [[11, 'guard', 2], [12, 'charge', 3]]) {
+    const state = make(morale);
+    confirm(state, 'white', { kind: 'withdraw', unitId: 1 });
+    confirm(state, 'black', skip);
+    assert.equal(state.morale.white, morale - 5);
+    assert.equal(Rules.canUseSkill(state, 'white', { skill, actorId }), true);
+  }
+});
+
+test('liberty points are shared by orthogonal chains, deduplicated, and exclude diagonals and board edges', () => {
+  const state = scenario({ units: [
+    { owner: 'white', type: 'shield', x: 0, y: 0 },
+    { owner: 'white', type: 'spear', x: 1, y: 0 },
+    { owner: 'white', type: 'general', x: 1, y: 1 },
+    { owner: 'white', type: 'shield', x: 2, y: 1 },
+    { owner: 'black', type: 'shield', x: 0, y: 1 },
+  ] });
+  const chain = Rules.group(state, Rules.unitByOwnerType(state, 'white', 'shield'));
+  assert.deepEqual(new Set(chain.map(unit => unit.id)), new Set([1, 2, 3, 4]));
+  const air = Rules.libertyPoints(state, chain);
+  assert.equal(air.size, 4);
+  assert.ok(air.has('2,0'));
+  assert.ok(!air.has('-1,0'));
+  assert.equal(Rules.liberties(state, [Rules.unitById(state, 5)]), 1, 'only the on-board A3 point counts; off-board edges do not');
+});
+
+test('placement preview identifies a last-liberty closure and scoring ceiling without mutating state or showing hidden skills', () => {
+  const state = scenario({ units: [
+    { owner: 'black', type: 'shield', x: 1, y: 1, hp: 14 },
+    { owner: 'white', type: 'shield', x: 0, y: 1 },
+    { owner: 'white', type: 'shield', x: 1, y: 0 },
+    { owner: 'white', type: 'shield', x: 1, y: 2 },
+  ] });
+  const move = { kind: 'deploy', unitType: 'spear', x: 2, y: 1 };
+  const before = JSON.stringify(state);
+  const preview = Rules.analyzeMovePreview(state, 'white', move);
+  assert.ok(preview);
+  assert.equal(JSON.stringify(state), before);
+  assert.equal(preview.changedChains.find(chain => chain.anchor === 'B2').beforeAir, 1);
+  assert.deepEqual(preview.changedChains.find(chain => chain.anchor === 'B2').afterAir, [0]);
+  assert.equal(preview.changedChains.find(chain => chain.anchor === 'B2').closesLastAir, true);
+  assert.deepEqual(preview.zeroAirGroups, [{ anchor: 'B2', memberIds: [1], memberCount: 1, directContactCount: 1, alreadyScored: 0, unscored: 1 }]);
+  assert.deepEqual(preview.surround, { perUnit: 5, cap: 10, alreadyScored: 0, unscored: 1, maximumMorale: 5 });
+  assert.equal(preview.opponentConfirmed, false);
+  assert.doesNotMatch(JSON.stringify(preview), /skill|actorId|targetId|charge|guard|heal/);
+
+  const previouslyScored = scenario({ units: [
+    { owner: 'black', type: 'shield', x: 1, y: 1, scoredBy: { white: true } },
+    { owner: 'white', type: 'shield', x: 0, y: 1 },
+    { owner: 'white', type: 'shield', x: 1, y: 0 },
+    { owner: 'white', type: 'shield', x: 1, y: 2 },
+  ] });
+  const scoredPreview = Rules.analyzeMovePreview(previouslyScored, 'white', move);
+  assert.equal(scoredPreview.zeroAirGroups[0].alreadyScored, 1);
+  assert.equal(scoredPreview.zeroAirGroups[0].unscored, 0);
+  assert.equal(scoredPreview.surround.maximumMorale, 0);
+
+  const later = scenario({ first: 'black', units: [
+    { owner: 'black', type: 'shield', x: 1, y: 1 },
+    { owner: 'white', type: 'shield', x: 0, y: 1 },
+    { owner: 'white', type: 'shield', x: 1, y: 0 },
+    { owner: 'white', type: 'shield', x: 1, y: 2 },
+  ] });
+  confirm(later, 'black', skip);
+  const laterPreview = Rules.analyzeMovePreview(later, 'white', move);
+  assert.equal(laterPreview.opponentConfirmed, true);
+  assert.equal(laterPreview.changedChains.find(chain => chain.anchor === 'B2').closesLastAir, true);
+  assert.doesNotMatch(JSON.stringify(Rules.publicSnapshot(later)), /actorId|targetId|skillIntent/);
+});
+
+test('same-board replay branches contrast a kill, a scored surround, and a defensive liberty', () => {
+  const fixture = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/tactical-paths-v0.1.4.json'), 'utf8'));
+  for (const branch of fixture.branches) {
+    const state = scenario({ profile: fixture.profile, round: fixture.round, first: fixture.first, morale: fixture.morale, units: fixture.units });
+    const result = resolveAfter(state, branch.moves);
+    assert.equal(result.ok, true);
+    const target = state.units.find(unit => unit.owner === 'black' && unit.type === 'shield');
+    const surroundIncome = Number(state.log.find(line => line.includes('白方包圍得分：'))?.match(/士氣 \+(\d+)/)?.[1] || 0);
+    assert.equal(state.result?.winner ?? null, branch.expected.winner, branch.name);
+    assert.equal(state.morale.white, branch.expected.whiteMorale, branch.name);
+    assert.equal(state.morale.black, branch.expected.blackMorale, branch.name);
+    assert.equal(target.alive, branch.expected.targetAlive, branch.name);
+    if (branch.expected.targetHp !== undefined) assert.equal(target.hp, branch.expected.targetHp, branch.name);
+    assert.equal(surroundIncome, branch.expected.surroundIncome, branch.name);
+    if (branch.name === '防守接氣') assert.ok(Rules.liberties(state, Rules.group(state, target)) > 0);
+  }
 });
 
 test('regression: D4 white spear and D5 black shield settle at 8/10 and 11/14', () => {
@@ -298,8 +422,11 @@ test('surround scores only surviving enemies, caps at +10, and marks capped enem
   assert.equal(state.units.find(u => u.id === 1).scoredBy.white, true);
   assert.equal(state.units.find(u => u.id === 2).scoredBy.white, true);
   assert.equal(state.units.find(u => u.id === 3).scoredBy.white, true);
+  assert.match(state.log.join(' '), /包圍得分/);
+  assert.match(state.log.join(' '), /每輪上限.*已標記為已計分/);
   resolveAfter(state);
   assert.equal(state.morale.white, 60, 'the same occupied surround cannot score again next round');
+  assert.match(state.log.join(' '), /已計過分，不重複得分/);
 });
 
 test('a surrounded piece that dies this round gives only kill morale, not surround morale', () => {
@@ -311,6 +438,7 @@ test('a surrounded piece that dies this round gives only kill morale, not surrou
   resolveAfter(state);
   assert.equal(state.morale.white, 53);
   assert.equal(state.morale.black, 45);
+  assert.match(state.log.join(' '), /本輪陣亡；本輪只計擊殺，不計包圍分/);
 });
 
 test('a surviving surround can independently bring a player to 100 while the opponent remains above 0', () => {
@@ -431,6 +559,36 @@ test('the AI considers safe redeployment of its reserved General beside an injur
   assert.equal(decision.move.unitId, general.id);
   const ally = Rules.unitByOwnerType(state, 'black', 'shield');
   assert.equal(Math.abs(decision.move.x - ally.x) + Math.abs(decision.move.y - ally.y), 1);
+});
+
+test('the AI avoids the round-10 low-health General redeploy/withdraw loop', () => {
+  const state = scenario({ round: 10, first: 'white', morale: { white: 45, black: 30 }, units: [
+    { owner: 'black', type: 'general', x: -1, y: -1, hp: 1, inReserve: true, enteredRound: 8 },
+    { owner: 'black', type: 'shield', x: 3, y: 3, hp: 2 },
+    { owner: 'black', type: 'shield', x: 3, y: 4, hp: 2 },
+    { owner: 'white', type: 'spear', x: 3, y: 2, hp: 10 },
+    { owner: 'white', type: 'spear', x: 2, y: 3, hp: 10 },
+    { owner: 'black', type: 'spear', x: 4, y: 4, hp: 4 },
+  ] });
+  const decisions = [];
+  let step = 0;
+  while (!state.done && state.round < 18) {
+    const side = state.order[state.turnIndex];
+    if (side === 'white') confirm(state, side, skip);
+    else {
+      const decision = Rules.chooseAiTurn(state, side, () => 0.5);
+      decisions.push(decision.move.kind === 'withdraw' ? 'withdraw'
+        : decision.move.kind === 'deploy' && decision.move.unitId !== undefined
+          ? `redeploy:${String.fromCharCode(65 + decision.move.x)}${decision.move.y + 1}`
+          : decision.move.kind);
+      confirm(state, side, decision.move);
+    }
+    if (state.phase === 'reveal') Rules.resolveRound(state, {});
+    step++;
+    assert.ok(step < 20, 'the four-round regression must terminate its action loop');
+  }
+  assert.deepEqual(decisions.slice(-3), ['withdraw', 'skip', 'skip']);
+  assert.doesNotMatch(decisions.join(','), /redeploy:E4,withdraw,redeploy:E4,withdraw/);
 });
 
 test('a computer deployment creates one coordinate-bearing battle log entry', () => {

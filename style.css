@@ -190,6 +190,23 @@ dialog p,.rules-copy{font-size:14px;line-height:1.65}
 .skill-picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
 .skill-picks .skill-btn{min-height:53px}
 .skill-condition{margin:9px 0 0;padding:8px 10px;border-left:3px solid var(--rust);border-radius:5px;background:#35291f;color:#f1c39e;font-size:12px;line-height:1.5}
+.board-insights{display:grid;gap:8px;margin:10px auto 0;width:min(100%,610px)}
+.insight-block{border:1px solid #46554b;border-radius:8px;background:#18221d;padding:10px 12px;color:#dfe8df}
+.insight-block>div{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.insight-block b{font-size:14px;color:var(--lime)}
+.insight-block p{font-size:13px;line-height:1.55;margin:6px 0}
+.insight-block small{font-size:12px;line-height:1.5;color:#a5b2a8;display:block}
+.insight-block ul{padding-left:20px;margin:7px 0;display:grid;gap:4px}
+.insight-block li{font-size:13px;line-height:1.5}
+.preview-insight{border-color:#926b4c;background:#2a241d}
+.insight-empty{font-size:11px;line-height:1.5;color:#95a297;margin:0;padding:9px 2px}
+.cell.chain-inspected .stone{outline:2px solid var(--lime);outline-offset:2px}
+.cell.chain-last-air .stone{outline-color:#ffdf71;box-shadow:0 0 0 5px #ffdf7138,0 4px 0 #887753}
+.cell.preview-affected .stone{outline:2px solid var(--rust);outline-offset:3px}
+.cell.preview-zero-air .stone{outline-color:#ff765f;box-shadow:0 0 0 6px #ff765f44,0 4px 0 #887753}
+.cell.preview-affected-point{background:#e69c7055;box-shadow:inset 0 0 0 2px var(--rust)}
+.cell.inspected-liberty{background:#c6f07835}
+.liberty-tag{position:absolute;z-index:4;width:17px;height:17px;display:grid;place-items:center;border-radius:50%;background:#17201c;color:#d8f49c;border:1px solid #d8f49c;font:700 9px ui-monospace,monospace;pointer-events:none}
 .skill-picks #noSkill{grid-column:1/-1}
 .confirm-row{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid #526548;background:linear-gradient(100deg,#263528,#1b251f);border-radius:9px;padding:10px 11px}
 .confirm-row>div{display:grid;gap:3px;min-width:0}
@@ -206,6 +223,11 @@ dialog p,.rules-copy{font-size:14px;line-height:1.65}
 .legal-dot{width:11px;height:11px;border-radius:50%;background:#d9f78b;box-shadow:0 0 0 4px #27352966}
 .online-status{overflow-wrap:anywhere}
 @media(max-width:680px){
+ .board-insights{margin-top:8px}
+ .insight-block{padding:9px 10px}
+ .insight-block b{font-size:14px}
+ .insight-block p,.insight-block li{font-size:13px}
+ .insight-block small{font-size:12px}
  .turn-choice{gap:9px}
  .turn-block{padding:10px}
  .turn-block-head b{font-size:13px}
