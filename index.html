@@ -24,7 +24,7 @@
 </header>
 <main>
   <section class="match-head"><div><p class="eyebrow" id="phaseLabel">第 1 輪・你的回合</p><h2 id="turnTitle">白方先行</h2></div><div class="round-pill"><span>ROUND</span><b id="roundNum">01</b><i>/ 24</i></div></section>
-  <section class="phase-guide"><div class="phase-steps"><span id="stepMove">① 佈陣</span><span id="stepSkill">② 暗選技能</span><span id="stepBattle">③ 雙方確認後結算</span></div><p id="instructionLine">每輪由先手開始，先選佈陣，再選技能，最後按「確認本手」。</p></section>
+  <section class="phase-guide"><div class="phase-steps"><span id="stepMove">① 佈陣</span><span id="stepSkill">② 暗選技能</span><span id="stepBattle">③ 雙方確認後結算</span></div><p id="instructionLine">每輪由先手開始，先選佈陣，再選技能，最後按「確認本手」。</p><div id="roundUpdate" class="round-update" aria-live="polite"></div></section>
   <section class="score-row">
     <article class="player-card white-card"><div class="player-top"><div class="player-name"><span class="player-dot">白</span><div><b>白方</b><small id="whiteStatus">本輪先手</small></div></div><b class="morale" id="whiteMorale">50 <small>士氣</small></b></div><div class="meter"><i id="whiteMeter"></i></div><p class="score-note" id="whiteNote">將軍 Lv.1 尚未部署</p></article>
     <article class="player-card black-card"><div class="player-top"><div class="player-name"><span class="player-dot">黑</span><div><b>黑方</b><small id="blackStatus">本輪後手</small></div></div><b class="morale" id="blackMorale">50 <small>士氣</small></b></div><div class="meter"><i id="blackMeter"></i></div><p class="score-note" id="blackNote">將軍 Lv.1 尚未部署</p></article>
@@ -38,7 +38,7 @@
   </section>
   <section class="unit-strip"><div class="unit-intro"><p class="eyebrow">FIELD GUIDE</p><h3>三兵種</h3></div><div class="unit-card"><span class="unit-token token-general">將</span><div><b>將軍</b><small>ATK 5 · DEF 2 · HP 16</small></div></div><div class="unit-card"><span class="unit-token token-shield">盾</span><div><b>盾兵</b><small>ATK 3 · DEF 3 · HP 14</small></div></div><div class="unit-card"><span class="unit-token token-spear">槍</span><div><b>槍兵</b><small>ATK 6 · DEF 1 · HP 10</small></div></div></section>
 </main>
-<footer>方寸棋盤，兩軍交鋒 <span>對戰電腦 · 網路雙人 · <b id="appVersion">v0.1.4</b></span></footer>
+<footer>方寸棋盤，兩軍交鋒 <span>對戰電腦 · 網路雙人 · <b id="appVersion">v0.1.5</b></span></footer>
 </div>
 <dialog id="rules"><button class="dialog-close" data-close="rules" aria-label="關閉">×</button><p class="eyebrow">QUICK GUIDE</p><h2>如何對弈</h2><div class="rules-copy">
 <p><b>對戰模式：</b>可與電腦對戰，或建立私人網路房／輸入邀請碼與朋友連線。</p>

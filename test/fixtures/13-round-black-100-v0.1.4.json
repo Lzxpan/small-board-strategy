@@ -1,0 +1,22 @@
+{
+  "name": "v0.1.4 13-round black 100:1 replay",
+  "profile": "A",
+  "startingMorale": { "white": 50, "black": 50 },
+  "originallyReportedFinal": [1, 100],
+  "expectedFinal": [0, 98],
+  "rounds": [
+    { "white": ["E1", "shield"], "black": ["E2", "shield"], "morale": [50, 50] },
+    { "white": ["F2", "shield"], "black": ["F1", "shield"], "morale": [50, 50] },
+    { "white": ["G1", "shield"], "black": ["D1", "shield"], "morale": [55, 55] },
+    { "white": ["G3", "shield"], "black": ["G2", "shield"], "morale": [55, 63] },
+    { "white": ["D2", "spear"], "black": ["F3", "shield"], "morale": [55, 68] },
+    { "white": ["E3", "shield"], "black": ["G4", "shield"], "morale": [47, 74] },
+    { "white": ["F2", "spear"], "black": ["E2", "spear"], "morale": [47, 79] },
+    { "white": ["E4", "spear"], "black": ["F4", "shield"], "morale": [36, 85] },
+    { "white": ["G5", "spear"], "black": ["E1", "shield"], "morale": [25, 91] },
+    { "white": ["E3", "spear"], "black": ["G3", "shield"], "morale": [17, 91] },
+    { "white": ["F5", "shield"], "black": ["F6", "spear"], "morale": [11, 94] },
+    { "white": ["E3", "spear"], "black": ["F2", "shield"], "morale": [6, 97] },
+    { "white": ["F5", "shield"], "black": ["G5", "shield"], "morale": [1, 100] }
+  ]
+}
