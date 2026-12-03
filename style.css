@@ -189,6 +189,7 @@ dialog p,.rules-copy{font-size:14px;line-height:1.65}
 .unit-pick small{font-size:10px;color:#92a096}
 .skill-picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
 .skill-picks .skill-btn{min-height:53px}
+.skill-condition{margin:9px 0 0;padding:8px 10px;border-left:3px solid var(--rust);border-radius:5px;background:#35291f;color:#f1c39e;font-size:12px;line-height:1.5}
 .skill-picks #noSkill{grid-column:1/-1}
 .confirm-row{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid #526548;background:linear-gradient(100deg,#263528,#1b251f);border-radius:9px;padding:10px 11px}
 .confirm-row>div{display:grid;gap:3px;min-width:0}

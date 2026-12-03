@@ -149,6 +149,21 @@ test('skill affordability is checked after a public withdrawal fee and keeps mor
   assert.equal(Rules.unitById(state, 2).hp, 11);
 });
 
+test('round morale summary separates withdrawal, skill fees, and battle results', () => {
+  const state = scenario({ morale: { white: 20, black: 50 }, units: [
+    { owner: 'white', type: 'general', x: 3, y: 3 },
+    { owner: 'white', type: 'shield', x: 2, y: 3 },
+    { owner: 'black', type: 'spear', x: 2, y: 2 },
+  ] });
+  confirm(state, 'white', { kind: 'withdraw', unitId: 1 });
+  confirm(state, 'black', skip);
+  const result = Rules.resolveRound(state, { white: { skill: 'guard', actorId: 2 } });
+  assert.deepEqual(result.moraleBreakdown.white, { start: 20, withdrawal: -5, skill: -4, battle: 0, final: 11 });
+  const summary = state.log.find(line => line.includes('本輪結算'));
+  assert.match(summary, /白方士氣 20→11（撤回 −5、技能 −4、戰果 \+0）/);
+  assert.match(summary, /黑方士氣 50→50（撤回 0、技能 0、戰果 \+0）/);
+});
+
 test('general redeployment retains id, hp, level, experience, and surround history, and cannot act this round', () => {
   const state = scenario({ units: [{ owner: 'white', type: 'general', x: 3, y: 3, hp: 7, level: 1, experience: 3, scoredBy: { black: true } }] });
   const general = Rules.unitByOwnerType(state, 'white', 'general');
@@ -389,6 +404,33 @@ test('the AI avoids a charge that would spend its last safe morale before its sp
   confirm(state, 'black', turn.move);
   Rules.resolveRound(state, { black: turn.skill });
   assert.ok(state.morale.black > 0, 'the AI has a no-skill line that avoids morale zero');
+});
+
+test('the AI varies near-equal early opening positions without changing their value', () => {
+  const state = Rules.createState({ first: 'black' });
+  const upperLeft = Rules.chooseAiTurn(state, 'black', () => 0);
+  const lowerRight = Rules.chooseAiTurn(state, 'black', () => 0.999999);
+  assert.notDeepEqual(upperLeft.move, lowerRight.move);
+  assert.equal(upperLeft.move.kind, 'deploy');
+  assert.equal(lowerRight.move.kind, 'deploy');
+  assert.ok(Math.abs(upperLeft.value - lowerRight.value) <= Rules.CONFIG.ai.openingNearTieMargin);
+  const later = Rules.createState({ first: 'black', round: Rules.CONFIG.ai.openingVariationRounds + 1 });
+  assert.deepEqual(Rules.chooseAiTurn(later, 'black', () => 0).move, Rules.chooseAiTurn(later, 'black', () => 0.999999).move);
+});
+
+test('the AI considers safe redeployment of its reserved General beside an injured ally', () => {
+  const state = scenario({ round: 5, first: 'black', units: [
+    { owner: 'black', type: 'general', x: -1, y: -1, hp: 8, level: 1, experience: 3, inReserve: true, enteredRound: 3 },
+    { owner: 'black', type: 'shield', x: 3, y: 3, hp: 6 },
+    { owner: 'black', type: 'spear', x: 3, y: 2, hp: 7 },
+    { owner: 'white', type: 'shield', x: 1, y: 3, hp: 10 },
+    { owner: 'white', type: 'spear', x: 0, y: 3, hp: 3 },
+  ] });
+  const general = Rules.reservedGeneral(state, 'black');
+  const decision = Rules.chooseAiTurn(state, 'black');
+  assert.equal(decision.move.unitId, general.id);
+  const ally = Rules.unitByOwnerType(state, 'black', 'shield');
+  assert.equal(Math.abs(decision.move.x - ally.x) + Math.abs(decision.move.y - ally.y), 1);
 });
 
 test('a computer deployment creates one coordinate-bearing battle log entry', () => {

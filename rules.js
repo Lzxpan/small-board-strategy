@@ -6,7 +6,7 @@
   if (root) root.FangcunRules = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   const CONFIG = freeze({
-    gameVersion: 'v0.1.2',
+    gameVersion: 'v0.1.3',
     networkVersion: 'fc-rules-2',
     boardSize: 7,
     roundLimit: 24,
@@ -16,6 +16,14 @@
     surroundMoralePerUnit: 5,
     surroundMoraleCap: 10,
     withdrawalCost: 5,
+    ai: {
+      openingVariationRounds: 3,
+      openingNearTieMargin: 1.5,
+      openingCandidateCount: 7,
+      activeGeneralValue: 8,
+      generalNearbyAllyValue: 1.25,
+      generalHealPotentialPerHp: 0.45,
+    },
     flankBonusByAdjacentAttackers: { 2: 2, 3: 3, 4: 4 },
     units: {
       general: {
@@ -459,12 +467,17 @@
 
   function resolveRound(state, intents = {}) {
     if (state.done || state.phase !== 'reveal' || !state.confirmations.white || !state.confirmations.black) return { ok: false, reason: '雙方尚未確認本手。' };
+    const withdrawalCost = Object.fromEntries(SIDES.map(side => [
+      side, state.confirmations[side]?.move?.kind === 'withdraw' ? CONFIG.withdrawalCost : 0,
+    ]));
     const skills = validatedSkills(state, intents, true), delta = { white: 0, black: 0 }, combat = combatSnapshot(state, skills);
+    const skillCost = { white: 0, black: 0 };
     for (const side of SIDES) {
       const intent = skills[side];
       if (!intent) continue;
       const actor = unitById(state, intent.actorId), config = CONFIG.skills[intent.skill];
       delta[side] -= config.cost;
+      skillCost[side] += config.cost;
       if (intent.skill === 'heal') {
         const target = unitById(state, intent.targetId), amount = Math.min(configuredHeal(actor), maxHp(target) - target.hp);
         target.hp += amount;
@@ -522,20 +535,34 @@
           : `${side === 'white' ? '白' : '黑'}方包圍計分封頂：${unitName(unit)} ${coord(unit)}已記錄。`);
       }
     }
+    const moraleBreakdown = {};
     for (const side of SIDES) {
       const before = state.morale[side];
       state.morale[side] = Math.max(0, Math.min(100, before + delta[side]));
+      moraleBreakdown[side] = {
+        start: before + withdrawalCost[side],
+        withdrawal: -withdrawalCost[side],
+        skill: -skillCost[side],
+        battle: delta[side] + skillCost[side],
+        final: state.morale[side],
+      };
     }
     state.revision++;
-    appendLog(state, `本輪結算：白方士氣 ${state.morale.white}（${delta.white >= 0 ? '+' : ''}${delta.white}）；黑方士氣 ${state.morale.black}（${delta.black >= 0 ? '+' : ''}${delta.black}）。`);
+    const signed = value => `${value >= 0 ? '+' : '−'}${Math.abs(value)}`;
+    const costText = value => value ? `−${Math.abs(value)}` : '0';
+    const summary = side => {
+      const item = moraleBreakdown[side];
+      return `${side === 'white' ? '白' : '黑'}方士氣 ${item.start}→${item.final}（撤回 ${costText(item.withdrawal)}、技能 ${costText(item.skill)}、戰果 ${signed(item.battle)}）`;
+    };
+    appendLog(state, `本輪結算：${summary('white')}；${summary('black')}。`);
     const terminal = moraleWinner(state);
     if (terminal.decided) {
       endGame(state, terminal.winner, terminal.reason);
-      return { ok: true, state, combat, delta, result: state.result };
+      return { ok: true, state, combat, delta, moraleBreakdown, result: state.result };
     }
     if (state.round >= CONFIG.roundLimit) {
       finishAtRoundLimit(state);
-      return { ok: true, state, combat, delta, result: state.result };
+      return { ok: true, state, combat, delta, moraleBreakdown, result: state.result };
     }
     state.round++;
     state.first = other(state.first);
@@ -543,7 +570,7 @@
     state.turnIndex = 0;
     state.phase = 'turn';
     state.confirmations = { white: null, black: null };
-    return { ok: true, state, combat, delta, result: null };
+    return { ok: true, state, combat, delta, moraleBreakdown, result: null };
   }
 
   function configuredHeal(general) { return levelStats(general)?.heal ?? 0; }
@@ -578,12 +605,20 @@
     let value = (state.morale[side] - state.morale[enemy]) * 5;
     for (const unit of state.units.filter(item => item.alive)) {
       const sign = unit.owner === side ? 1 : -1;
-      value += sign * (unit.hp * 0.65 + (unit.type === 'general' ? 5 + unit.level * 3 + (unit.inReserve ? 0 : 2) : 1));
+      value += sign * (unit.hp * 0.65 + (unit.type === 'general' ? 5 + unit.level * 3 + (unit.inReserve ? 0 : CONFIG.ai.activeGeneralValue) : 1));
       if (unit.inReserve) continue;
       const foes = neighbors(state, unit).filter(adjacent => adjacent.owner !== unit.owner).length;
       const friends = neighbors(state, unit).filter(adjacent => adjacent.owner === unit.owner).length;
       const air = liberties(state, group(state, unit));
       value += sign * (Math.min(foes, 3) * (unit.type === 'spear' ? 2.5 : 1.2) + Math.min(friends, 2) * 0.5 - (air === 0 ? 1.2 : 0));
+      if (unit.type === 'general') {
+        const allies = state.units.filter(friend => friend.alive && !friend.inReserve && friend.owner === unit.owner && friend.id !== unit.id);
+        const nearby = allies.filter(friend => Math.abs(friend.x - unit.x) + Math.abs(friend.y - unit.y) <= 2).length;
+        const healableHp = allies.filter(friend => Math.abs(friend.x - unit.x) + Math.abs(friend.y - unit.y) === 1)
+          .reduce((sum, friend) => sum + Math.max(0, maxHp(friend) - friend.hp), 0);
+        value += sign * (Math.min(2, nearby) * CONFIG.ai.generalNearbyAllyValue
+          + Math.min(configuredHeal(unit), healableHp) * CONFIG.ai.generalHealPotentialPerHp);
+      }
     }
     return value;
   }
@@ -594,14 +629,51 @@
     return scorePosition(next, side);
   }
 
+  function hasBoardContact(state) {
+    return state.units.some(unit => onBoard(unit) && neighbors(state, unit).some(adjacent => adjacent.owner !== unit.owner));
+  }
+
+  function isOpeningPosition(state) {
+    return state.round <= CONFIG.ai.openingVariationRounds && !hasBoardContact(state);
+  }
+
+  function sameMove(left, right) { return JSON.stringify(left) === JSON.stringify(right); }
+
   function rankedMoves(state, side, limit) {
     const scored = listLegalMoves(state, side).map(move => ({ move, score: quickMoveScore(state, side, move) }))
       .sort((a, b) => b.score - a.score);
-    const selected = scored.slice(0, limit).map(item => item.move);
+    let selected;
+    if (scored.length && isOpeningPosition(state)) {
+      const threshold = scored[0].score - CONFIG.ai.openingNearTieMargin;
+      const closeDeployments = scored.filter(item => item.move.kind === 'deploy' && item.score >= threshold);
+      selected = [];
+      const add = move => { if (move && !selected.some(item => sameMove(item, move))) selected.push(move); };
+      const bestByType = new Map();
+      for (const item of closeDeployments) {
+        const key = item.move.unitId !== undefined ? `reserve:${item.move.unitId}` : `new:${item.move.unitType}`;
+        if (!bestByType.has(key)) bestByType.set(key, item.move);
+      }
+      for (const move of bestByType.values()) add(move);
+      const sectors = new Map();
+      for (const item of closeDeployments) {
+        const { x, y } = item.move, key = `${Math.floor(x / 3)}:${Math.floor(y / 3)}`;
+        if (!sectors.has(key)) sectors.set(key, item.move);
+      }
+      const sectorOrder = ['1:1', '0:0', '2:0', '0:2', '2:2', '1:0', '0:1', '2:1', '1:2'];
+      for (const sector of sectorOrder) {
+        if (selected.length >= Math.min(limit, CONFIG.ai.openingCandidateCount)) break;
+        add(sectors.get(sector));
+      }
+      selected = selected.slice(0, Math.min(limit, CONFIG.ai.openingCandidateCount));
+    } else {
+      selected = scored.slice(0, limit).map(item => item.move);
+    }
     for (const kind of ['skip', 'withdraw']) {
       const special = scored.find(item => item.move.kind === kind)?.move;
       if (special && !selected.some(move => move.kind === kind)) selected.push(special);
     }
+    const redeploy = scored.find(item => item.move.kind === 'deploy' && item.move.unitId !== undefined)?.move;
+    if (redeploy && !selected.some(move => sameMove(move, redeploy))) selected.push(redeploy);
     return selected;
   }
 
@@ -634,10 +706,10 @@
     return result;
   }
 
-  function chooseAiTurn(state, side) {
+  function chooseAiTurn(state, side, random = Math.random) {
     if (state.done || state.phase !== 'turn' || state.order[state.turnIndex] !== side) return null;
     const enemy = other(side), ownMoves = rankedMoves(state, side, 7);
-    let best = null;
+    const choices = [];
     for (const move of ownMoves) {
       const afterOwn = projectMove(state, side, move);
       if (!afterOwn) continue;
@@ -664,10 +736,26 @@
           }
         }
         const choice = { move, skill, value: worst, rationale: '以公開棋面比較候選佈陣、技能與對手合理回應。' };
-        if (!best || choice.value > best.value) best = choice;
+        choices.push(choice);
       }
     }
-    return best || { move: { kind: 'skip' }, skill: null, value: -Infinity, rationale: '沒有其他合法佈陣。' };
+    if (!choices.length) return { move: { kind: 'skip' }, skill: null, value: -Infinity, rationale: '沒有其他合法佈陣。' };
+    const bestValue = Math.max(...choices.map(choice => choice.value));
+    const best = choices.find(choice => choice.value === bestValue);
+    if (isOpeningPosition(state)) {
+      const bestByMove = new Map();
+      for (const choice of choices) {
+        if (choice.move.kind !== 'deploy' || choice.value < bestValue - CONFIG.ai.openingNearTieMargin) continue;
+        const key = JSON.stringify(choice.move), previous = bestByMove.get(key);
+        if (!previous || choice.value > previous.value || (choice.value === previous.value && !choice.skill)) bestByMove.set(key, choice);
+      }
+      const nearTies = [...bestByMove.values()];
+      if (nearTies.length > 1) {
+        const roll = Math.max(0, Math.min(0.999999999, Number(random()) || 0));
+        return nearTies[Math.floor(roll * nearTies.length)];
+      }
+    }
+    return best;
   }
 
   return {

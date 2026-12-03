@@ -304,6 +304,17 @@ function actionContent(side) {
   const choices = moveValid ? Rules.listSkillChoices(view, side) : [null];
   const canConfirm = canAct(side) && moveValid && draft.skillChosen && (!draft.skill || Rules.canUseSkill(view, side, draft.skill));
   const skillText = draft.skillChosen ? (draft.skill ? `${Rules.CONFIG.skills[draft.skill.skill].name} · ${coordForId(view, draft.skill.actorId)}${draft.skill.targetId ? ` → ${coordForId(view, draft.skill.targetId)}` : ''}` : '不放技能') : '尚未選擇技能';
+  const contactSkill = ['charge', 'guard'].includes(draft.skill?.skill) ? draft.skill.skill : draft.skillType;
+  const contactReminder = ['charge', 'guard'].includes(contactSkill)
+    ? (() => {
+      const actorIds = draft.skill?.actorId ? [draft.skill.actorId] : choices.filter(choice => choice?.skill === contactSkill).map(choice => choice.actorId);
+      const hasContact = actorIds.some(id => {
+        const actor = Rules.unitById(view, id);
+        return actor && Rules.neighbors(view, actor).some(adjacent => adjacent.owner !== side);
+      });
+      return `<p class="skill-condition" role="status">${hasContact ? '已接敵：結算時會重新檢查施放者是否仍與敵棋正交相鄰。' : '目前未接敵：若結算時仍無相鄰敵棋，技能不發動、不扣士氣。'}</p>`;
+    })()
+    : '';
   const skillButton = (skill, title, sub) => {
     const available = choices.some(choice => choice?.skill === skill);
     return `<button class="skill-btn ${draft.skillType === skill ? 'active' : ''}" data-skill-choice="${skill}" ${!moveValid || !available ? 'disabled' : ''}><b>${title}</b><small>${sub}</small></button>`;
@@ -337,7 +348,7 @@ function actionContent(side) {
         ${skillButton('guard', '架盾 · 4', '盾兵防禦 +3；結算時須接敵')}
         ${skillButton('heal', '整隊救援 · 5', `將軍治療相鄰友軍 ${general ? Rules.configuredHeal(general) : 4} HP`)}
         <button id="noSkill" class="secondary-button ${draft.skillChosen && !draft.skill ? 'active' : ''}">不放技能</button>
-      </div>${draft.skillStage ? `<p class="action-help">${skillStageHelp} <button id="cancelSkillPick" class="inline-button">取消選擇</button></p>` : `<p class="action-help">${skillStageHelp}</p>`}
+      </div>${contactReminder}${draft.skillStage ? `<p class="action-help">${skillStageHelp} <button id="cancelSkillPick" class="inline-button">取消選擇</button></p>` : `<p class="action-help">${skillStageHelp}</p>`}
     </section>
     <div class="confirm-row"><div><b>本手預覽</b><small>A：${selectedMoveSummary()}　·　B：${skillText}</small></div><button id="confirmTurn" class="primary-button" ${canConfirm ? '' : 'disabled'}>${busy ? '正在送出…' : '確認本手'}</button></div>
   </div>`;

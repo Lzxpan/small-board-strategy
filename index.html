@@ -38,7 +38,7 @@
   </section>
   <section class="unit-strip"><div class="unit-intro"><p class="eyebrow">FIELD GUIDE</p><h3>三兵種</h3></div><div class="unit-card"><span class="unit-token token-general">將</span><div><b>將軍</b><small>ATK 5 · DEF 2 · HP 16</small></div></div><div class="unit-card"><span class="unit-token token-shield">盾</span><div><b>盾兵</b><small>ATK 3 · DEF 3 · HP 14</small></div></div><div class="unit-card"><span class="unit-token token-spear">槍</span><div><b>槍兵</b><small>ATK 6 · DEF 1 · HP 10</small></div></div></section>
 </main>
-<footer>方寸棋盤，兩軍交鋒 <span>對戰電腦 · 網路雙人 · <b id="appVersion">v0.1.2</b></span></footer>
+<footer>方寸棋盤，兩軍交鋒 <span>對戰電腦 · 網路雙人 · <b id="appVersion">v0.1.3</b></span></footer>
 </div>
 <dialog id="rules"><button class="dialog-close" data-close="rules" aria-label="關閉">×</button><p class="eyebrow">QUICK GUIDE</p><h2>如何對弈</h2><div class="rules-copy">
 <p><b>對戰模式：</b>可與電腦對戰，或建立私人網路房／輸入邀請碼與朋友連線。</p>
@@ -48,6 +48,7 @@
 <p><b>技能：</b>槍兵破陣突刺（耗 5，攻擊 +3）、盾兵架盾（耗 4，防禦 +3）、將軍整隊救援（耗 5，治療相鄰受傷友軍）。技能費用結算後至少保留 1 士氣；無接敵的突刺／架盾不發動也不扣費。</p>
 <p><b>交戰：</b>棋群共享正交相鄰的空點作為氣；1 氣攻擊 −1、0 氣 −2。攻擊值加相鄰友軍（最多 +2），平均分給接敵目標；同一目標遭 2／3／4 面攻擊時合計額外 +2／+3／+4。每個目標只扣一次防禦，所有攻擊同時結算，HP 最低為 0。</p>
 <p><b>包圍與士氣：</b>交戰前零氣、接觸敵軍且交戰後仍存活的敵棋，每枚使包圍方士氣 +5，每輪最多 +10；同一棋整局只計一次。擊倒盾／槍／將軍分別使攻方 +3／+3／+8、守方 −5／−6／−14。技能費與本輪戰果先合併，再將士氣限制於 0–100。</p>
+<p><b>電腦對手：</b>依公開棋面比較佈陣與對手回應；開局只在近似同分的落點間變化，也會評估安全重派將軍。戰報會分開顯示撤回費、技能費與戰果。</p>
 <p><b>勝負：</b>士氣到 0 落敗、到 100 獲勝；雙方同時到 0 或同時到 100 為平手。第 24 輪未達終點時先比士氣，再比在場與備戰活棋總 HP。</p>
 </div><button class="primary-button" data-close="rules">了解</button></dialog>
 <dialog id="onlineLobby"><button class="dialog-close" data-close="onlineLobby" aria-label="關閉">×</button><p class="eyebrow">ONLINE MATCH</p><h2>網路雙人</h2><p>快速配對會透過公開中繼尋找對手，配對後以 WebRTC 直連；也可建立邀請連結。雙方都要保持遊戲頁開啟。</p><div class="online-actions"><button id="quickMatch" class="primary-button">快速配對</button><button id="createInvite" class="secondary-button">建立邀請房</button></div><div class="invite-row"><input id="inviteCode" maxlength="8" placeholder="輸入 8 碼邀請碼" autocomplete="off"><button id="joinInvite" class="secondary-button">加入</button></div><div id="inviteShare" class="invite-share" hidden><span id="inviteUrl"></span><button id="copyInvite" class="secondary-button">複製邀請連結</button></div><p id="onlineStatus" class="online-status">選擇配對方式。</p><button id="cancelOnline" class="secondary-button">取消配對／離開房間</button></dialog>
