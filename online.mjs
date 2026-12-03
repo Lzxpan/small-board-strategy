@@ -1,0 +1,86 @@
+// Shared by the game and the credential Worker. This module contains no secrets.
+export function validateIceServers(value) {
+  if (!Array.isArray(value) || !value.length || value.length > 16) throw new Error('中繼服務未提供有效的連線設定。');
+  let hasTurn = false;
+  const servers = value.map(server => {
+    const urls = typeof server?.urls === 'string' ? [server.urls] : server?.urls;
+    if (!Array.isArray(urls) || !urls.length || urls.length > 16
+      || urls.some(url => typeof url !== 'string' || !/^(stun|stuns|turn|turns):[^\s]+$/i.test(url))) {
+      throw new Error('中繼服務提供的連線位址無效。');
+    }
+    const turn = urls.some(url => /^turns?:/i.test(url));
+    if (turn && (typeof server.username !== 'string' || !server.username
+      || typeof server.credential !== 'string' || !server.credential)) throw new Error('中繼服務缺少短效憑證。');
+    hasTurn ||= turn;
+    return { urls: [...urls], ...(turn ? { username: server.username, credential: server.credential } : {}) };
+  });
+  if (!hasTurn) throw new Error('連線設定只有 STUN，缺少可轉送資料的 TURN 中繼。');
+  return servers;
+}
+
+export function createTurnProvider(config = {}, { fetcher = fetch, verify, now = Date.now } = {}) {
+  let cached = null;
+  let pending = null;
+  return {
+    async getOptions() {
+      if (config.publicTestIceServers?.length) {
+        return { rtcConfig: { iceServers: validateIceServers(config.publicTestIceServers) } };
+      }
+      // Unconfigured installations retain direct connections; errors explain the missing relay.
+      if (!config.turnCredentialsUrl) return {};
+      const endpoint = new URL(config.turnCredentialsUrl);
+      if (endpoint.protocol !== 'https:' || endpoint.username || endpoint.password || endpoint.search || endpoint.hash) {
+        throw new Error('TURN 憑證服務須使用不含帳密與查詢參數的 HTTPS 網址。');
+      }
+      if (!config.turnstileSiteKey || typeof verify !== 'function') throw new Error('尚未完成連線驗證設定。');
+      if (cached && cached.expiresAt - now() > 60000) return structuredClone(cached.options);
+      if (!pending) {
+        pending = (async () => {
+          const token = await verify(config.turnstileSiteKey);
+          if (!token) throw new Error('連線驗證已取消。');
+          const response = await fetcher(endpoint.href, {
+            method: 'POST', credentials: 'omit', cache: 'no-store',
+            headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token }),
+            signal: AbortSignal.timeout(15000),
+          });
+          if (!response.ok) {
+            if (response.status === 429) throw new Error('連線請求過於頻繁，請稍後再試。');
+            if (response.status === 403) throw new Error('連線驗證失敗，請重新開啟房間。');
+            throw new Error('無法取得中繼憑證，請確認連線服務已設定。');
+          }
+          const payload = await response.json();
+          const iceServers = validateIceServers(payload.iceServers);
+          if (!Number.isFinite(payload.ttl) || payload.ttl < 120 || payload.ttl > 86400) throw new Error('中繼憑證有效時間無效。');
+          cached = { options: { rtcConfig: { iceServers } }, expiresAt: now() + payload.ttl * 1000 };
+        })().finally(() => { pending = null; });
+      }
+      await pending;
+      return structuredClone(cached.options);
+    },
+  };
+}
+
+export async function joinWithTurn({ joinRoom, provider, roomName, options, isCurrent = () => true }) {
+  if (!isCurrent()) throw new Error('已取消連線。');
+  const rtcOptions = await provider.getOptions();
+  if (!isCurrent()) throw new Error('已取消連線。');
+  const room = joinRoom({ ...rtcOptions, ...options }, roomName);
+  try {
+    const self = await room.getSelf();
+    if (!isCurrent()) throw new Error('已取消連線。');
+    return { room, self, describeError: connectionErrorMessage };
+  } catch (error) {
+    room.leave();
+    throw error;
+  }
+}
+
+export function connectionErrorMessage(error) {
+  if (error?.code === 'peer-connect-failed') {
+    return error.turnConfigured
+      ? '已找到對手，但資料連線失敗。請確認 TURN 中繼可用，並讓雙方重新連線。'
+      : '已找到對手，但無法建立直連；網站尚未設定 TURN 中繼，部分網路無法互連。';
+  }
+  if (error?.code === 'decrypt-failed') return '房間驗證失敗，請確認雙方使用同一邀請碼。';
+  return '配對或連線服務發生錯誤，請稍後重試。';
+}
