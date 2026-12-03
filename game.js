@@ -14,6 +14,7 @@ let roundSecrets = { white: null, black: null };
 let aiTimer = null;
 let trysteroLoad = null;
 let busy = false;
+let inspectedUnitId = null;
 
 function emptyDraft() {
   return { move: null, selection: 'deploy', unitType: 'shield', unitId: null, skillChosen: false, skill: null, skillStage: null, skillType: null, actorId: null };
@@ -55,6 +56,7 @@ function startGame(mode = 'vs-ai', gameId = null) {
   const matchMode = Rules.normalizeMode(mode);
   $('#matchMode').value = matchMode;
   G = Rules.createState({ mode: matchMode, gameId });
+  inspectedUnitId = null;
   G.log.unshift(`第 01 輪 · 對局開始，白方先手。`);
   draft = emptyDraft();
   roundSecrets = { white: null, black: null };
@@ -179,8 +181,14 @@ function setDraftMove(move) {
 }
 
 function handleCellClick(x, y) {
-  if (!canAct()) return;
   const side = currentSide(), unit = Rules.boardUnitAt(G, x, y);
+  const selectableGeneral = draft.selection === 'withdraw' && unit?.owner === side && unit.type === 'general' && !unit.inReserve;
+  if (!draft.skillStage && unit && !selectableGeneral) {
+    inspectedUnitId = inspectedUnitId === unit.id ? null : unit.id;
+    render();
+    return;
+  }
+  if (!canAct()) return;
   if (draft.skillStage === 'actor') {
     const view = projectedState();
     const choices = skillChoices().filter(choice => choice?.skill === draft.skillType);
@@ -228,18 +236,32 @@ function renderBoard() {
   boardEl.replaceChildren();
   const side = currentSide(), canSelect = canAct(side), highlighted = eligibleSkillTargets(side);
   const visibleMove = draft.move;
+  const inspected = Rules.unitById(G, inspectedUnitId);
+  const inspectedMembers = Rules.onBoard(inspected) ? Rules.group(G, inspected) : [];
+  const inspectedIds = new Set(inspectedMembers.map(unit => unit.id));
+  const inspectedAir = inspectedMembers.length ? Rules.libertyPoints(G, inspectedMembers) : new Set();
+  const inspectedAirTags = new Map([...inspectedAir].map(point => [point, [...inspectedAir].indexOf(point) + 1]));
+  const preview = visibleMove ? Rules.analyzeMovePreview(G, side, visibleMove) : null;
+  const previewAffectedIds = new Set(preview?.affectedUnitIds || []);
+  const previewAffectedPoints = new Set(preview?.affectedPoints || []);
+  const previewZeroIds = new Set(preview?.zeroAirUnitIds || []);
   for (let y = 0; y < Rules.CONFIG.boardSize; y++) {
     for (let x = 0; x < Rules.CONFIG.boardSize; x++) {
       const cell = document.createElement('button');
       cell.className = 'cell';
       cell.setAttribute('role', 'gridcell');
-      cell.setAttribute('aria-label', `${String.fromCharCode(65 + x)}${y + 1}`);
+      const coord = `${String.fromCharCode(65 + x)}${y + 1}`;
+      cell.setAttribute('aria-label', coord);
       const unit = Rules.boardUnitAt(G, x, y);
       const previewHere = visibleMove?.kind === 'deploy' && visibleMove.x === x && visibleMove.y === y;
       const withdrawHere = visibleMove?.kind === 'withdraw' && unit?.id === visibleMove.unitId;
       if (canSelect && draft.skillStage && highlighted.has(unit?.id)) cell.classList.add(draft.skillStage === 'target' ? 'skill-target' : 'caster-eligible');
       if (previewHere) cell.classList.add('move-preview');
       if (withdrawHere) cell.classList.add('withdraw-preview');
+      if (unit && inspectedIds.has(unit.id)) cell.classList.add(inspectedAir.size === 1 ? 'chain-inspected chain-last-air' : 'chain-inspected');
+      if (unit && previewAffectedIds.has(unit.id)) cell.classList.add(previewZeroIds.has(unit.id) ? 'preview-affected preview-zero-air' : 'preview-affected');
+      if (!unit && previewAffectedPoints.has(`${x},${y}`)) cell.classList.add('preview-affected-point');
+      if (!unit && inspectedAir.has(`${x},${y}`)) cell.classList.add('inspected-liberty');
       if (unit) {
         const stone = document.createElement('span');
         stone.className = `stone ${unit.owner}${withdrawHere ? ' withdrawing' : ''}`;
@@ -259,11 +281,55 @@ function renderBoard() {
         legal.className = 'legal-dot';
         cell.append(legal);
       }
-      cell.disabled = !canSelect;
+      if (!unit && inspectedAir.has(`${x},${y}`)) {
+        const airTag = document.createElement('span');
+        airTag.className = 'liberty-tag';
+        airTag.textContent = String(inspectedAirTags.get(`${x},${y}`));
+        cell.append(airTag);
+      }
+      if (unit && previewAffectedIds.has(unit.id)) cell.setAttribute('aria-label', `${coord}，佈陣預覽受影響棋子`);
+      cell.disabled = false;
       cell.addEventListener('click', () => handleCellClick(x, y));
       boardEl.append(cell);
     }
   }
+  renderBoardInsights(side, inspected, inspectedMembers, inspectedAir, preview);
+}
+
+function renderBoardInsights(side, inspected, members, liberties, preview) {
+  const panel = $('#boardInsights');
+  const sections = [];
+  if (Rules.onBoard(inspected) && members.length) {
+    const airNames = [...liberties].map(value => {
+      const [x, y] = value.split(',').map(Number);
+      return `${String.fromCharCode(65 + x)}${y + 1}`;
+    });
+    const ownerLabel = sideName(inspected.owner);
+    sections.push(`<section class="insight-block"><div><b>棋群檢視</b><button id="clearInspection" class="inline-button">關閉</button></div><p>${ownerLabel}${Rules.unitName(inspected)} ${Rules.coord(inspected)}：${members.length} 枚正交相連棋，共用 ${liberties.size} 氣${liberties.size === 1 ? '（只剩 1 氣）' : ''}。</p><small>共用氣位置：${airNames.length ? airNames.join('、') : '無；棋群已無氣'}。對角不相連，棋盤外不計氣。</small></section>`);
+  } else if (inspectedUnitId !== null && (!inspected || !Rules.onBoard(inspected))) {
+    inspectedUnitId = null;
+  }
+  if (preview) {
+    const changes = preview.changedChains.map(chain => {
+      const owner = chain.owner === side ? '己方' : '敵方';
+      const afterAir = chain.afterAir.length > 1 ? `${chain.afterAir.join('／')}（分成 ${chain.afterAir.length} 群）` : String(chain.afterAir[0] ?? 0);
+      const relatedIds = (chain.afterMemberIds || [chain.memberIds]).flat();
+      const zeroGroup = preview.zeroAirGroups.find(group => group.memberIds.some(id => relatedIds.includes(id)));
+      const detail = zeroGroup
+        ? `；${zeroGroup.alreadyScored ? `已有 ${zeroGroup.alreadyScored} 枚計過分，` : ''}${zeroGroup.unscored} 枚尚未計分`
+        : '';
+      return `<li>${owner} ${chain.anchor} 棋群：${chain.beforeAir}→${afterAir} 氣${chain.closesLastAir ? '；這步封掉最後一氣' : ''}${detail}。</li>`;
+    }).join('');
+    const forecast = preview.surround;
+    const certainty = preview.opponentConfirmed
+      ? '已納入對手已公開的佈陣；這仍是預估，實際得分待戰鬥結算。預覽不含任何未揭露技能。'
+      : '依目前棋面預估；對手落子後可能改變。這不是實際得分，也不讀取未揭露技能。';
+    const scoreLine = forecast.unscored
+      ? `目前有 ${forecast.unscored} 枚未計分的合格敵棋，每枚 +${forecast.per}；本輪最多可能 +${forecast.maximumMorale}（規則上限 +${forecast.cap}）。`
+      : `目前沒有可新計分的零氣敵棋；本輪上限 +${forecast.cap}。`;
+    sections.push(`<section class="insight-block preview-insight"><b>佈陣預覽（未結算）</b>${changes ? `<ul>${changes}</ul>` : '<p>這步不改變既有棋群的氣數。</p>'}<p>${scoreLine}</p><small>${certainty}</small></section>`);
+  }
+  panel.innerHTML = sections.length ? sections.join('') : '<p class="insight-empty">點一枚棋查看整串棋與共用氣；選擇空格可預覽這步會否封掉最後一氣。</p>';
 }
 
 function moveOptionButton(kind, label, detail, disabled = false) {
@@ -279,7 +345,7 @@ function selectedMoveSummary() {
   const move = draft.move;
   if (!move) return '尚未選擇佈陣';
   if (move.kind === 'skip') return '略過佈陣';
-  if (move.kind === 'withdraw') return '撤回將軍（己方士氣 −5）';
+  if (move.kind === 'withdraw') return `撤回將軍（己方士氣 −${Rules.settingsFor(G).withdrawalCost}）`;
   return moveWithCoordinate(move);
 }
 
@@ -296,14 +362,15 @@ function actionContent(side) {
   }
   if (isComputer(side)) return '<p class="action-help">電腦正依公開棋面比較佈陣、可能回應與技能。</p>';
 
+  const gameRules = Rules.settingsFor(G);
   const general = Rules.generalOf(G, side), reserve = Rules.reservedGeneral(G, side);
-  const canWithdraw = general && !general.inReserve && G.morale[side] - Rules.CONFIG.withdrawalCost >= Rules.CONFIG.minimumMorale;
+  const canWithdraw = general && !general.inReserve && G.morale[side] - gameRules.withdrawalCost >= gameRules.minimumMorale;
   const canNewGeneral = !G.generalUsed[side];
   const moveValid = !!draft.move && !!Rules.projectMove(G, side, draft.move);
   const view = moveValid ? projectedState(side) : G;
   const choices = moveValid ? Rules.listSkillChoices(view, side) : [null];
   const canConfirm = canAct(side) && moveValid && draft.skillChosen && (!draft.skill || Rules.canUseSkill(view, side, draft.skill));
-  const skillText = draft.skillChosen ? (draft.skill ? `${Rules.CONFIG.skills[draft.skill.skill].name} · ${coordForId(view, draft.skill.actorId)}${draft.skill.targetId ? ` → ${coordForId(view, draft.skill.targetId)}` : ''}` : '不放技能') : '尚未選擇技能';
+  const skillText = draft.skillChosen ? (draft.skill ? `${gameRules.skills[draft.skill.skill].name} · ${coordForId(view, draft.skill.actorId)}${draft.skill.targetId ? ` → ${coordForId(view, draft.skill.targetId)}` : ''}` : '不放技能') : '尚未選擇技能';
   const contactSkill = ['charge', 'guard'].includes(draft.skill?.skill) ? draft.skill.skill : draft.skillType;
   const contactReminder = ['charge', 'guard'].includes(contactSkill)
     ? (() => {
@@ -327,10 +394,10 @@ function actionContent(side) {
         ${reserve ? unitPickerButton('general', '備戰將軍', `Lv.${reserve.level + 1} · ${reserve.hp}/${Rules.maxHp(reserve)} HP`, reserve.id) : ''}
       </div><p class="action-help">${reserve ? '重派將軍保留原棋、HP、等級與戰功。' : general?.alive ? '將軍尚在戰場；只有將軍能撤回。' : G.generalUsed[side] ? '將軍已陣亡，不能補招。' : '每方只有一名將軍。'} 新下或重派的棋本輪不能使用技能。</p>`
     : draft.selection === 'withdraw'
-      ? `<p class="action-help">點選己方將軍只預覽撤回；確認後才扣 5 士氣。撤回須至少保留 1 士氣。</p>`
+      ? `<p class="action-help">點選己方將軍只預覽撤回；確認後才扣 ${gameRules.withdrawalCost} 士氣。撤回須至少保留 1 士氣。</p>`
       : `<p class="action-help">將略過佈陣列入本手草稿；技能仍要另外選擇。</p>`;
   const skillStageHelp = draft.skillStage === 'actor'
-    ? `請點棋盤上可施放「${Rules.CONFIG.skills[draft.skillType].name}」的己方舊棋。`
+    ? `請點棋盤上可施放「${gameRules.skills[draft.skillType].name}」的己方舊棋。`
     : draft.skillStage === 'target' ? '請點選正交相鄰、受傷且本輪前已在場的己方棋子。'
       : draft.skillChosen ? `已選：${skillText}。確認前仍可修改。` : '選擇一項技能或「不放技能」。新棋本輪不能施放或成為技能目標。';
   const awaitingSkill = !moveValid ? '<p class="action-help">先選擇一項佈陣，技能選項會依預覽盤面更新。</p>' : '';
@@ -338,15 +405,15 @@ function actionContent(side) {
     <section class="turn-block"><div class="turn-block-head"><b>A. 佈陣</b><span>${selectedMoveSummary()}</span></div>
       <div class="action-grid move-options">
         ${moveOptionButton('deploy', '部署棋子', '新募或重派一枚')}
-        ${moveOptionButton('withdraw', '撤回將軍', canWithdraw ? '己方士氣 −5' : '需要在場且士氣 ≥6', !canWithdraw)}
+        ${moveOptionButton('withdraw', '撤回將軍', canWithdraw ? `己方士氣 −${gameRules.withdrawalCost}` : `需要在場且士氣 ≥${gameRules.withdrawalCost + gameRules.minimumMorale}`, !canWithdraw)}
         ${moveOptionButton('skip', '略過佈陣', '仍須選技能')}
       </div>${typeOptions}
     </section>
     <section class="turn-block"><div class="turn-block-head"><b>B. 暗選技能</b><span>${skillText}</span></div>${awaitingSkill}
       <div class="skill-picks">
-        ${skillButton('charge', '破陣突刺 · 5', '槍兵攻擊 +3；結算時須接敵')}
-        ${skillButton('guard', '架盾 · 4', '盾兵防禦 +3；結算時須接敵')}
-        ${skillButton('heal', '整隊救援 · 5', `將軍治療相鄰友軍 ${general ? Rules.configuredHeal(general) : 4} HP`)}
+        ${skillButton('charge', `破陣突刺 · ${gameRules.skills.charge.cost}`, '槍兵攻擊 +3；結算時須接敵')}
+        ${skillButton('guard', `架盾 · ${gameRules.skills.guard.cost}`, '盾兵防禦 +3；結算時須接敵')}
+        ${skillButton('heal', `整隊救援 · ${gameRules.skills.heal.cost}`, `將軍治療相鄰友軍 ${general ? Rules.configuredHeal(general) : 4} HP`)}
         <button id="noSkill" class="secondary-button ${draft.skillChosen && !draft.skill ? 'active' : ''}">不放技能</button>
       </div>${contactReminder}${draft.skillStage ? `<p class="action-help">${skillStageHelp} <button id="cancelSkillPick" class="inline-button">取消選擇</button></p>` : `<p class="action-help">${skillStageHelp}</p>`}
     </section>
@@ -364,6 +431,9 @@ function render() {
   reconcileDraft();
   renderBoard();
   const side = currentSide();
+  const gameRules = Rules.settingsFor(G);
+  $('#rulesSkillText').textContent = `槍兵破陣突刺（耗 ${gameRules.skills.charge.cost}，攻擊 +3）、盾兵架盾（耗 ${gameRules.skills.guard.cost}，防禦 +3）、將軍整隊救援（耗 ${gameRules.skills.heal.cost}，治療相鄰受傷友軍）。技能費用結算後至少保留 1 士氣；無接敵的突刺／架盾不發動也不扣費。`;
+  $('#rulesSurroundText').textContent = `交戰前零氣、接觸敵軍且交戰後仍存活的敵棋，每枚使包圍方士氣 +${gameRules.surroundMoralePerUnit}，每輪最多 +${gameRules.surroundMoraleCap}；同一棋整局只計一次。擊倒盾／槍／將軍分別使攻方 +3／+3／+8、守方 −5／−6／−14。技能費與本輪戰果先合併，再將士氣限制於 0–100。`;
   const modeStatus = G.phase === 'reveal' ? '雙方確認・技能揭露' : G.phase === 'done' ? '對局結束' : '本輪行動';
   $('#phaseLabel').textContent = `第 ${G.round} 輪・${modeStatus}`;
   $('#turnTitle').textContent = G.done ? '對局結束' : G.phase === 'reveal' ? '雙方已確認，準備結算' : `${playerName(side)}行動`;
@@ -914,6 +984,7 @@ function handleModeChange() {
 function handleActionClick(event) {
   const button = event.target.closest('button');
   if (!button) return;
+  if (button.id === 'clearInspection') { inspectedUnitId = null; render(); return; }
   if (button.dataset.close === 'rules') { $('#rules').close(); return; }
   if (button.dataset.close === 'onlineLobby') { leaveOnline(); return; }
   if (button.id === 'rulesBtn') { $('#rules').showModal(); return; }
