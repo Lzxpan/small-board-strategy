@@ -15,6 +15,12 @@ let aiTimer = null;
 let aiTimerKey = null;
 let aiRunKeys = new Set();
 let trysteroLoad = null;
+let onlineModuleLoad = null;
+let turnProvider = null;
+let turnstileLoad = null;
+let cancelConnectionCheck = null;
+let onlineGeneration = 0;
+let onlineStartBusy = false;
 let busy = false;
 let inspectedUnitId = null;
 let skillNotice = '';
@@ -740,6 +746,70 @@ async function loadTrystero() {
   return trysteroLoad;
 }
 
+function loadTurnstile() {
+  if (window.turnstile) return Promise.resolve(window.turnstile);
+  if (!turnstileLoad) {
+    turnstileLoad = new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+      script.async = true;
+      const timer = setTimeout(() => { script.remove(); reject(new Error('連線驗證服務逾時。')); }, 15000);
+      script.onload = () => {
+        clearTimeout(timer);
+        if (window.turnstile) resolve(window.turnstile);
+        else reject(new Error('連線驗證服務載入失敗。'));
+      };
+      script.onerror = () => { clearTimeout(timer); script.remove(); reject(new Error('無法連接驗證服務。')); };
+      document.head.append(script);
+    }).catch(error => { turnstileLoad = null; throw error; });
+  }
+  return turnstileLoad;
+}
+
+function verifyConnection(sitekey) {
+  return new Promise((resolve, reject) => {
+    const dialog = $('#connectionCheck');
+    const container = $('#connectionWidget');
+    let finished = false, widgetId = null;
+    const finish = (error, token) => {
+      if (finished) return;
+      finished = true;
+      clearTimeout(timer);
+      if (widgetId != null) window.turnstile?.remove(widgetId);
+      container.replaceChildren();
+      dialog.close();
+      cancelConnectionCheck = null;
+      if (error) reject(error); else resolve(token);
+    };
+    const timer = setTimeout(() => finish(new Error('連線驗證逾時，請重試。')), 120000);
+    cancelConnectionCheck = () => finish(new Error('已取消連線驗證。'));
+    dialog.showModal();
+    loadTurnstile().then(api => {
+      if (finished) return;
+      widgetId = api.render(container, {
+        sitekey, action: 'fangcun-turn', theme: 'dark',
+        callback: token => finish(null, token),
+        'error-callback': () => { finish(new Error('連線驗證失敗，請重試。')); return true; },
+        'expired-callback': () => finish(new Error('連線驗證已過期，請重試。')),
+      });
+    }).catch(error => finish(error));
+  });
+}
+
+function setOnlineStartBusy(value) {
+  onlineStartBusy = value;
+  for (const id of ['quickMatch', 'createInvite', 'joinInvite']) $(`#${id}`).disabled = value;
+}
+
+async function createOnlineRoom(roomName, options) {
+  const generation = onlineGeneration;
+  onlineModuleLoad ||= import(new URL('./online.mjs', location.href).href);
+  const [transport, helpers] = await Promise.all([loadTrystero(), onlineModuleLoad]);
+  turnProvider ||= helpers.createTurnProvider(window.FANGCUN_ONLINE_CONFIG || {}, { verify: verifyConnection });
+  return helpers.joinWithTurn({ joinRoom: transport.joinRoom, provider: turnProvider, roomName,
+    options: { appId: ONLINE_APP_ID, ...options }, isCurrent: () => generation === onlineGeneration });
+}
+
 function shortPairId(a, b) {
   const value = [a, b].sort().join('|');
   let hashA = 0x811c9dc5, hashB = 0x9e3779b9;
@@ -949,9 +1019,7 @@ function resumeSession(session) {
 }
 
 async function connectMatchRoom(roomName, options) {
-  const { joinRoom } = await loadTrystero();
-  const room = joinRoom({ appId: ONLINE_APP_ID, maxUsers: 2, password: options.password || undefined }, roomName);
-  const self = await room.getSelf();
+  const { room, self, describeError } = await createOnlineRoom(roomName, { maxUsers: 2, password: options.password || undefined });
   const { send, onMessage } = room.makeAction('game-msg');
   const ctx = {
     stage: 'match', room, roomName, password: options.password || '', userId: self.userId,
@@ -989,7 +1057,7 @@ async function connectMatchRoom(roomName, options) {
     persistSession();
     render();
   });
-  room.onError(error => onlineStatus(`連線訊息：${error.message || error.code || '發生錯誤'}`));
+  room.onError(error => { if (net === ctx) onlineStatus(describeError(error)); });
   if (ctx.host) {
     if (!G || G.matchMode !== 'online' || !G.gameId) startGame('online', options.gameId || randomId());
     ctx.gameId = G.gameId;
@@ -1053,16 +1121,17 @@ async function receiveOnlineMessage(message, sender) {
 }
 
 async function quickMatch() {
+  if (onlineStartBusy) return;
+  setOnlineStartBusy(true);
   try {
     if (net) leaveOnline(false);
     startGame('online', randomId());
     onlineStatus('正在連接公開配對大廳…');
-    const { joinRoom } = await loadTrystero();
-    const queueRoom = joinRoom({ appId: ONLINE_APP_ID, maxUsers: 64 }, 'public-quick-match-rules-v2');
-    const self = await queueRoom.getSelf();
+    const { room: queueRoom, self, describeError } = await createOnlineRoom('public-quick-match-rules-v2', { maxUsers: 64 });
     const queue = queueRoom.makeUserState('queue-v2', { status: 'waiting', queuedAt: Date.now(), partnerId: null, rulesVersion: RULES_VERSION });
-    const ctx = { room: queueRoom, queue, selfId: self.userId, stableKey: null, stableAt: 0, interval: null, timeout: null };
+    const ctx = { stage: 'queue', room: queueRoom, queue, selfId: self.userId, stableKey: null, stableAt: 0, interval: null, timeout: null };
     net = ctx;
+    queueRoom.onError(error => { if (net === ctx) onlineStatus(describeError(error)); });
     queue.set({ status: 'waiting', queuedAt: Date.now(), partnerId: null, rulesVersion: RULES_VERSION });
     onlineStatus('搜尋相同規則版本的對手中…');
     const tick = () => {
@@ -1101,10 +1170,14 @@ async function quickMatch() {
     tick();
   } catch (error) {
     onlineStatus(`無法連接配對服務：${error.message}`);
+  } finally {
+    setOnlineStartBusy(false);
   }
 }
 
 async function createInvite() {
+  if (onlineStartBusy) return;
+  setOnlineStartBusy(true);
   try {
     if (net) leaveOnline(false);
     const code = randomInviteCode();
@@ -1119,12 +1192,16 @@ async function createInvite() {
     onlineStatus(`邀請房已建立，等待對手加入。邀請碼：${code}`);
   } catch (error) {
     onlineStatus(`建立邀請房失敗：${error.message}`);
+  } finally {
+    setOnlineStartBusy(false);
   }
 }
 
 async function joinInvite() {
+  if (onlineStartBusy) return;
   const code = $('#inviteCode').value.trim().toUpperCase().replace(/[^A-HJ-NP-Z2-9]/g, '');
   if (code.length !== 8) { onlineStatus('邀請碼須為 8 碼英數字。'); return; }
+  setOnlineStartBusy(true);
   try {
     if (net) leaveOnline(false);
     const url = new URL(location.href);
@@ -1134,10 +1211,14 @@ async function joinInvite() {
     await connectMatchRoom(`invite-${code}`, { host: false, color: 'black', password: code });
   } catch (error) {
     onlineStatus(`加入邀請房失敗：${error.message}`);
+  } finally {
+    setOnlineStartBusy(false);
   }
 }
 
 function leaveOnline(closeDialog = true) {
+  onlineGeneration += 1;
+  cancelConnectionCheck?.();
   const context = net;
   if (context?.interval) clearInterval(context.interval);
   if (context?.timeout) clearTimeout(context.timeout);
@@ -1178,6 +1259,7 @@ function handleModeChange() {
 function handleActionClick(event) {
   const button = event.target.closest('button');
   if (!button) return;
+  if (button.id === 'cancelConnectionCheck') { cancelConnectionCheck?.(); return; }
   if (button.id === 'clearInspection') { inspectedUnitId = null; render(); return; }
   if (button.id === 'cancelMovePreview') {
     draft.move = null;
@@ -1229,6 +1311,7 @@ async function copySkillCommitmentForTests() { return skillCommitment; }
 document.addEventListener('click', handleActionClick);
 $('#matchMode').addEventListener('change', handleModeChange);
 $('#onlineLobby').addEventListener('cancel', () => leaveOnline(false));
+$('#connectionCheck').addEventListener('cancel', event => { event.preventDefault(); cancelConnectionCheck?.(); });
 
 $('#appVersion').textContent = GAME_VERSION;
 const savedSessionText = (() => { try { return sessionStorage.getItem(sessionStorageKey()); } catch { return null; } })();
