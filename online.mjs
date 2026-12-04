@@ -79,6 +79,7 @@ export async function joinWithTurn({ joinRoom, provider, roomName, options, isCu
 }
 
 export function connectionErrorMessage(error) {
+  if (error?.code === 'room-version-mismatch') return '對手使用舊版房間連線，請雙方重新載入v0.1.13後重新配對。';
   if (error?.code === 'relay-unavailable') return '中繼尚未連上，正在重試，暫不需操作；可取消返回大廳。';
   if (error?.code === 'relay-rejected') return '中繼暫忙，正在重試，暫不需操作；可取消返回大廳。';
   if (error?.code === 'relay-subscription-closed') return '中繼接收訂閱已中斷，正在重新訂閱，暫不需操作；可取消返回大廳。';
@@ -93,10 +94,11 @@ export function connectionErrorMessage(error) {
   return '配對或連線服務發生錯誤，請稍後重試。';
 }
 
-export function planQuickMatch(records, selfId, version, now = Date.now()) {
+// records contains only peers with a live room proof. Their expiry is measured
+// locally by the room adapter; remote wall-clock timestamps are not comparable.
+export function planQuickMatch(records, selfId, version) {
   const active = Object.entries(records).filter(([, value]) => value?.rulesVersion === version
-    && ['waiting', 'pairing', 'matched'].includes(value.status)
-    && Number.isFinite(value.queuedAt) && now - value.queuedAt < 120000);
+    && ['waiting', 'pairing', 'matched'].includes(value.status));
   const byId = new Map(active);
   const own = byId.get(selfId);
   if (!own || own.status === 'matched') return { kind: 'wait' };
@@ -108,7 +110,7 @@ export function planQuickMatch(records, selfId, version, now = Date.now()) {
     }
     return { kind: 'wait' };
   }
-  const compare = (a, b) => a[1].queuedAt - b[1].queuedAt || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);
+  const compare = (a, b) => a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0;
   const proposals = active.filter(([, value]) => value.status === 'pairing' && value.partnerId === selfId).sort(compare);
   if (proposals.length) return { kind: 'propose', partnerId: proposals[0][0] };
   const pair = active.filter(([, value]) => value.status === 'waiting').sort(compare).slice(0, 2);
