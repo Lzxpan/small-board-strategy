@@ -143,8 +143,8 @@ export function validPublicState(state, config) {
   })) return false;
   const ids = new Set(state.units.map(unit => unit.id));
   if (ids.size !== state.units.length) return false;
-  const settlement = state.lastSettlement;
-  if (settlement != null) {
+  function validSettlement(settlement) {
+    if (!settlement) return false;
     const coord = value => typeof value === 'string' && /^[A-G][1-7]$/.test(value);
     if (!integer(settlement.round,1,config.roundLimit) || settlement.profile !== config.profileId
       || !Array.isArray(settlement.skills) || settlement.skills.length>2
@@ -163,7 +163,13 @@ export function validPublicState(state, config) {
     if (settlement.deaths.some(item=>!side(item.owner)||!coord(item.coord)||!Object.hasOwn(config.units,item.type))) return false;
     if (settlement.promotions.some(item=>!side(item.owner)||!coord(item.coord)||['level','hp','oldMax','maxHp','oldHeal','heal','experience'].some(key=>!integer(item[key],0,100)))) return false;
     if (settlement.surrounds.some(item=>!side(item.side)||!coord(item.coord)||!integer(item.id,1,10000)||!integer(item.award,0,100)||typeof item.reason!=='string'||item.reason.length>200)) return false;
+    if (!settlement.moves || ['white','black'].some(player=>!move(settlement.moves[player]))) return false;
+    if (!Array.isArray(settlement.hp) || settlement.hp.length>49 || settlement.hp.some(item=>!integer(item.id,1,10000)||!side(item.owner)||!coord(item.coord)||!Object.hasOwn(config.units,item.type)||['before','healed','after'].some(key=>!integer(item[key],0,100)))) return false;
+    return true;
   }
+  if (state.lastSettlement != null && !validSettlement(state.lastSettlement)) return false;
+  if (!Array.isArray(state.roundHistory) || state.roundHistory.length>config.roundLimit || state.roundHistory.some(item=>!validSettlement(item)||item.round>state.round)
+    || new Set(state.roundHistory.map(item=>item.round)).size!==state.roundHistory.length) return false;
   return ['white', 'black'].every(player => {
     const item = state.confirmations?.[player];
     return Array.isArray(state.reserve?.[player]) && state.reserve[player].length <= 64

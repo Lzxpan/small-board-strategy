@@ -3,7 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const R = require(process.env.FANGCUN_RULES_MODULE || '../rules.js');
 let nonce = 0;
-function make(options = {}) { return R.createState({ round: 6, ...options }); }
+function make(options = {}) { return R.createState({ round: 6, profile: 'A-fix', ...options }); }
 function unit(s, owner, type, x, y, hp, level = 0) { return R.addUnit(s, owner, type, x, y, { hp, level, enteredRound: s.round - 1 }); }
 function ready(s) { for (const side of s.order) assert.ok(R.applyTurn(s, side, { kind: 'skip' }, { actionId: 'afix-' + (++nonce) }).ok); }
 function settle(s, intents = {}) { ready(s); const out = R.resolveRound(s, intents); assert.ok(out.ok, out.reason); return out; }

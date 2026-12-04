@@ -14,7 +14,7 @@ const summarize = s => ({ morale: s.morale, units: s.units, result: s.result });
 function adapt(s, profile = 'A-fix') {
   const copy = R.copyState(s);
   copy.rulesVersion = R.CONFIG.networkVersion; copy.profile = profile;
-  if (profile !== 'A-fix') copy.matchMode = 'vs-ai';
+  copy.matchMode = 'vs-ai'; // Historical profiles are explicitly offline under fc-rules-6.
   return copy; // Explicit offline replay adaptation only. Never used by live saves.
 }
 
@@ -73,8 +73,13 @@ test('A-fix historical guard saves C3, wasteful guard still dies, withdrawn targ
 test('AI-1:18 equal winning outcomes prefer no skill over the redundant A3 guard', () => {
   const f=frames.pc['AI-1:18'],s=adapt(f.before);
   const choice=R.chooseAiTurn(s,'black',()=>0.5);
-  assert.deepEqual(choice.move,f.moves.black);
+  assert.ok(R.validateMove(s,'black',choice.move).ok);
   assert.equal(choice.skill,null);
+  assert.ok(R.applyTurn(s,'black',choice.move,{actionId:'new-counterplay'}).ok);
+  assert.ok(R.applyTurn(s,'white',f.moves.white,{actionId:'historical-white-response'}).ok);
+  assert.ok(R.resolveRound(s,{...f.intents,black:choice.skill}).ok);
+  assert.equal(s.result.winner,'black','new candidate coverage may find a different winning deployment');
+  assert.equal(s.lastSettlement.morale.black.skill,0);
   const result=adapt(f.post);R.resolveRound(result,{...f.intents,black:null});
   assert.equal(result.morale.black,23);assert.equal(f.after.morale.black,19);
   assert.deepEqual(result.units,f.after.units);
