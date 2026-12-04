@@ -278,6 +278,7 @@ async function main() {
       await oldPage.locator('#joinInvite').click();
       await oldPage.waitForFunction(() => document.querySelector('#onlineStatus').textContent.includes('版本不相容'), null, { timeout });
       assert.equal(await oldPage.evaluate(() => net.ready), false);
+      assert.ok(await currentPage.evaluate(()=>connectionEvents.some(event=>event.type==='hello'&&event.decision==='rejected'&&event.reason==='rules-version-mismatch')),'version rejection must have observed mismatch evidence');
       reports.push({ scenario: 'incompatible-version-fails-explicitly', passed: true });
     }
     assert.deepEqual(errors, []);
