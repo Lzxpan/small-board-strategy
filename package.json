@@ -1,9 +1,10 @@
 {
   "name": "small-board-strategy",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "private": true,
   "scripts": {
     "test": "node --test",
+    "test:online-browser": "node scripts/check-online-browser.cjs",
     "compare:morale": "node scripts/compare-morale.cjs",
     "replay:tactical": "node scripts/replay-tactical-paths.cjs"
   }

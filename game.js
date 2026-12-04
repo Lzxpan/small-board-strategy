@@ -21,6 +21,7 @@ let turnstileLoad = null;
 let cancelConnectionCheck = null;
 let onlineGeneration = 0;
 let onlineStartBusy = false;
+let onlineCleanup = Promise.resolve();
 let busy = false;
 let inspectedUnitId = null;
 let skillNotice = '';
@@ -803,11 +804,48 @@ function setOnlineStartBusy(value) {
 
 async function createOnlineRoom(roomName, options) {
   const generation = onlineGeneration;
-  onlineModuleLoad ||= import(new URL('./online.mjs', location.href).href);
+  await onlineCleanup;
+  onlineModuleLoad ||= import(new URL(`./online.mjs?v=${GAME_VERSION}`, location.href).href);
   const [transport, helpers] = await Promise.all([loadTrystero(), onlineModuleLoad]);
   turnProvider ||= helpers.createTurnProvider(window.FANGCUN_ONLINE_CONFIG || {}, { verify: verifyConnection });
   return helpers.joinWithTurn({ joinRoom: transport.joinRoom, provider: turnProvider, roomName,
     options: { appId: ONLINE_APP_ID, ...options }, isCurrent: () => generation === onlineGeneration });
+}
+
+function closeOnlineRoom(room) {
+  if (!room) return;
+  const cleanup = Promise.resolve().then(() => room.leave()).catch(() => {});
+  onlineCleanup = Promise.all([onlineCleanup, cleanup]).then(() => {});
+}
+
+function releaseMatchQueue(ctx) {
+  const queue = ctx?.lobby || (ctx?.stage === 'queue' ? ctx : null);
+  if (!queue || queue.closed) return;
+  queue.closed = true;
+  clearInterval(queue.interval);
+  clearTimeout(queue.timeout);
+  queue.unsubscribe?.();
+  closeOnlineRoom(queue.room);
+}
+
+function clearMatchTimers(ctx) {
+  clearTimeout(ctx?.connectTimer);
+  clearInterval(ctx?.handshakeTimer);
+}
+
+function matchConnected(ctx) {
+  clearMatchTimers(ctx);
+  releaseMatchQueue(ctx);
+}
+
+function failMatchConnection(ctx, message) {
+  if (net !== ctx || ctx.ready || ctx.failed) return;
+  ctx.failed = true;
+  clearMatchTimers(ctx);
+  releaseMatchQueue(ctx);
+  closeOnlineRoom(ctx.room);
+  onlineStatus(message);
+  render();
 }
 
 function shortPairId(a, b) {
@@ -892,9 +930,11 @@ function handleHandshake(message, sender) {
   if (!net.peerToken) net.peerToken = message.peerToken;
   net.partnerId = sender;
   net.ready = true;
+  net.failed = false;
   net.disconnectedAt = null;
   if (net.disconnectTimer) clearTimeout(net.disconnectTimer);
   net.expectedPartner = null;
+  matchConnected(net);
   $('#onlineLobby').close();
   onlineStatus('對手已連線；公開棋步與暗選承諾已同步。', true);
   net.send({ type: 'welcome', rulesVersion: RULES_VERSION, gameId: G.gameId, color: other(net.color), state: Rules.publicSnapshot(G) }, { target: sender });
@@ -1028,10 +1068,25 @@ async function connectMatchRoom(roomName, options) {
     expectedPartner: options.expectedPartner || null, ready: false, secretTurn: options.secretTurn || null,
     outbox: options.outbox || null, reveals: options.reveals || {}, revealRequestedRound: null,
     disconnectedAt: null, disconnectTimer: null, aiHistory: [],
+    lobby: options.lobby || null, failed: false, connectTimer: null, handshakeTimer: null,
   };
   net = ctx;
-  onMessage((message, metadata) => receiveOnlineMessage(message, metadata?.userId));
+  const sendHello = () => {
+    if (net !== ctx || ctx.ready || ctx.failed || ctx.host || !ctx.partnerId) return;
+    ctx.send({ type: 'hello', rulesVersion: RULES_VERSION, gameId: ctx.gameId, peerToken: ctx.peerToken }, { target: ctx.partnerId });
+  };
+  ctx.send = (message, target) => {
+    const pending = Promise.resolve().then(() => send(message, target));
+    pending.catch(() => { if (net === ctx && !ctx.failed) onlineStatus('對局訊息傳送失敗，請重新連線；尚未收到的動作不會算作已確認。'); });
+    return pending;
+  };
+  ctx.connectTimer = setTimeout(() => failMatchConnection(ctx, '等待資料連線逾時。尚未進入棋局，請確認對手仍在同一房間；免費中繼可能無法連通。可重新配對或建立新邀請房。'), 45000);
+  onMessage((message, metadata) => {
+    if (net !== ctx || ctx.failed) return;
+    receiveOnlineMessage(message, metadata?.userId).catch(() => onlineStatus('對局訊息處理失敗，請保留本分頁並重新連線。'));
+  });
   room.onUserJoin(({ userId }) => {
+    if (net !== ctx || ctx.failed) return;
     if (userId === ctx.userId) return;
     if (ctx.expectedPartner && userId !== ctx.expectedPartner && !ctx.disconnectedAt) {
       onlineStatus('快速配對收到非指定連線，已忽略。');
@@ -1039,14 +1094,19 @@ async function connectMatchRoom(roomName, options) {
     }
     if (ctx.partnerId && ctx.partnerId !== userId && !ctx.disconnectedAt) return;
     ctx.partnerId = userId;
+    clearTimeout(ctx.connectTimer);
+    ctx.connectTimer = setTimeout(() => failMatchConnection(ctx, '對手的資料通道已連線，但對局握手逾時。請雙方更新到相同版本，再重新建房。'), 15000);
     if (ctx.host) {
       onlineStatus(ctx.peerToken ? '等待已驗證的對手重連…' : '對手已連線，正在驗證規則版本與本局資料…');
     } else {
-      ctx.send({ type: 'hello', rulesVersion: RULES_VERSION, gameId: ctx.gameId, peerToken: ctx.peerToken }, { target: userId });
+      sendHello();
+      clearInterval(ctx.handshakeTimer);
+      ctx.handshakeTimer = setInterval(sendHello, 1000);
       persistSession();
     }
-  });
+  }, { replay: true });
   room.onUserLeave(({ userId }) => {
+    if (net !== ctx || ctx.failed) return;
     if (userId !== ctx.partnerId) return;
     ctx.disconnectedAt = Date.now();
     ctx.ready = false;
@@ -1057,7 +1117,11 @@ async function connectMatchRoom(roomName, options) {
     persistSession();
     render();
   });
-  room.onError(error => { if (net === ctx) onlineStatus(describeError(error)); });
+  room.onError(error => {
+    if (net !== ctx || ctx.failed) return;
+    if (!ctx.ready && error.code === 'peer-connect-failed') failMatchConnection(ctx, describeError(error));
+    else onlineStatus(describeError(error));
+  });
   if (ctx.host) {
     if (!G || G.matchMode !== 'online' || !G.gameId) startGame('online', options.gameId || randomId());
     ctx.gameId = G.gameId;
@@ -1065,7 +1129,7 @@ async function connectMatchRoom(roomName, options) {
     startGame('online', options.gameId || null);
   }
   persistSession();
-  onlineStatus(options.resume ? '正在恢復此局；未收到的動作仍會保持未確認。' : '正在連接私人對局…');
+  if (!ctx.ready && !ctx.partnerId) onlineStatus(options.resume ? '正在恢復此局；未收到的動作仍會保持未確認。' : '正在尋找房間內的對手並建立資料連線（最多 45 秒）…');
   render();
 }
 
@@ -1073,22 +1137,27 @@ async function receiveOnlineMessage(message, sender) {
   if (!net || !message || typeof message !== 'object') return;
   if (message.type === 'hello' && net.host) {
     if (message.rulesVersion !== RULES_VERSION) {
-      net.send({ type: 'version-mismatch', expected: RULES_VERSION }, { target: sender });
-      onlineStatus('對手使用不同規則版本，無法開始此局。');
+      const ctx = net;
+      await ctx.send({ type: 'version-mismatch', expected: RULES_VERSION }, { target: sender }).catch(() => {});
+      failMatchConnection(ctx, '對手使用不同連線／規則版本，請雙方重新載入最新頁面後再建房。');
       return;
     }
     handleHandshake(message, sender); return;
   }
   if (sender !== net.partnerId) return;
-  if (message.type === 'version-mismatch') { onlineStatus(`規則版本不相容；此局需要 ${message.expected || RULES_VERSION}。`); return; }
+  if (message.type === 'version-mismatch') { failMatchConnection(net, `連線／規則版本不相容；此局需要 ${message.expected || RULES_VERSION}，請雙方更新頁面。`); return; }
   if (message.type === 'welcome' && !net.host) {
     if (message.rulesVersion !== RULES_VERSION || message.color !== net.color || !message.state || message.gameId !== message.state.gameId) {
       onlineStatus('對手使用不同規則版本，無法配對。');
       return;
     }
+    if (!acceptPublicState(message.state)) {
+      failMatchConnection(net, '收到的對局資料與本局不符，未開始棋局。請重新建立邀請房。');
+      return;
+    }
     net.ready = true;
-    net.gameId = message.gameId;
-    acceptPublicState(message.state);
+    net.failed = false;
+    matchConnected(net);
     $('#onlineLobby').close();
     onlineStatus('已連線。每手佈陣公開、技能承諾封存；雙方確認後才揭露。', true);
     attemptOutbox();
@@ -1127,46 +1196,47 @@ async function quickMatch() {
     if (net) leaveOnline(false);
     startGame('online', randomId());
     onlineStatus('正在連接公開配對大廳…');
-    const { room: queueRoom, self, describeError } = await createOnlineRoom('public-quick-match-rules-v2', { maxUsers: 64 });
-    const queue = queueRoom.makeUserState('queue-v2', { status: 'waiting', queuedAt: Date.now(), partnerId: null, rulesVersion: RULES_VERSION });
-    const ctx = { stage: 'queue', room: queueRoom, queue, selfId: self.userId, stableKey: null, stableAt: 0, interval: null, timeout: null };
+    const { room: queueRoom, self, describeError } = await createOnlineRoom(`public-quick-match-${RULES_VERSION}`, { maxUsers: 64 });
+    const queue = queueRoom.makeUserState('queue-v3', { status: 'waiting', queuedAt: Date.now(), partnerId: null, rulesVersion: RULES_VERSION });
+    const helpers = await onlineModuleLoad;
+    const queuedAt = Date.now();
+    const ctx = { stage: 'queue', room: queueRoom, queue, selfId: self.userId, launching: false, closed: false, interval: null, timeout: null, unsubscribe: null };
     net = ctx;
     queueRoom.onError(error => { if (net === ctx) onlineStatus(describeError(error)); });
-    queue.set({ status: 'waiting', queuedAt: Date.now(), partnerId: null, rulesVersion: RULES_VERSION });
+    queue.set({ status: 'waiting', queuedAt, partnerId: null, rulesVersion: RULES_VERSION });
     onlineStatus('搜尋相同規則版本的對手中…');
     const tick = () => {
-      if (net !== ctx) return;
-      const eligible = Object.entries(queue.getAll()).filter(([id, value]) => value?.rulesVersion === RULES_VERSION
-        && ['waiting', 'pairing'].includes(value.status) && Date.now() - (value.queuedAt || Date.now()) < 120000)
-        .sort((a, b) => (a[1].queuedAt || 0) - (b[1].queuedAt || 0) || a[0].localeCompare(b[0]));
-      const pair = eligible.slice(0, 2);
-      if (pair.length < 2 || !pair.some(([id]) => id === self.userId)) return;
-      const partner = pair.find(([id]) => id !== self.userId)?.[0];
-      if (!partner) return;
-      const key = pair.map(([id]) => id).sort().join('|');
-      if (ctx.stableKey !== key) {
-        ctx.stableKey = key;
-        ctx.stableAt = Date.now();
-        queue.set({ status: 'pairing', queuedAt: queue.get()?.queuedAt || Date.now(), partnerId: partner, rulesVersion: RULES_VERSION });
-        onlineStatus('找到對手，正在建立私人對局…');
+      if (net !== ctx || ctx.launching || ctx.closed) return;
+      const plan = helpers.planQuickMatch(queue.getAll(), self.userId, RULES_VERSION);
+      if (plan.kind === 'reset') {
+        queue.set({ status: 'waiting', queuedAt, partnerId: null, rulesVersion: RULES_VERSION });
+        onlineStatus('對手已離開，重新搜尋中…');
         return;
       }
-      if (Date.now() - ctx.stableAt < 1200) return;
-      if (queue.getAll()[partner]?.status === 'pairing' && queue.getAll()[partner]?.partnerId && queue.getAll()[partner].partnerId !== self.userId) return;
+      if (plan.kind === 'propose') {
+        queue.set({ status: 'pairing', queuedAt, partnerId: plan.partnerId, rulesVersion: RULES_VERSION });
+        onlineStatus('找到對手，等待對方確認配對…');
+        return;
+      }
+      if (plan.kind !== 'connect') return;
+      ctx.launching = true;
       clearInterval(ctx.interval); clearTimeout(ctx.timeout);
-      queue.set({ status: 'matched', queuedAt: queue.get()?.queuedAt || Date.now(), partnerId: partner, rulesVersion: RULES_VERSION });
-      queueRoom.leave();
+      const partner = plan.partnerId;
+      queue.set({ status: 'matched', queuedAt, partnerId: partner, rulesVersion: RULES_VERSION });
+      // Keep discovery alive until BOTH peers have crossed into the private room.
+      // Leaving here can delete the pairing record before the other peer sees it.
       const roomId = shortPairId(self.userId, partner);
-      const host = self.userId.localeCompare(partner) < 0;
+      const host = plan.host;
       startGame('online', roomId);
-      connectMatchRoom(roomId, { host, color: host ? 'white' : 'black', expectedPartner: partner, password: roomId, gameId: roomId })
-        .catch(error => onlineStatus(`配對連線失敗：${error.message}`));
+      onlineStatus('雙方已確認配對，正在建立私人資料連線…');
+      connectMatchRoom(roomId, { host, color: host ? 'white' : 'black', expectedPartner: partner, password: roomId, gameId: roomId, lobby: ctx })
+        .catch(error => { releaseMatchQueue(ctx); onlineStatus(`配對連線失敗：${error.message}`); });
     };
     ctx.interval = setInterval(tick, 650);
     ctx.timeout = setTimeout(() => {
-      if (net === ctx) { clearInterval(ctx.interval); queueRoom.leave(); net = null; onlineStatus('等候逾時。請重試或建立邀請房。'); }
+      if (net === ctx) { releaseMatchQueue(ctx); net = null; onlineStatus('等候逾時。請重試或建立邀請房。'); }
     }, 120000);
-    queue.onChange(tick);
+    ctx.unsubscribe = queue.onChange(tick);
     tick();
   } catch (error) {
     onlineStatus(`無法連接配對服務：${error.message}`);
@@ -1223,8 +1293,9 @@ function leaveOnline(closeDialog = true) {
   if (context?.interval) clearInterval(context.interval);
   if (context?.timeout) clearTimeout(context.timeout);
   if (context?.disconnectTimer) clearTimeout(context.disconnectTimer);
-  try { context?.room?.leave(); } catch { /* ignored */ }
-  try { context?.queue?.room?.leave(); } catch { /* ignored */ }
+  clearMatchTimers(context);
+  releaseMatchQueue(context);
+  if (context?.stage !== 'queue') closeOnlineRoom(context?.room);
   net = null;
   clearSavedSession();
   if (closeDialog && $('#onlineLobby').open) $('#onlineLobby').close();
