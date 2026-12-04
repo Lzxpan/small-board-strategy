@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-import { createTurnProvider, validateIceServers, connectionErrorMessage, joinWithTurn } from '../online.mjs';
+import { createTurnProvider, validateIceServers, connectionErrorMessage, joinWithTurn, planQuickMatch } from '../online.mjs';
 import { createWorker } from '../services/turn-worker/worker.mjs';
 
 const iceServers = [
@@ -167,6 +167,7 @@ test('both queue and invite room forward the same TURN settings to Trystero', as
   await joinWithTurn({ joinRoom, provider, roomName: 'invite', options: { maxUsers: 2, password: 'room-code' } });
   assert.deepEqual(seen.map(item => item.options.rtcConfig.iceServers), [iceServers, iceServers]);
   assert.equal(seen[1].options.password, 'room-code');
+  assert.ok(seen.every(item => item.options.identity === 'none'));
 });
 
 test('cancel while preparing credentials never joins a room; cancel during discovery leaves it', async () => {
@@ -186,4 +187,25 @@ test('cancel while preparing credentials never joins a room; cancel during disco
   release({ userId: 'late-self' });
   await assert.rejects(discovery, /取消/);
   assert.equal(left, 1);
+});
+
+const queued = (status = 'waiting', partnerId = null, queuedAt = 100) => ({ status, partnerId, queuedAt, rulesVersion: 'test' });
+test('quick matching waits for reciprocal confirmation and accepts the peer already crossing into the private room', () => {
+  assert.deepEqual(planQuickMatch({ A: queued(), B: queued() }, 'A', 'test', 1000), { kind: 'propose', partnerId: 'B' });
+  assert.deepEqual(planQuickMatch({ A: queued('pairing', 'B'), B: queued() }, 'A', 'test', 1000), { kind: 'wait' });
+  assert.deepEqual(planQuickMatch({ A: queued('pairing', 'B'), B: queued() }, 'B', 'test', 1000), { kind: 'propose', partnerId: 'A' });
+  const both = { A: queued('pairing', 'B'), B: queued('pairing', 'A') };
+  assert.deepEqual(planQuickMatch(both, 'A', 'test', 1000), { kind: 'connect', partnerId: 'B', host: true });
+  both.A.status = 'matched';
+  assert.deepEqual(planQuickMatch(both, 'B', 'test', 1000), { kind: 'connect', partnerId: 'A', host: false });
+  assert.deepEqual(planQuickMatch(both, 'A', 'test', 1000), { kind: 'wait' });
+});
+
+test('queue rejects abandoned, incompatible and already reserved partners without stealing other pairs', () => {
+  assert.deepEqual(planQuickMatch({ A: queued('pairing', 'B') }, 'A', 'test', 1000), { kind: 'reset' });
+  const reserved = { A: queued('pairing', 'B'), B: queued('pairing', 'C'), C: queued('pairing', 'B'), D: queued() };
+  assert.deepEqual(planQuickMatch(reserved, 'A', 'test', 1000), { kind: 'reset' });
+  assert.deepEqual(planQuickMatch(reserved, 'D', 'test', 1000), { kind: 'wait' });
+  const records = { A: queued(), B: { ...queued(), rulesVersion: 'old' }, C: queued('waiting', null, -200000) };
+  assert.deepEqual(planQuickMatch(records, 'A', 'test', 1000), { kind: 'wait' });
 });

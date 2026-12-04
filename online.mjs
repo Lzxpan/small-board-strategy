@@ -64,7 +64,9 @@ export async function joinWithTurn({ joinRoom, provider, roomName, options, isCu
   if (!isCurrent()) throw new Error('已取消連線。');
   const rtcOptions = await provider.getOptions();
   if (!isCurrent()) throw new Error('已取消連線。');
-  const room = joinRoom({ ...rtcOptions, ...options }, roomName);
+  // Each tab is a seat. Trystero's default persistent identity merges same-profile tabs.
+  // 'none' stays stable across rooms in this page, and changes after a reload.
+  const room = joinRoom({ ...rtcOptions, ...options, identity: 'none' }, roomName);
   try {
     const self = await room.getSelf();
     if (!isCurrent()) throw new Error('已取消連線。');
@@ -83,4 +85,27 @@ export function connectionErrorMessage(error) {
   }
   if (error?.code === 'decrypt-failed') return '房間驗證失敗，請確認雙方使用同一邀請碼。';
   return '配對或連線服務發生錯誤，請稍後重試。';
+}
+
+export function planQuickMatch(records, selfId, version, now = Date.now()) {
+  const active = Object.entries(records).filter(([, value]) => value?.rulesVersion === version
+    && ['waiting', 'pairing', 'matched'].includes(value.status)
+    && Number.isFinite(value.queuedAt) && now - value.queuedAt < 120000);
+  const byId = new Map(active);
+  const own = byId.get(selfId);
+  if (!own || own.status === 'matched') return { kind: 'wait' };
+  if (own.status === 'pairing' && own.partnerId) {
+    const partner = byId.get(own.partnerId);
+    if (!partner || (partner.partnerId && partner.partnerId !== selfId)) return { kind: 'reset' };
+    if (['pairing', 'matched'].includes(partner.status) && partner.partnerId === selfId) {
+      return { kind: 'connect', partnerId: own.partnerId, host: selfId < own.partnerId };
+    }
+    return { kind: 'wait' };
+  }
+  const compare = (a, b) => a[1].queuedAt - b[1].queuedAt || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);
+  const proposals = active.filter(([, value]) => value.status === 'pairing' && value.partnerId === selfId).sort(compare);
+  if (proposals.length) return { kind: 'propose', partnerId: proposals[0][0] };
+  const pair = active.filter(([, value]) => value.status === 'waiting').sort(compare).slice(0, 2);
+  if (pair.length !== 2 || !pair.some(([id]) => id === selfId)) return { kind: 'wait' };
+  return { kind: 'propose', partnerId: pair.find(([id]) => id !== selfId)[0] };
 }
