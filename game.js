@@ -6,7 +6,8 @@ const boardEl = $('#board');
 const GAME_VERSION = Rules.CONFIG.gameVersion;
 const RULES_VERSION = Rules.CONFIG.networkVersion;
 const NETWORK_PROFILE = Rules.CONFIG.profileId;
-const MATCH_VERSION = `${RULES_VERSION}/${NETWORK_PROFILE}`;
+const ROOM_PROTOCOL = 2;
+const MATCH_VERSION = `${RULES_VERSION}/${NETWORK_PROFILE}/room-${ROOM_PROTOCOL}`;
 const ONLINE_APP_ID = 'org.lzxpan.small-board-strategy';
 const ROOM_WAIT_MS = 90000, HANDSHAKE_WAIT_MS = 60000;
 const other = Rules.other;
@@ -964,7 +965,7 @@ async function createOnlineRoom(roomName, options) {
   onlineHelpers = helpers;
   turnProvider ||= helpers.createTurnProvider({ transport: 'relay', ...(window.FANGCUN_ONLINE_CONFIG || {}) }, { verify: verifyConnection });
   return helpers.joinWithTurn({ joinRoom: transport.joinRoom, provider: turnProvider, roomName,
-    options: { appId: ONLINE_APP_ID, timeUrl:new URL('./',location.href).href, ...options }, isCurrent: () => generation === onlineGeneration });
+    options: { appId: ONLINE_APP_ID, ...options }, isCurrent: () => generation === onlineGeneration });
 }
 
 function closeOnlineRoom(room) {
@@ -1212,7 +1213,7 @@ function attemptOutbox() {
 
 function updateConnectionDiagnostics() {
   if ($('#connectionDiagnostics')) $('#connectionDiagnostics').textContent = JSON.stringify({ diagnosticId,
-    rulesVersion: RULES_VERSION, profile: NETWORK_PROFILE, gameId: net?.gameId || null, color: net?.color || null,
+    rulesVersion: RULES_VERSION, profile: NETWORK_PROFILE, roomProtocol:ROOM_PROTOCOL, gameId: net?.gameId || null, color: net?.color || null,
     self:net?.room?.getPeerDiagnosticId?.(net.userId||net.selfId)||null,
     transport:window.FANGCUN_ONLINE_CONFIG?.transport==='webrtc'?'webrtc':'relay',
     startedAtUtc:connectionStartedAtUtc, waitingFor:net?.waitingFor||null, peerAccepted:!!net?.partnerId,
@@ -1494,13 +1495,13 @@ async function quickMatch() {
     const { room: queueRoom, self, describeError } = await createOnlineRoom('public-quick-match-' + MATCH_VERSION, { maxUsers: 64 });
     if (generation !== onlineGeneration) { closeOnlineRoom(queueRoom); return; }
     const helpers = onlineHelpers;
-    const queuedAt = queueRoom.now?.()??Date.now(), ticket = randomId();
-    const queue = queueRoom.makeUserState('queue-v4', { status:'waiting', queuedAt, ticket, partnerId:null, rulesVersion:MATCH_VERSION });
+    const ticket = randomId();
+    const queue = queueRoom.makeUserState('queue-v5', { status:'waiting', ticket, partnerId:null, rulesVersion:MATCH_VERSION });
     const ctx = { stage:'queue', room:queueRoom, queue, selfId:self.userId, ticket, generation,
       launching:false, closed:false, interval:null, timeout:null, unsubscribe:null };
     net = ctx;
     queueRoom.onDiagnostic?.(event=>recordConnectionEvent(ctx,{...event,transportElapsedMs:event.elapsedMs}),{replay:true});
-    const publish = (status, partnerId = null) => Promise.resolve(queue.set({ status, queuedAt, ticket, partnerId, rulesVersion:MATCH_VERSION })).catch(() => {});
+    const publish = (status, partnerId = null) => Promise.resolve(queue.set({ status, ticket, partnerId, rulesVersion:MATCH_VERSION })).catch(() => {});
     queueRoom.onError(error => { if (net === ctx) onlineStatus(describeError(error), false, 'retrying'); });
     queueRoom.onStatus?.(status => { if (net === ctx && status.state === 'available') onlineStatus('中繼已恢復，繼續搜尋相同規則對手。',false,'searching'); });
     publish('waiting');
@@ -1508,7 +1509,7 @@ async function quickMatch() {
     const tick = () => {
       if (net !== ctx || ctx.launching || ctx.closed || generation !== onlineGeneration) return;
       const records = queue.getAll();
-      const plan = helpers.planQuickMatch(records, self.userId, MATCH_VERSION,queueRoom.now?.()??Date.now());
+      const plan = helpers.planQuickMatch(records, self.userId, MATCH_VERSION);
       if (plan.kind === 'reset') { publish('waiting'); onlineStatus('對手已離開，重新搜尋中…',false,'searching'); return; }
       if (plan.kind === 'propose') { publish('pairing',plan.partnerId); onlineStatus('找到對手，等待對方確認配對…',false,'found'); return; }
       if (plan.kind !== 'connect') return;

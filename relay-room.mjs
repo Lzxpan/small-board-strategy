@@ -1,12 +1,11 @@
 // Encrypted Nostr room adapter. The game retains its authoritative rules and commit/reveal protocol.
 import { generateSecretKey, getPublicKey, finalizeEvent, verifyEvent, nip44 } from './vendor/nostr-crypto.mjs';
-import {createNetworkClock} from './network-clock.mjs?v=0.1.12';
+import {createNetworkClock} from './network-clock.mjs?v=0.1.13';
 
 const PRESENCE = 20014, DATA = 20015;
 const encoder = new TextEncoder(), decoder = new TextDecoder();
 const DEFAULT_RELAYS = ['wss://relay.primal.net', 'wss://relay.ditto.pub', 'wss://nos.lol', 'wss://relay.damus.io'];
 let identity;
-let lastStarted = 0;
 const getIdentity = () => identity ||= (() => {
   let key;
   // A refresh restores this tab's key; a newly navigated tab gets its own seat,
@@ -27,7 +26,7 @@ const fromHex = value => new Uint8Array(value.match(/../g).map(part => parseInt(
 const b64 = bytes => btoa(String.fromCharCode(...bytes));
 const unb64 = value => Uint8Array.from(atob(value), char => char.charCodeAt(0));
 const MAX_BYTES = 131072, CHUNK = 8192;
-const EVENT_WINDOW_SECONDS = 30;
+const ROOM_PROTOCOL = 2;
 const HANDSHAKE_TYPES = new Set(['hello','welcome','host-presence','version-mismatch']);
 const relayReason=text=>typeof text==='string'?/^\s*(duplicate|pow|blocked|rate-limited|invalid|restricted|mute|error|auth-required|unsupported)\b/.exec(text)?.[1]||'other':'other';
 const uuid = () => crypto.randomUUID();
@@ -35,9 +34,10 @@ const uuid = () => crypto.randomUUID();
 export function joinRoom(options, roomName) {
   const self = getIdentity(), peers = new Map(), channels = new Map(), states = new Map();
   const sockets = new Map(), pending = new Map(), conversationKeys = new Map();
+  const proofs = new Map(), proofReplies = new Map(), retiredNonces = new Map();
   const joinListeners = new Set(), leaveListeners = new Set(), errorListeners = new Set(), statusListeners = new Set();
   const diagnosticListeners = new Set(), diagnosticEvents = [], diagnosticStarted = performance.now();
-  const nonce = uuid();let startedAt,networkClock;
+  const nonce = uuid();let networkClock;
   let stopped = false, revision = 0, heartbeat, expiryTimer, retryTimer, lastError = null, processing = 0;
   let topic, authKey, subscription;
   const urls = options.relayConfig?.urls || options.relayUrls || DEFAULT_RELAYS;
@@ -84,12 +84,12 @@ export function joinRoom(options, roomName) {
     return finalizeEvent({ kind, content, created_at: Math.floor(networkClock.now() / 1000),
       tags: [['x', topic], ...(target ? [['p', target]] : [])] }, self.key);
   }
-  async function presence(leaving = false) {
+  async function presence(leaving = false, extension = {}, target) {
     if (!topic || (stopped && !leaving)) return;
-    const body = JSON.stringify({ version: 1, nonce, startedAt, revision: ++revision, leaving,
-      states: Object.fromEntries([...states].map(([name, value]) => [name, value.own])) });
+    const body = JSON.stringify({ version: ROOM_PROTOCOL, nonce, revision: ++revision, leaving,
+      states: Object.fromEntries([...states].map(([name, value]) => [name, value.own])), ...extension });
     const mac = hex(await crypto.subtle.sign('HMAC', authKey, encoder.encode(`${self.pub}\n${body}`)));
-    const relayCount = publish(event(PRESENCE, JSON.stringify({ body, mac })));
+    const relayCount = publish(event(PRESENCE, JSON.stringify({ body, mac }),target));
     if (revision === 1 || leaving || !relayCount) trace('send','presence',relayCount?'sent':'not-sent',relayCount?(leaving?'leaving':'initial-presence'):'no-open-relay',{relayCount});
   }
   function fireState(name) {
@@ -106,8 +106,21 @@ export function joinRoom(options, roomName) {
     states.forEach((state, name) => { if (state.records[pub]) { delete state.records[pub]; fireState(name); } });
     leaveListeners.forEach(fn => fn({ userId: pub }));
   }
+  async function requestLiveProof(pub, candidateNonce) {
+    const now=performance.now();let proof=proofs.get(pub);
+    if(!proof||proof.nonce!==candidateNonce||now-proof.created>15000){
+      if(!proof&&proofs.size>=128)return;
+      proof={nonce:candidateNonce,token:uuid(),created:now,sent:-Infinity};proofs.set(pub,proof);
+    }
+    if(now-proof.sent<1500)return;
+    proof.sent=now;
+    trace('send','live-proof','requested','fresh-room-challenge',{peer:peerId(pub)});
+    await presence(false,{probe:{target:pub,epoch:candidateNonce,token:proof.token}},pub);
+  }
   async function receivePresence(value) {
     if (value.pubkey === self.pub || value.content.length > 16384) return;
+    const targets=value.tags.filter(tag=>tag[0]==='p');
+    if(targets.length&&!targets.some(tag=>tag[1]===self.pub))return;
     const wrapped = JSON.parse(value.content);
     if (typeof wrapped.body !== 'string' || !/^[a-f0-9]{64}$/.test(wrapped.mac || '')) return;
     if (!await crypto.subtle.verify('HMAC', authKey, fromHex(wrapped.mac), encoder.encode(`${value.pubkey}\n${wrapped.body}`))) {
@@ -115,16 +128,38 @@ export function joinRoom(options, roomName) {
     }
     if (stopped) return;
     const body = JSON.parse(wrapped.body), old = peers.get(value.pubkey);
-    if (body.version !== 1 || typeof body.nonce !== 'string' || body.nonce.length > 64
-      || !Number.isSafeInteger(body.startedAt) || !Number.isSafeInteger(body.revision) || !body.states || typeof body.states !== 'object') return;
-    if (old && (body.startedAt < old.startedAt || (body.startedAt === old.startedAt && body.revision <= old.revision))) return;
-    if (body.leaving) { if (old?.nonce === body.nonce) { old.revision = body.revision; removePeer(value.pubkey); } return; }
+    if(body.version!==ROOM_PROTOCOL){
+      trace('receive','presence','rejected','room-protocol-mismatch',{peer:peerId(value.pubkey)});
+      emitError('room-version-mismatch','對手使用舊版房間連線，請雙方重新載入v0.1.13後重新配對。');return;
+    }
+    if (typeof body.nonce !== 'string' || !body.nonce || body.nonce.length > 64
+      || !Number.isSafeInteger(body.revision) || body.revision<1 || !body.states || typeof body.states !== 'object') return;
+    if(retiredNonces.get(value.pubkey)?.has(body.nonce))return;
+    if (body.leaving) { if (old?.nonce === body.nonce && body.revision>old.revision) { old.revision = body.revision; removePeer(value.pubkey); } return; }
+    if(body.probe?.target===self.pub&&body.probe.epoch===nonce&&typeof body.probe.token==='string'&&body.probe.token.length<=64){
+      const key=value.pubkey+':'+body.probe.token,at=proofReplies.get(key),now=performance.now();
+      if(at==null||now-at>=300){
+        proofReplies.set(key,now);if(proofReplies.size>128)proofReplies.delete(proofReplies.keys().next().value);
+        await presence(false,{proof:{target:value.pubkey,epoch:body.nonce,token:body.probe.token}},value.pubkey);
+      }
+    }
+    const proof=proofs.get(value.pubkey);
+    const verified=proof&&proof.nonce===body.nonce&&body.proof?.target===self.pub&&body.proof.epoch===nonce&&body.proof.token===proof.token;
+    if(!old?.connected||old.nonce!==body.nonce){
+      if(!verified){await requestLiveProof(value.pubkey,body.nonce);return;}
+      proofs.delete(value.pubkey);
+      trace('receive','live-proof','accepted','current-room-possession-verified',{peer:peerId(value.pubkey)});
+    }
+    if(old?.nonce===body.nonce&&body.revision<=old.revision)return;
     const freshEpoch = !old || old.nonce !== body.nonce;
     const joined = freshEpoch || !old.connected;
     if (!old?.connected && [...peers.values()].filter(peer => peer.connected).length >= (options.maxUsers || 64) - 1) {
       trace('receive','presence','rejected','room-full',{peer:peerId(value.pubkey)}); return;
     }
-    const peer = freshEpoch ? { nonce: body.nonce, startedAt: body.startedAt, nextSend: 1, nextReceive: 1, inbox: new Map(), delivered: new Map(), acknowledgements: new Map() } : old;
+    const peer = freshEpoch ? { nonce: body.nonce, nextSend: 1, nextReceive: 1, inbox: new Map(), delivered: new Map(), acknowledgements: new Map() } : old;
+    if(old&&freshEpoch){
+      const retired=retiredNonces.get(value.pubkey)||new Set();retired.add(old.nonce);if(retired.size>8)retired.delete(retired.values().next().value);retiredNonces.set(value.pubkey,retired);
+    }
     if (old && freshEpoch) for (const [id, message] of pending) if (message.pub === value.pubkey) {
       pending.delete(id); message.reject(new Error('對手已重建連線。'));
     }
@@ -217,10 +252,6 @@ export function joinRoom(options, roomName) {
       || ![PRESENCE, DATA].includes(value.kind) || typeof value.pubkey !== 'string' || !/^[a-f0-9]{64}$/.test(value.pubkey)
       || !Array.isArray(value.tags) || !value.tags.some(tag => tag[0] === 'x' && tag[1] === topic)
       || !Number.isInteger(value.created_at)) return;
-    const ageSeconds = Math.floor(networkClock.now() / 1000) - value.created_at;
-    if (Math.abs(ageSeconds) > EVENT_WINDOW_SECONDS) {
-      trace('receive',value.kind===PRESENCE?'presence':'data','rejected','timestamp-window',{relay,peer:peerId(value.pubkey),ageSeconds:Math.max(-86400,Math.min(86400,ageSeconds))}); return;
-    }
     if (!verifyEvent(value)) { trace('receive','event','rejected','signature-invalid',{relay}); return; }
     processing++;
     receiving = receiving.then(() => value.kind === PRESENCE ? receivePresence(value) : receiveData(value))
@@ -234,8 +265,8 @@ export function joinRoom(options, roomName) {
     const subscribeRoom = () => {
       if (stopped || ws.readyState !== 1 || sockets.get(url)!==record) return;
       clearTimeout(record.subscriptionRetry);
-      trace('send','subscription','sent','room-filter',{relay,lookbackSeconds:EVENT_WINDOW_SECONDS});
-      ws.send(JSON.stringify(['REQ', subscription, { kinds: [PRESENCE, DATA], '#x': [topic], since: Math.floor(networkClock.now() / 1000) - EVENT_WINDOW_SECONDS }]));
+      trace('send','subscription','sent','room-filter',{relay,timestampFilter:false});
+      ws.send(JSON.stringify(['REQ', subscription, { kinds: [PRESENCE, DATA], '#x': [topic] }]));
       presence().catch(() => emitError('relay-unavailable', '無法發布房間狀態。'));
     };
     ws.onopen = () => {
@@ -295,9 +326,8 @@ export function joinRoom(options, roomName) {
     };
   }
   const ready = (async () => {
-    networkClock=await createNetworkClock({url:options.timeUrl});
-    startedAt=lastStarted=Math.max(Math.floor(networkClock.now()),lastStarted+1);
-    trace('local','clock',networkClock.source==='same-origin-http-date'?'synchronized':'fallback',networkClock.reason,{clockOffsetMs:networkClock.offsetMs,roundTripMs:networkClock.roundTripMs});
+    networkClock=await createNetworkClock();
+    trace('local','clock','not-required',networkClock.reason,{source:networkClock.source,roomProtocol:ROOM_PROTOCOL,timestampFilter:false});
     const scope = JSON.stringify([options.appId, roomName, options.password || '']);
     topic = hex(await crypto.subtle.digest('SHA-256', encoder.encode(`fangcun-topic-v1:${scope}`)));
     authKey = await crypto.subtle.importKey('raw', await crypto.subtle.digest('SHA-256', encoder.encode(`fangcun-auth-v1:${scope}`)), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign', 'verify']);
@@ -307,6 +337,7 @@ export function joinRoom(options, roomName) {
     heartbeat = setInterval(() => presence().catch(() => {}), 4000);
     expiryTimer = setInterval(() => {
       for (const [pub, peer] of peers) if (performance.now() - peer.lastSeen > 16000) removePeer(pub);
+      for(const [pub,proof]of proofs)if(performance.now()-proof.created>30000)proofs.delete(pub);
     }, 2000);
     retryTimer = setInterval(() => {
       for (const message of pending.values()) {
@@ -381,6 +412,7 @@ export function joinRoom(options, roomName) {
       pending.clear();
       joinListeners.clear(); leaveListeners.clear(); errorListeners.clear(); statusListeners.clear(); diagnosticListeners.clear();
       channels.clear(); states.clear(); peers.clear(); conversationKeys.clear();
+      proofs.clear();proofReplies.clear();retiredNonces.clear();
     },
   };
 }

@@ -208,7 +208,9 @@ test('queue rejects abandoned, incompatible and already reserved partners withou
   const reserved = { A: queued('pairing', 'B'), B: queued('pairing', 'C'), C: queued('pairing', 'B'), D: queued() };
   assert.deepEqual(planQuickMatch(reserved, 'A', 'test', 1000), { kind: 'reset' });
   assert.deepEqual(planQuickMatch(reserved, 'D', 'test', 1000), { kind: 'wait' });
-  const records = { A: queued(), B: { ...queued(), rulesVersion: 'old' }, C: queued('waiting', null, -200000) };
+  // Departed peers are removed by the adapter using local elapsed time, rather
+  // than guessing expiry from a timestamp generated on another device.
+  const records = { A: queued(), B: { ...queued(), rulesVersion: 'old' } };
   assert.deepEqual(planQuickMatch(records, 'A', 'test', 1000), { kind: 'wait' });
 });
 
