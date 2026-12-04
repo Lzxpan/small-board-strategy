@@ -1,11 +1,17 @@
 {
   "name": "small-board-strategy",
-  "version": "0.1.7",
+  "version": "0.1.8",
   "private": true,
   "scripts": {
     "test": "node --test",
     "test:online-browser": "node scripts/check-online-browser.cjs",
+    "build:relay": "node scripts/build-relay-crypto.cjs",
     "compare:morale": "node scripts/compare-morale.cjs",
     "replay:tactical": "node scripts/replay-tactical-paths.cjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "nostr-tools": "2.26.1",
+    "ws": "8.23.1"
   }
 }

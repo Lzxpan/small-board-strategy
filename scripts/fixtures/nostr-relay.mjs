@@ -1,0 +1,53 @@
+import { WebSocketServer } from 'ws';
+import { verifyEvent } from '../../vendor/nostr-crypto.mjs';
+
+const matches = (event, filter) => Object.entries(filter).every(([key, value]) => {
+  if (key === 'since') return event.created_at >= value;
+  if (key === 'kinds') return value.includes(event.kind);
+  if (key.startsWith('#')) return event.tags.some(tag => tag[0] === key.slice(1) && value.includes(tag[1]));
+  return true;
+});
+
+export async function createLocalRelay(transform = event => [event], { requireAuth = false } = {}) {
+  const server = new WebSocketServer({ port: 0, host: '127.0.0.1' });
+  await new Promise(resolve => server.once('listening', resolve));
+  const clients = new Map(), published = [];
+  let authCount = 0;
+  const url = `ws://127.0.0.1:${server.address().port}`;
+  const broadcast = event => {
+    for (const [socket, subscriptions] of clients) for (const [id, filters] of subscriptions) {
+      if (socket.readyState === 1 && filters.some(filter => matches(event, filter))) socket.send(JSON.stringify(['EVENT', id, event]));
+    }
+  };
+  server.on('connection', socket => {
+    const subscriptions = new Map(); clients.set(socket, subscriptions);
+    const challenge = crypto.randomUUID();
+    let authorized = !requireAuth;
+    if (requireAuth) socket.send(JSON.stringify(['AUTH', challenge]));
+    socket.on('close', () => clients.delete(socket));
+    socket.on('message', raw => {
+      const [type, id, ...filters] = JSON.parse(raw.toString());
+      if (type === 'AUTH') {
+        authorized = id.kind === 22242 && id.tags.some(tag => tag[0] === 'relay' && tag[1] === url)
+          && id.tags.some(tag => tag[0] === 'challenge' && tag[1] === challenge) && verifyEvent(id);
+        if (authorized) authCount++;
+        socket.send(JSON.stringify(['OK', id.id, authorized, '']));
+        return;
+      }
+      if (!authorized) {
+        if (type === 'REQ') socket.send(JSON.stringify(['CLOSED', id, 'auth-required']));
+        if (type === 'EVENT') socket.send(JSON.stringify(['OK', id.id, false, 'auth-required']));
+        return;
+      }
+      if (type === 'REQ') { subscriptions.set(id, filters); socket.send(JSON.stringify(['EOSE', id])); }
+      if (type === 'CLOSE') subscriptions.delete(id);
+      if (type === 'EVENT') {
+        published.push(id);
+        socket.send(JSON.stringify(['OK', id.id, true, '']));
+        transform(id).forEach(broadcast);
+      }
+    });
+  });
+  return { url, published, broadcast, get authCount() { return authCount; },
+    async close() { for (const socket of clients.keys()) socket.terminate(); await new Promise(resolve => server.close(resolve)); } };
+}

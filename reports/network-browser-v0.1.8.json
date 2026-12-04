@@ -1,0 +1,87 @@
+{
+  "testType": "real browser UI and encrypted Nostr transport over loopback WebSocket; public relays/internet not tested",
+  "reports": [
+    {
+      "scenario": "hidden-skill-refresh-and-reveal",
+      "passed": true
+    },
+    {
+      "scenario": "same-profile-invite-full-game",
+      "passed": true,
+      "baselineHp": [
+        [
+          "white",
+          8
+        ],
+        [
+          "black",
+          11
+        ]
+      ],
+      "turns": 48,
+      "final": {
+        "round": 24,
+        "morale": {
+          "white": 42,
+          "black": 44
+        },
+        "result": {
+          "winner": "black",
+          "reason": "第 24 輪裁決：白方士氣 42、黑方士氣 44，黑方士氣較高。"
+        },
+        "actions": 48
+      }
+    },
+    {
+      "scenario": "quick-match-one-round",
+      "passed": true,
+      "states": [
+        {
+          "ready": true,
+          "user": "783d58c6ce6e3ebe94718a1c23436c6f0cd72fc19d499e238964346360e60118",
+          "host": true,
+          "stage": "match",
+          "round": 1,
+          "message": "對手已連線；公開棋步與暗選承諾已同步。"
+        },
+        {
+          "ready": true,
+          "user": "7cdfd082a325e8953728d58a00b4ed27b473c4f196a67cf5181ede82c9bdd2ca",
+          "host": false,
+          "stage": "match",
+          "round": 1,
+          "message": "已連線。每手佈陣公開、技能承諾封存；雙方確認後才揭露。"
+        }
+      ]
+    },
+    {
+      "scenario": "encrypted-transport-no-rtc-loss-duplicate-forgery",
+      "passed": true,
+      "droppedFirstData": true,
+      "duplicatedData": 656,
+      "injectedInvalid": true
+    },
+    {
+      "scenario": "no-data-channel-timeout",
+      "passed": true,
+      "simulatedClock": true
+    },
+    {
+      "scenario": "data-channel-open-handshake-timeout",
+      "passed": true,
+      "droppedHello": true,
+      "simulatedClock": true
+    },
+    {
+      "scenario": "incompatible-version-fails-explicitly",
+      "passed": true
+    }
+  ],
+  "pageErrors": [],
+  "warnings": [],
+  "messageCounts": {
+    "REQ": 12,
+    "EVENT": 426
+  },
+  "eventCount": 423
+}

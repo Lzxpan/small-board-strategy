@@ -6,11 +6,12 @@
   if (root) root.FangcunRules = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   const CONFIG = freeze({
-    gameVersion: 'v0.1.7',
-    networkVersion: 'fc-rules-3',
+    gameVersion: 'v0.1.8',
+    networkVersion: 'fc-rules-4',
     boardSize: 7,
     roundLimit: 24,
     startingMorale: 50,
+    maxMorale: 100,
     minimumMorale: 1,
     attackMoraleThreshold: 75,
     surroundMoralePerUnit: 5,
@@ -590,7 +591,7 @@
 
   function moraleWinner(state) {
     const white = state.morale.white, black = state.morale.black;
-    const whiteZero = white === 0, blackZero = black === 0, whiteHundred = white === 100, blackHundred = black === 100;
+    const whiteZero = white === 0, blackZero = black === 0, whiteHundred = white === CONFIG.maxMorale, blackHundred = black === CONFIG.maxMorale;
     if (whiteZero && blackZero) return { decided: true, winner: null, reason: '雙方士氣同時歸零，判定平手。' };
     if (whiteZero) return { decided: true, winner: 'black', reason: '白方士氣歸零。' };
     if (blackZero) return { decided: true, winner: 'white', reason: '黑方士氣歸零。' };
@@ -697,7 +698,7 @@
     const moraleBreakdown = {};
     for (const side of SIDES) {
       const before = state.morale[side];
-      state.morale[side] = Math.max(0, Math.min(100, before + delta[side]));
+      state.morale[side] = Math.max(0, Math.min(CONFIG.maxMorale, before + delta[side]));
       moraleBreakdown[side] = {
         start: before + withdrawalCost[side],
         withdrawal: -withdrawalCost[side],

@@ -1,6 +1,7 @@
 'use strict';
 
-// Default: real browser UI + simulated room transport; no public players or relays.
+// Default: real browser UI + encrypted Nostr transport over a controlled local relay.
+// FANGCUN_MOCK_ROOMS=1 selects the legacy room simulation explicitly.
 // FANGCUN_REAL_RTC=1: real bundled Trystero + WebRTC, local Nostr signaling.
 // Neither mode verifies public TURN or cross-network connectivity.
 const assert = require('node:assert/strict');
@@ -18,6 +19,7 @@ catch {
   WebSocketServer = require(path.join(path.dirname(requireTests.resolve('playwright-core/package.json')), 'lib/utilsBundle.js')).wsServer;
 }
 const timeout = 12000;
+const encryptedRelay = process.env.FANGCUN_MOCK_ROOMS !== '1' && process.env.FANGCUN_REAL_RTC !== '1';
 
 function matches(event, filter) {
   return Object.entries(filter).every(([key, values]) => {
@@ -33,6 +35,7 @@ function matches(event, filter) {
 
 async function main() {
   const clients = new Map(), events = new Map(), errors = [], reports = [], warnings = [], messageCounts = {}, mockRooms = new Map();
+  let blockData = false, droppedFirstData = false, injectedInvalid = false, duplicatedData = 0;
   const server = http.createServer((request, response) => {
     const url = new URL(request.url, 'http://localhost');
     const file = path.resolve(root, `.${url.pathname === '/' ? '/index.html' : url.pathname}`);
@@ -88,11 +91,18 @@ async function main() {
       } else if (type === 'CLOSE') subscriptions.delete(id);
       else if (type === 'EVENT') {
         const event = id;
+        if (event.kind === 20015 && encryptedRelay) {
+          if (blockData || !droppedFirstData) { droppedFirstData = true; send(['OK', event.id, true, '']); return; }
+        }
         events.set(event.id, event);
         if (events.size > 10000) events.delete(events.keys().next().value);
         send(['OK', event.id, true, '']);
         for (const [peer, subs] of clients) for (const [sub, filters] of subs) {
-          if (peer.readyState === 1 && filters.some(filter => matches(event, filter))) peer.send(JSON.stringify(['EVENT', sub, event]));
+          if (peer.readyState === 1 && filters.some(filter => matches(event, filter))) {
+            if (encryptedRelay && !injectedInvalid) { injectedInvalid = true; peer.send(JSON.stringify(['EVENT', sub, { ...event, sig: '0'.repeat(128) }])); }
+            peer.send(JSON.stringify(['EVENT', sub, event]));
+            if (encryptedRelay && event.kind === 20015) { duplicatedData++; peer.send(JSON.stringify(['EVENT', sub, event])); }
+          }
         }
       }
     });
@@ -101,23 +111,29 @@ async function main() {
   const base = `http://127.0.0.1:${server.address().port}`;
   const relayUrl = base.replace('http:', 'ws:') + '/relay';
   const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || '/usr/bin/chromium', args: ['--no-sandbox'] });
-  const deadline = setTimeout(() => { console.error('Browser suite exceeded 120 seconds'); browser.close().catch(() => {}); }, 120000);
+  const deadline = setTimeout(() => { console.error('Browser suite exceeded 180 seconds'); browser.close().catch(() => {}); }, 180000);
   const contexts = [];
   const context = async width => {
     const result = await browser.newContext({ viewport: { width: width || 1365, height: 900 } });
     contexts.push(result);
     // Replace only external network settings in the test, retaining the real library.
-    await result.route('**/online-config.js*', route => route.fulfill({ contentType: 'text/javascript', body: 'window.FANGCUN_ONLINE_CONFIG = {};' }));
+    const networkConfig = encryptedRelay ? { transport: 'relay', relayUrls: [relayUrl] } : { transport: 'webrtc' };
+    await result.route('**/online-config.js*', route => route.fulfill({ contentType: 'text/javascript', body: `window.FANGCUN_ONLINE_CONFIG = ${JSON.stringify(networkConfig)};` }));
     let local;
     if (process.env.FANGCUN_REAL_RTC === '1') {
       const source = fs.readFileSync(path.join(root, 'vendor/trystero-nostr.js'), 'utf8');
       assert.ok(source.includes('export{Of as joinRoom};'), 'vendor export changed; update the test adapter');
       local = source.replace('export{Of as joinRoom};', '') + `\nexport function joinRoom(options,name) { return Of({...options,relayConfig:{urls:[${JSON.stringify(relayUrl)}]},rtcConfig:{iceServers:[]}},name); }`;
-    } else {
+    } else if (!encryptedRelay) {
       await result.addInitScript(url => { window.__fangcunTestRelay = url; }, relayUrl);
       local = fs.readFileSync(path.join(root, 'scripts/fixtures/mock-room.mjs'), 'utf8');
     }
-    await result.route('**/vendor/trystero-nostr.js', route => route.fulfill({ contentType: 'text/javascript', body: local }));
+    if (local) await result.route('**/vendor/trystero-nostr.js*', route => route.fulfill({ contentType: 'text/javascript', body: local }));
+    if (encryptedRelay) await result.addInitScript(() => {
+      window.__rtcConstructed = 0;
+      const original = window.RTCPeerConnection;
+      window.RTCPeerConnection = class extends original { constructor(...args) { super(...args); window.__rtcConstructed++; } };
+    });
     return result;
   };
   const page = async ctx => {
@@ -213,7 +229,15 @@ async function main() {
     await sameState(qa, qb);
     reports.push({ scenario: 'quick-match-one-round', passed: true, states: pair });
     console.error('PASS: quick-match synchronized one round');
+    if (encryptedRelay) {
+      assert.equal(await qa.evaluate(() => window.__rtcConstructed), 0);
+      assert.equal(await qb.evaluate(() => window.__rtcConstructed), 0);
+      assert.ok(droppedFirstData && duplicatedData > 0 && injectedInvalid);
+      assert.ok([...events.values()].filter(event => event.kind === 20015).every(event => !/"actorId"|"salt"|"commitment"|"state"/.test(event.content)));
+      reports.push({ scenario: 'encrypted-transport-no-rtc-loss-duplicate-forgery', passed: true, droppedFirstData, duplicatedData, injectedInvalid });
+    }
     if (process.env.FANGCUN_REAL_RTC !== '1') {
+      blockData = true;
       const lonely = await page(await context(390));
       await lonely.clock.install();
       await lonely.locator('#createInvite').click();
@@ -237,9 +261,10 @@ async function main() {
       assert.match(await h.locator('#onlineStatus').innerText(), /握手逾時/);
       assert.equal(await h.evaluate(() => net.ready), false);
       reports.push({ scenario: 'data-channel-open-handshake-timeout', passed: true, droppedHello: true, simulatedClock: true });
+      blockData = false;
       const oldContext = await context(), currentContext = await context();
       await oldContext.route('**/rules.js*', route => route.fulfill({ contentType: 'text/javascript',
-        body: fs.readFileSync(path.join(root, 'rules.js'), 'utf8').replace("networkVersion: 'fc-rules-3'", "networkVersion: 'old-test-protocol'") }));
+        body: fs.readFileSync(path.join(root, 'rules.js'), 'utf8').replace(/networkVersion: 'fc-rules-\d+'/, "networkVersion: 'old-test-protocol'") }));
       const currentPage = await page(currentContext), oldPage = await page(oldContext);
       await currentPage.locator('#createInvite').click();
       await oldPage.locator('#inviteCode').fill(await currentPage.locator('#inviteCode').inputValue());
@@ -251,7 +276,7 @@ async function main() {
     assert.deepEqual(errors, []);
   } finally {
     clearTimeout(deadline);
-    console.log(JSON.stringify({ testType: process.env.FANGCUN_REAL_RTC === '1' ? 'local WebRTC with controlled Nostr signaling; public TURN and internet not tested' : 'real browser UI with simulated room transport; WebRTC, TURN and internet not tested', reports, pageErrors: errors, warnings, messageCounts, eventCount: events.size }, null, 2));
+    console.log(JSON.stringify({ testType: encryptedRelay ? 'real browser UI and encrypted Nostr transport over loopback WebSocket; public relays/internet not tested' : process.env.FANGCUN_REAL_RTC === '1' ? 'local WebRTC with controlled Nostr signaling; public TURN and internet not tested' : 'real browser UI with simulated room transport; WebRTC, TURN and internet not tested', reports, pageErrors: errors, warnings, messageCounts, eventCount: events.size }, null, 2));
     await browser.close();
     for (const socket of clients.keys()) socket.terminate();
     await new Promise(resolve => relay.close(resolve));
