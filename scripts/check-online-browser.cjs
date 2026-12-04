@@ -86,16 +86,17 @@ async function main() {
       messageCounts[type] = (messageCounts[type] || 0) + 1;
       if (type === 'REQ') {
         subscriptions.set(id, rest);
-        for (const event of events.values()) if (rest.some(filter => matches(event, filter))) send(['EVENT', id, event]);
+        for (const event of events.values()) if (!(event.kind>=20000&&event.kind<30000)&&rest.some(filter => matches(event, filter))) send(['EVENT', id, event]);
         send(['EOSE', id]);
       } else if (type === 'CLOSE') subscriptions.delete(id);
       else if (type === 'EVENT') {
         const event = id;
+        if(events.has(event.id)){send(['OK',event.id,true,'duplicate: already have this event']);return;}
+        events.set(event.id,event);
+        if(events.size>10000)events.delete(events.keys().next().value);
         if (event.kind === 20015 && encryptedRelay) {
           if (blockData || !droppedFirstData) { droppedFirstData = true; send(['OK', event.id, true, '']); return; }
         }
-        events.set(event.id, event);
-        if (events.size > 10000) events.delete(events.keys().next().value);
         send(['OK', event.id, true, '']);
         for (const [peer, subs] of clients) for (const [sub, filters] of subs) {
           if (peer.readyState === 1 && filters.some(filter => matches(event, filter))) {
@@ -245,30 +246,38 @@ async function main() {
     }
     if (process.env.FANGCUN_REAL_RTC !== '1') {
       blockData = true;
-      const lonely = await page(await context(390));
-      await lonely.clock.install();
+      const lonelyContext=await context(390);
+      await lonelyContext.addInitScript(()=>{const timer=window.setTimeout;window.setTimeout=(fn,ms,...args)=>timer(fn,ms===90000?80:ms,...args);});
+      const lonely = await page(lonelyContext);
       await lonely.locator('#createInvite').click();
       await lonely.waitForFunction(() => net?.stage === 'match', null, { timeout });
-      await lonely.clock.fastForward(46000);
+      await lonely.waitForFunction(()=>connectionPhase==='waiting',null,{timeout});
       assert.match(await lonely.locator('#onlineStatus').innerText(), /逾時/);
       assert.equal(await lonely.evaluate(() => net.ready), false);
-      reports.push({ scenario: 'no-data-channel-timeout', passed: true, simulatedClock: true });
+      assert.equal(await lonely.evaluate(()=>net.failed),false);
+      blockData=false;
+      const lateGuest=await page(await context());await lateGuest.locator('#inviteCode').fill(await lonely.locator('#inviteCode').inputValue());await lateGuest.locator('#joinInvite').click();
+      await Promise.all([ready(lonely),ready(lateGuest)]);await sameState(lonely,lateGuest);
+      reports.push({ scenario: 'room-wait-keeps-room-open-and-late-peer-joins', passed: true, simulatedConnectionTimer: true, configuredWaitMs:90000 });
     }
     }
     if (process.env.FANGCUN_REAL_RTC !== '1') {
+      blockData=true;
       const ch = await context(), cg = await context(390);
+      for(const ctx of [ch,cg])await ctx.addInitScript(()=>{const timer=window.setTimeout;window.setTimeout=(fn,ms,...args)=>timer(fn,ms===60000?80:ms,...args);});
       await cg.addInitScript(() => { window.__fangcunBlockHello = true; });
       const h = await page(ch), g = await page(cg);
-      await h.clock.install(); await g.clock.install();
       await h.locator('#createInvite').click();
       await g.locator('#inviteCode').fill(await h.locator('#inviteCode').inputValue());
       await g.locator('#joinInvite').click();
       await Promise.all([h, g].map(p => p.waitForFunction(() => !!net?.partnerId, null, { timeout })));
-      await h.clock.fastForward(16000); await g.clock.fastForward(16000);
+      await Promise.all([h,g].map(p=>p.waitForFunction(()=>connectionPhase==='waiting',null,{timeout})));
       assert.match(await h.locator('#onlineStatus').innerText(), /握手逾時/);
       assert.equal(await h.evaluate(() => net.ready), false);
-      reports.push({ scenario: 'data-channel-open-handshake-timeout', passed: true, droppedHello: true, simulatedClock: true });
+      assert.equal(await h.evaluate(()=>net.failed),false);
       blockData = false;
+      await Promise.all([ready(h),ready(g)]);await sameState(h,g);
+      reports.push({ scenario: 'handshake-wait-keeps-room-open-and-recovers', passed: true, droppedHello: true, simulatedConnectionTimer:true, configuredWaitMs:60000 });
       const oldContext = await context(), currentContext = await context();
       await oldContext.route('**/rules.js*', route => route.fulfill({ contentType: 'text/javascript',
         body: fs.readFileSync(path.join(root, 'rules.js'), 'utf8').replace(/networkVersion: 'fc-rules-\d+'/, "networkVersion: 'old-test-protocol'") }));

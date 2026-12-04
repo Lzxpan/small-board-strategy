@@ -11,8 +11,9 @@ const matches = (event, filter) => Object.entries(filter).every(([key, value]) =
 export async function createLocalRelay(transform = event => [event], { requireAuth = false } = {}) {
   const server = new WebSocketServer({ port: 0, host: '127.0.0.1' });
   await new Promise(resolve => server.once('listening', resolve));
-  const clients = new Map(), published = [];
-  let authCount = 0, rejectRemaining = 0, closeRemaining = 0, closedSubscriptions = 0, closeReason = 'rate-limited: retry subscription';
+  const clients = new Map(), published = [], acceptedIds = new Set();
+  let duplicateCount = 0;
+  let authCount = 0, rejectRemaining = 0, closeRemaining = 0, closedSubscriptions = 0, dropDataRemaining=0, droppedDataCount=0, closeReason = 'rate-limited: retry subscription';
   const url = `ws://127.0.0.1:${server.address().port}`;
   const broadcast = event => {
     for (const [socket, subscriptions] of clients) for (const [id, filters] of subscriptions) {
@@ -46,13 +47,17 @@ export async function createLocalRelay(transform = event => [event], { requireAu
       if (type === 'CLOSE') subscriptions.delete(id);
       if (type === 'EVENT') {
         if (rejectRemaining > 0) { rejectRemaining--; socket.send(JSON.stringify(['OK', id.id, false, 'rate-limited: test busy'])); return; }
+        if (acceptedIds.has(id.id)) { duplicateCount++; socket.send(JSON.stringify(['OK', id.id, true, 'duplicate: already have this event'])); return; }
+        acceptedIds.add(id.id);
         published.push(id);
         socket.send(JSON.stringify(['OK', id.id, true, '']));
+        if(id.kind===20015&&dropDataRemaining>0){dropDataRemaining--;droppedDataCount++;return;}
         transform(id).forEach(broadcast);
       }
     });
   });
-  return { url, published, broadcast, get authCount() { return authCount; },
+  return { url, published, broadcast, get authCount() { return authCount; },get duplicateCount(){return duplicateCount;},
+    dropNextData(count=1){dropDataRemaining=count;},get droppedDataCount(){return droppedDataCount;},
     get closedSubscriptions() { return closedSubscriptions; },
     closeNextSubscription(count = 1, reason = 'rate-limited: retry subscription') { closeRemaining = count; closeReason = reason; },
     rejectNext(count = 1) { rejectRemaining = count; },

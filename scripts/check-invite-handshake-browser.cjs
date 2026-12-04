@@ -14,10 +14,12 @@ async function main(){
  try{
   const contexts=[await h.context({width:1366,height:768}),await h.context({width:375,height:844})];
   if(baseline)for(const context of contexts)for(const file of ['game.js','relay-room.mjs','rules.js'])await context.route(`**/${file}*`,route=>route.fulfill({contentType:'text/javascript',body:fs.readFileSync(path.join(baseline,file),'utf8')}));
-  if(scenario==='clock-skew')await contexts[0].addInitScript(()=>{
-   const NativeDate=Date;window.Date=class extends NativeDate{constructor(...args){super(...(args.length?args:[NativeDate.now()+20000]));}static now(){return NativeDate.now()+20000;}};
-  });
+  if(scenario==='clock-skew'){
+   const skewMs=Number(process.env.FANGCUN_INVITE_CLOCK_SKEW_MS)||20000;result.clockSkewMs=skewMs;
+   await contexts[0].addInitScript(skew=>{const NativeDate=Date;window.Date=class extends NativeDate{constructor(...args){super(...(args.length?args:[NativeDate.now()+skew]));}static now(){return NativeDate.now()+skew;}};},skewMs);
+  }
   if(scenario==='closed-subscription')h.relay.closeNextSubscription();
+  if(scenario==='deduplicated-first-data')h.relay.dropNextData();
   host=await contexts[0].newPage();guest=await contexts[1].newPage();
   for(const p of [host,guest]){await p.goto(h.base);await p.locator('#matchMode').selectOption('online');}
   result.startedAtUtc=new Date().toISOString();
@@ -65,6 +67,7 @@ async function main(){
  }catch(error){result.passed=false;result.error=error.message;throw error;}
  finally{
   result.finishedAtUtc=new Date().toISOString();result.pageErrors=h.errors;result.warnings=h.warnings;
+  result.relayModel={eventIdDeduplication:true,duplicateCount:h.relay.duplicateCount,droppedDataCount:h.relay.droppedDataCount};
   if(host&&guest)result.final={host:await state(host).catch(()=>null),guest:await state(guest).catch(()=>null)};
   fs.writeFileSync(path.join(output,'result.json'),JSON.stringify(result,null,2));await h.close();
  }
