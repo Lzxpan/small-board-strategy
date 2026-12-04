@@ -4,14 +4,15 @@
 
 ## 版本與遊戲
 
-- 版本：**v0.1.10／A-fix-D5**，協定 `fc-rules-6`。合併main後由GitHub Pages自動發布。
+- 版本：**v0.1.11／A-fix-D5**，協定 `fc-rules-6`。合併main後由GitHub Pages自動發布。
+- 本版修正與前後重現：[邀請房握手驗收](docs/INVITE_HANDSHAKE_QA_v0.1.11.md)。公開雙端結果為NOT VERIFIED。
 - 公開測試網址：<https://lzxpan.github.io/small-board-strategy/>
 - 模式：**對戰電腦**、**網路雙人**。舊版儲存的本機雙人設定會自動轉為對戰電腦。
 - 每局最多 24 輪；白黑先手逐輪交換。
 - 版本歷程：[CHANGELOG.md](CHANGELOG.md)
 - 先手問題的逐步核對、反制棋譜與不採用的輪序實驗：[先後手分析](docs/INITIATIVE_REVIEW_v0.1.10.md)。選序抽籤只分配角色，不代表已修好平衡。
 - 已完成：[盾兵／槍兵陣亡統一扣5士氣](docs/NEXT_FIXES.md)。
-- 本版發布驗收與限制：[RELEASE_QA_v0.1.10.md](docs/RELEASE_QA_v0.1.10.md)。
+- v0.1.10規則與操作驗收：[RELEASE_QA_v0.1.10.md](docs/RELEASE_QA_v0.1.10.md)。
 
 每方每輪只確認一次：先預覽部署一枚棋、撤回將軍或略過佈陣，再暗選一項技能或不放。完成佈陣後預設為「本手不施放」，換棋步會重新檢查已選技能；唯一合格施放者可自動選定，救援目標由玩家點選。確認摘要會列出技能、座標與預計費用。對手先看到佈陣；雙方確認後才揭露技能並結算。新下或重派的棋本輪可連氣、攻擊和受攻擊，但不能施放技能或當技能目標。
 

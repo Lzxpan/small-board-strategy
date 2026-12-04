@@ -40,6 +40,9 @@ let connectionMessage = '選擇配對方式。';
 let connectionTrace = [];
 let diagnosticId = randomId().slice(0, 8);
 let connectionStarted = performance.now();
+let connectionStartedAtUtc = new Date().toISOString();
+let connectionEvents = [];
+const HANDSHAKE_DIAGNOSTIC_TYPES = new Set(['hello','welcome','host-presence','version-mismatch']);
 
 function emptyDraft() {
   return { move: null, selection: 'deploy', unitType: 'shield', unitId: null, skillChosen: true, skill: null, skillStage: null, skillType: null, actorId: null };
@@ -1077,13 +1080,18 @@ function sendState(target = net?.partnerId) {
 }
 
 function handleHandshake(message, sender) {
-  if (!net || !net.host || message.rulesVersion !== RULES_VERSION || typeof message.peerToken !== 'string' || !message.peerToken || message.peerToken.length > 128) return;
-  if (net.expectedPartner && sender !== net.expectedPartner && !net.disconnectedAt) return;
-  if (message.gameId && message.gameId !== net.gameId) return;
-  if (net.peerToken && message.peerToken !== net.peerToken) return;
+  if (!net || !net.host) return;
+  const reject = reason => recordHandshake(net,'receive','hello','rejected',reason,sender);
+  if (message.rulesVersion !== RULES_VERSION) { reject('rules-version-mismatch'); return; }
+  if (typeof message.peerToken !== 'string' || !message.peerToken || message.peerToken.length > 128) { reject('invalid-peer-token'); return; }
+  if (net.expectedPartner && sender !== net.expectedPartner && !net.disconnectedAt) { reject('unexpected-peer'); return; }
+  if (message.gameId && message.gameId !== net.gameId) { reject('game-id-mismatch'); return; }
+  if (net.peerToken && message.peerToken !== net.peerToken) { reject('peer-token-mismatch'); return; }
   if (!net.peerToken) net.peerToken = message.peerToken;
   net.partnerId = sender;
   net.ready = true;
+  net.waitingFor = null;
+  recordHandshake(net,'receive','hello','accepted','identity-and-game-verified',sender);
   net.failed = false;
   net.disconnectedAt = null;
   if (net.disconnectTimer) clearTimeout(net.disconnectTimer);
@@ -1201,6 +1209,27 @@ function attemptOutbox() {
   }
 }
 
+function updateConnectionDiagnostics() {
+  if ($('#connectionDiagnostics')) $('#connectionDiagnostics').textContent = JSON.stringify({ diagnosticId,
+    rulesVersion: RULES_VERSION, profile: NETWORK_PROFILE, gameId: net?.gameId || null, color: net?.color || null,
+    self:net?.room?.getPeerDiagnosticId?.(net.userId)||null,
+    transport:window.FANGCUN_ONLINE_CONFIG?.transport==='webrtc'?'webrtc':'relay',
+    startedAtUtc:connectionStartedAtUtc, waitingFor:net?.waitingFor||null, peerAccepted:!!net?.partnerId,
+    matchPhase: net?.matchPhase || null, phase: connectionPhase, stages: connectionTrace, events:connectionEvents }, null, 2);
+}
+
+function recordConnectionEvent(ctx, event) {
+  if (ctx && net !== ctx) return;
+  connectionEvents.push({ ...event, elapsedMs:Math.round(performance.now()-connectionStarted) });
+  if (connectionEvents.length>192) connectionEvents.splice(24,1);
+  updateConnectionDiagnostics();
+}
+
+function recordHandshake(ctx,direction,type,decision,reason,sender) {
+  recordConnectionEvent(ctx,{layer:'game',direction,type,decision,reason,
+    ...(sender?{peer:ctx?.room?.getPeerDiagnosticId?.(sender)||'peer'}:{})});
+}
+
 function onlineStatus(message, connected = false, phase = null) {
   connectionMessage = message;
   const next = connected ? 'ready' : phase || connectionPhase;
@@ -1220,8 +1249,7 @@ function onlineStatus(message, connected = false, phase = null) {
     item.classList.toggle('current', index === at);
     if (index === at) item.setAttribute('aria-current', 'step'); else item.removeAttribute('aria-current');
   });
-  if ($('#connectionDiagnostics')) $('#connectionDiagnostics').textContent = JSON.stringify({ diagnosticId,
-    rulesVersion: RULES_VERSION, profile: NETWORK_PROFILE, gameId: net?.gameId || null, color: net?.color || null, matchPhase: net?.matchPhase || null, phase: connectionPhase, stages: connectionTrace }, null, 2);
+  updateConnectionDiagnostics();
 }
 
 function resumeSession(session) {
@@ -1248,7 +1276,7 @@ async function connectMatchRoom(roomName, options) {
     gameId: options.gameId || G?.gameId || null, peerToken: options.peerToken || (options.host ? null : randomId()),
     expectedPartner: options.expectedPartner || null, ready: false, secretTurn: options.secretTurn || null,
     outbox: options.outbox || null, reveals: options.reveals || {}, revealRequestedRound: null,
-    disconnectedAt: null, disconnectTimer: null, aiHistory: [],
+    disconnectedAt: null, disconnectTimer: null, aiHistory: [], waitingFor:'presence',
     lobby: options.lobby || null, failed: false, connectTimer: null, handshakeTimer: null, generation,
   };
   net = ctx;
@@ -1260,12 +1288,17 @@ async function connectMatchRoom(roomName, options) {
   ctx.send = (message, target) => {
     const pending = Promise.resolve().then(() => {
       if (net !== ctx || generation !== onlineGeneration || ctx.failed) return;
+      if (HANDSHAKE_DIAGNOSTIC_TYPES.has(message.type)) recordHandshake(ctx,'send',message.type,'sent','common-version-envelope',target?.target);
       return send({ rulesVersion: RULES_VERSION, profile: NETWORK_PROFILE, ...message }, target);
     });
     pending.catch(() => { if (net === ctx && !ctx.failed) onlineStatus('訊息尚未確認，正在重試，暫不需操作；尚未收到的動作不會算作已確認。', false, 'retrying'); });
     return pending;
   };
-  ctx.connectTimer = setTimeout(() => failMatchConnection(ctx, '等待對戰連線逾時。尚未進入棋局，請確認對手在同一房間且版本相同；也可能是資料中繼無法連通。可重新配對或建立新邀請房。'), 45000);
+  room.onDiagnostic?.(event=>recordConnectionEvent(ctx,{...event,transportElapsedMs:event.elapsedMs}),{replay:true});
+  ctx.connectTimer = setTimeout(() => {
+    recordHandshake(ctx,'local','timeout','expired','no-room-peer-accepted');
+    failMatchConnection(ctx, '等待對戰連線逾時：45秒內未接受房內對手。請複製雙端連線診斷，核對出席與中繼接收訂閱。');
+  }, 45000);
   onMessage((message, metadata) => {
     if (net !== ctx || ctx.failed) return;
     ctx.receiveChain = (ctx.receiveChain || Promise.resolve()).then(() => { if (net === ctx) return receiveOnlineMessage(message, metadata?.userId); }).catch(() => { if (net === ctx) onlineStatus('對局訊息處理失敗，請保留本分頁並重新連線。'); });
@@ -1275,13 +1308,19 @@ async function connectMatchRoom(roomName, options) {
     if (net !== ctx || ctx.failed) return;
     if (userId === ctx.userId) return;
     if (ctx.expectedPartner && userId !== ctx.expectedPartner && !ctx.disconnectedAt) {
+      recordHandshake(ctx,'receive','room-peer','rejected','unexpected-peer',userId);
       onlineStatus('快速配對收到非指定連線，已忽略。');
       return;
     }
-    if (ctx.partnerId && ctx.partnerId !== userId && !ctx.disconnectedAt) return;
+    if (ctx.partnerId && ctx.partnerId !== userId && !ctx.disconnectedAt) { recordHandshake(ctx,'receive','room-peer','rejected','seat-already-filled',userId); return; }
     ctx.partnerId = userId;
+    ctx.waitingFor = ctx.host?'hello':'welcome';
+    recordHandshake(ctx,'receive','room-peer','accepted','presence-accepted',userId);
     clearTimeout(ctx.connectTimer);
-    ctx.connectTimer = setTimeout(() => failMatchConnection(ctx, '對手的資料通道已連線，但對局握手逾時。請雙方更新到相同版本，再重新建房。'), 15000);
+    ctx.connectTimer = setTimeout(() => {
+      recordHandshake(ctx,'local','timeout','expired',ctx.host?'waiting-for-hello':'waiting-for-welcome');
+      failMatchConnection(ctx, '已接受房內對手，但對局握手逾時；尚未完成hello／welcome核對。請保留雙端連線診斷後重試。');
+    }, 15000);
     if (ctx.host) {
       ctx.send({type:'host-presence',gameId:ctx.gameId},{target:userId});
       onlineStatus(ctx.peerToken ? '等待已驗證的對手重連…' : '對手已連線，正在驗證規則版本與本局資料…', false, 'verifying');
@@ -1329,8 +1368,10 @@ async function connectMatchRoom(roomName, options) {
 
 async function receiveOnlineMessage(message, sender) {
   if (!net || !message || typeof message !== 'object') return;
+  if (HANDSHAKE_DIAGNOSTIC_TYPES.has(message.type)) recordHandshake(net,'receive',message.type,'observed','application-received',sender);
   if (message.type === 'hello' && net.host) {
     if (message.rulesVersion !== RULES_VERSION || message.profile !== NETWORK_PROFILE) {
+      recordHandshake(net,'receive','hello','rejected',message.rulesVersion!==RULES_VERSION?'rules-version-mismatch':'profile-mismatch',sender);
       const ctx = net;
       await ctx.send({ type: 'version-mismatch', expected: RULES_VERSION }, { target: sender }).catch(() => {});
       failMatchConnection(ctx, '對手使用不同連線／規則版本，請雙方重新載入最新頁面後再建房。');
@@ -1338,16 +1379,18 @@ async function receiveOnlineMessage(message, sender) {
     }
     handleHandshake(message, sender); return;
   }
-  if (sender !== net.partnerId) return;
+  if (sender !== net.partnerId) { if(HANDSHAKE_DIAGNOSTIC_TYPES.has(message.type))recordHandshake(net,'receive',message.type,'rejected','unexpected-peer',sender); return; }
   if (message.type === 'version-mismatch') { failMatchConnection(net, `連線／規則版本不相容；此局需要 ${message.expected || RULES_VERSION}，請雙方更新頁面。`); return; }
-  if (message.profile !== NETWORK_PROFILE || message.rulesVersion !== RULES_VERSION) return;
+  if (message.profile !== NETWORK_PROFILE || message.rulesVersion !== RULES_VERSION) {
+    if(HANDSHAKE_DIAGNOSTIC_TYPES.has(message.type))recordHandshake(net,'receive',message.type,'rejected',message.rulesVersion!==RULES_VERSION?'rules-version-mismatch':'profile-mismatch',sender);return;
+  }
   if (message.type === 'host-presence' && !net.host && (!net.gameId || message.gameId === net.gameId)) { net.ready=false; net.sendHello(true); return; }
   if (message.type === 'welcome' && !net.host) {
     const ctx = net;
-    if (!message.state || !onlineHelpers.validPublicState(message.state, Rules.CONFIG) || message.gameId !== message.state.gameId
-      || ctx.gameId && ctx.gameId !== message.gameId) return;
+    if (!message.state || !onlineHelpers.validPublicState(message.state, Rules.CONFIG)) { recordHandshake(ctx,'receive','welcome','rejected','public-state-invalid',sender); return; }
+    if (message.gameId !== message.state.gameId || ctx.gameId && ctx.gameId !== message.gameId) { recordHandshake(ctx,'receive','welcome','rejected','game-id-mismatch',sender); return; }
     ctx.gameId = message.gameId;
-    if (!await mergeOpening(ctx, message.opening) || net !== ctx) return;
+    if (!await mergeOpening(ctx, message.opening) || net !== ctx) { if(net===ctx)recordHandshake(ctx,'receive','welcome','rejected','opening-transcript-invalid',sender); return; }
     const result = await matchFlow.openingResult(openingContext(ctx), ctx.opening.reveals);
     if (net !== ctx) return;
     if (message.matchPhase === 'playing') {
@@ -1355,8 +1398,10 @@ async function receiveOnlineMessage(message, sender) {
       ctx.opening.result = result; ctx.color = message.color; ctx.matchPhase = 'playing';
     }
     ctx.ready = true; ctx.failed = false; ctx.disconnectedAt = null;
+    ctx.waitingFor = null;
     clearTimeout(ctx.disconnectTimer); matchConnected(ctx);
-    if (!acceptPublicState(message.state)) return;
+    if (!acceptPublicState(message.state)) { recordHandshake(ctx,'receive','welcome','rejected','public-state-rejected',sender); return; }
+    recordHandshake(ctx,'receive','welcome','accepted','initial-state-verified',sender);
     if ($('#onlineLobby').open) $('#onlineLobby').close();
     if (playingMatch(ctx)) { showPlayingStatus(ctx); attemptOutbox(); }
     else { onlineStatus('雙方已連線，請選先手或後手；核對完成才開局。',false,'verifying'); await advanceOpening(ctx); render(); }
@@ -1431,7 +1476,7 @@ function cleanupOnline(closeDialog = false) {
 
 function beginOnlineStart() {
   cleanupOnline();
-  diagnosticId = randomId().slice(0,8); connectionTrace = []; connectionStarted = performance.now();
+  diagnosticId = randomId().slice(0,8); connectionTrace = []; connectionEvents = []; connectionStarted = performance.now(); connectionStartedAtUtc=new Date().toISOString();
   setOnlineStartBusy(true);
   return onlineGeneration;
 }

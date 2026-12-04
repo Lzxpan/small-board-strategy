@@ -81,6 +81,7 @@ export async function joinWithTurn({ joinRoom, provider, roomName, options, isCu
 export function connectionErrorMessage(error) {
   if (error?.code === 'relay-unavailable') return '中繼尚未連上，正在重試，暫不需操作；可取消返回大廳。';
   if (error?.code === 'relay-rejected') return '中繼暫忙，正在重試，暫不需操作；可取消返回大廳。';
+  if (error?.code === 'relay-subscription-closed') return '中繼接收訂閱已中斷，正在重新訂閱，暫不需操作；可取消返回大廳。';
   if (error?.code === 'delivery-timeout') return '資料中繼未收到對手確認，本手仍保留。請重新載入本分頁恢復連線。';
   if (error?.code === 'handler-failed') return '收到的對局訊息處理失敗；請保留本分頁並重新連線。';
   if (error?.code === 'peer-connect-failed') {

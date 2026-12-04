@@ -26,12 +26,15 @@ const fromHex = value => new Uint8Array(value.match(/../g).map(part => parseInt(
 const b64 = bytes => btoa(String.fromCharCode(...bytes));
 const unb64 = value => Uint8Array.from(atob(value), char => char.charCodeAt(0));
 const MAX_BYTES = 131072, CHUNK = 8192;
+const EVENT_WINDOW_SECONDS = 30;
+const HANDSHAKE_TYPES = new Set(['hello','welcome','host-presence','version-mismatch']);
 const uuid = () => crypto.randomUUID();
 
 export function joinRoom(options, roomName) {
   const self = getIdentity(), peers = new Map(), channels = new Map(), states = new Map();
   const sockets = new Map(), pending = new Map(), conversationKeys = new Map();
   const joinListeners = new Set(), leaveListeners = new Set(), errorListeners = new Set(), statusListeners = new Set();
+  const diagnosticListeners = new Set(), diagnosticEvents = [], diagnosticStarted = performance.now();
   const nonce = uuid(), startedAt = lastStarted = Math.max(Date.now(), lastStarted + 1);
   let stopped = false, revision = 0, heartbeat, expiryTimer, retryTimer, lastError = null, processing = 0;
   let topic, authKey, subscription;
@@ -40,11 +43,24 @@ export function joinRoom(options, roomName) {
     try { const url = new URL(value); return !['wss:', 'ws:'].includes(url.protocol) || (url.protocol === 'ws:' && !['127.0.0.1', 'localhost'].includes(url.hostname)); }
     catch { return true; }
   })) throw new Error('中繼位址無效，公開連線須使用加密 WebSocket。');
+  const peerId = pub => {
+    if (!/^[a-f0-9]{64}$/.test(pub || '')) return 'unknown';
+    let hash = 0x811c9dc5;
+    for (const char of pub) hash = Math.imul(hash ^ char.charCodeAt(0), 0x01000193);
+    return `peer-${(hash >>> 0).toString(16).padStart(8,'0')}`;
+  };
+  function trace(direction, type, decision, reason, fields = {}) {
+    if (stopped) return;
+    const item = { layer:'relay', elapsedMs:Math.round(performance.now()-diagnosticStarted), direction, type, decision, reason, ...fields };
+    diagnosticEvents.push(item);
+    if (diagnosticEvents.length > 192) diagnosticEvents.splice(24,1);
+    diagnosticListeners.forEach(fn => fn({ ...item }));
+  }
   function emitError(code, message) {
     if (stopped) return;
     lastError = { code, message };
     errorListeners.forEach(fn => fn(lastError));
-    if (['relay-rejected','relay-unavailable'].includes(code)) statusListeners.forEach(fn => fn({ state:'retrying', code }));
+    if (['relay-rejected','relay-unavailable','relay-subscription-closed'].includes(code)) statusListeners.forEach(fn => fn({ state:'retrying', code }));
   }
   function subscribe(listeners, fn, settings, replay) {
     listeners.add(fn);
@@ -56,9 +72,11 @@ export function joinRoom(options, roomName) {
     return conversationKeys.get(pub);
   };
   function publish(event) {
-    if (stopped) return;
+    if (stopped) return 0;
     const wire = JSON.stringify(['EVENT', event]);
-    for (const record of sockets.values()) if (record.ws.readyState === 1) record.ws.send(wire);
+    let sent = 0;
+    for (const record of sockets.values()) if (record.ws.readyState === 1) { record.ws.send(wire); sent++; }
+    return sent;
   }
   function event(kind, content, target) {
     return finalizeEvent({ kind, content, created_at: Math.floor(Date.now() / 1000),
@@ -69,7 +87,8 @@ export function joinRoom(options, roomName) {
     const body = JSON.stringify({ version: 1, nonce, startedAt, revision: ++revision, leaving,
       states: Object.fromEntries([...states].map(([name, value]) => [name, value.own])) });
     const mac = hex(await crypto.subtle.sign('HMAC', authKey, encoder.encode(`${self.pub}\n${body}`)));
-    publish(event(PRESENCE, JSON.stringify({ body, mac })));
+    const relayCount = publish(event(PRESENCE, JSON.stringify({ body, mac })));
+    if (revision === 1 || leaving || !relayCount) trace('send','presence',relayCount?'sent':'not-sent',relayCount?(leaving?'leaving':'initial-presence'):'no-open-relay',{relayCount});
   }
   function fireState(name) {
     const state = states.get(name);
@@ -89,7 +108,9 @@ export function joinRoom(options, roomName) {
     if (value.pubkey === self.pub || value.content.length > 16384) return;
     const wrapped = JSON.parse(value.content);
     if (typeof wrapped.body !== 'string' || !/^[a-f0-9]{64}$/.test(wrapped.mac || '')) return;
-    if (!await crypto.subtle.verify('HMAC', authKey, fromHex(wrapped.mac), encoder.encode(`${value.pubkey}\n${wrapped.body}`))) return;
+    if (!await crypto.subtle.verify('HMAC', authKey, fromHex(wrapped.mac), encoder.encode(`${value.pubkey}\n${wrapped.body}`))) {
+      trace('receive','presence','rejected','room-proof-invalid',{peer:peerId(value.pubkey)}); return;
+    }
     if (stopped) return;
     const body = JSON.parse(wrapped.body), old = peers.get(value.pubkey);
     if (body.version !== 1 || typeof body.nonce !== 'string' || body.nonce.length > 64
@@ -98,7 +119,9 @@ export function joinRoom(options, roomName) {
     if (body.leaving) { if (old?.nonce === body.nonce) { old.revision = body.revision; removePeer(value.pubkey); } return; }
     const freshEpoch = !old || old.nonce !== body.nonce;
     const joined = freshEpoch || !old.connected;
-    if (!old?.connected && [...peers.values()].filter(peer => peer.connected).length >= (options.maxUsers || 64) - 1) return;
+    if (!old?.connected && [...peers.values()].filter(peer => peer.connected).length >= (options.maxUsers || 64) - 1) {
+      trace('receive','presence','rejected','room-full',{peer:peerId(value.pubkey)}); return;
+    }
     const peer = freshEpoch ? { nonce: body.nonce, startedAt: body.startedAt, nextSend: 1, nextReceive: 1, inbox: new Map(), delivered: new Map(), acknowledgements: new Map() } : old;
     if (old && freshEpoch) for (const [id, message] of pending) if (message.pub === value.pubkey) {
       pending.delete(id); message.reject(new Error('對手已重建連線。'));
@@ -114,7 +137,10 @@ export function joinRoom(options, roomName) {
       else delete state.records[value.pubkey];
       fireState(name);
     }
-    if (joined) { joinListeners.forEach(fn => fn({ userId: value.pubkey })); presence().catch(() => {}); }
+    if (joined) {
+      trace('receive','presence','accepted','peer-joined',{peer:peerId(value.pubkey)});
+      joinListeners.forEach(fn => fn({ userId: value.pubkey })); presence().catch(() => {});
+    }
   }
   function encrypted(pub, body) {
     return event(DATA, nip44.encrypt(JSON.stringify({ ...body, from: nonce, to: peers.get(pub)?.nonce }), conversation(pub)), pub);
@@ -129,9 +155,11 @@ export function joinRoom(options, roomName) {
   async function receiveData(value) {
     if (!value.tags.some(tag => tag[0] === 'p' && tag[1] === self.pub)) return;
     const peer = peers.get(value.pubkey);
-    if (!peer?.connected || channels.size === 0) return;
+    if (!peer?.connected || channels.size === 0) { trace('receive','data','rejected','peer-not-accepted',{peer:peerId(value.pubkey)}); return; }
     const body = JSON.parse(nip44.decrypt(value.content, conversation(value.pubkey)));
-    if (body.from !== peer.nonce || body.to !== nonce || typeof body.id !== 'string' || body.id.length > 64 || !Number.isSafeInteger(body.seq)) return;
+    if (body.from !== peer.nonce || body.to !== nonce || typeof body.id !== 'string' || body.id.length > 64 || !Number.isSafeInteger(body.seq)) {
+      trace('receive','data','rejected','room-epoch-or-format',{peer:peerId(value.pubkey)}); return;
+    }
     if (body.type === 'ack') {
       const message = pending.get(body.id);
       if (message?.pub === value.pubkey && message.seq === body.seq && message.peerNonce === peer.nonce) { pending.delete(body.id); message.resolve(); }
@@ -163,6 +191,7 @@ export function joinRoom(options, roomName) {
     while (peer.inbox.get(peer.nextReceive)?.complete) {
       const next = peer.inbox.get(peer.nextReceive), channel = channels.get(next.channel);
       if (!channel?.listeners.size) break;
+      if (HANDSHAKE_TYPES.has(next.payload?.type)) trace('receive',next.payload.type,'delivered','authenticated-data',{peer:peerId(value.pubkey)});
       for (const fn of channel.listeners) {
         try { Promise.resolve(fn(next.payload, { userId: value.pubkey })).catch(() => emitError('handler-failed', '對局訊息處理失敗。')); }
         catch { emitError('handler-failed', '對局訊息處理失敗。'); }
@@ -176,54 +205,84 @@ export function joinRoom(options, roomName) {
   }
   // Serialize delivery: duplicate relay events must not concurrently dispatch the same turn.
   let receiving = Promise.resolve();
-  function receive(value) {
+  function receive(value, relay) {
     if (stopped || processing >= 128 || !value || typeof value.content !== 'string' || value.content.length > 32768
       || ![PRESENCE, DATA].includes(value.kind) || typeof value.pubkey !== 'string' || !/^[a-f0-9]{64}$/.test(value.pubkey)
       || !Array.isArray(value.tags) || !value.tags.some(tag => tag[0] === 'x' && tag[1] === topic)
-      || !Number.isInteger(value.created_at) || Math.abs(Math.floor(Date.now() / 1000) - value.created_at) > 30) return;
-    if (!verifyEvent(value)) return;
+      || !Number.isInteger(value.created_at)) return;
+    const ageSeconds = Math.floor(Date.now() / 1000) - value.created_at;
+    if (Math.abs(ageSeconds) > EVENT_WINDOW_SECONDS) {
+      trace('receive',value.kind===PRESENCE?'presence':'data','rejected','timestamp-window',{relay,peer:peerId(value.pubkey),ageSeconds:Math.max(-86400,Math.min(86400,ageSeconds))}); return;
+    }
+    if (!verifyEvent(value)) { trace('receive','event','rejected','signature-invalid',{relay}); return; }
     processing++;
     receiving = receiving.then(() => value.kind === PRESENCE ? receivePresence(value) : receiveData(value))
-      .catch(() => {}).finally(() => { processing--; });
+      .catch(() => trace('receive','event','rejected','invalid-payload',{relay})).finally(() => { processing--; });
   }
   function connect(url, attempt = 0) {
     if (stopped) return;
-    const ws = new WebSocket(url), record = { ws, reconnect: null, authAttempts: 0, authEventId: null, acceptedAt: 0 };
+    const relay = `r${urls.indexOf(url)+1}`;
+    const ws = new WebSocket(url), record = { ws, reconnect: null, subscriptionRetry:null, subscriptionAttempts:0, subscribed:false, publicationReported:false, authAttempts: 0, authEventId: null, acceptedAt: 0 };
     sockets.set(url, record);
     const subscribeRoom = () => {
-      ws.send(JSON.stringify(['REQ', subscription, { kinds: [PRESENCE, DATA], '#x': [topic], since: Math.floor(Date.now() / 1000) - 15 }]));
+      if (stopped || ws.readyState !== 1 || sockets.get(url)!==record) return;
+      clearTimeout(record.subscriptionRetry);
+      trace('send','subscription','sent','room-filter',{relay,lookbackSeconds:EVENT_WINDOW_SECONDS});
+      ws.send(JSON.stringify(['REQ', subscription, { kinds: [PRESENCE, DATA], '#x': [topic], since: Math.floor(Date.now() / 1000) - EVENT_WINDOW_SECONDS }]));
       presence().catch(() => emitError('relay-unavailable', '無法發布房間狀態。'));
     };
     ws.onopen = () => {
       if (stopped) { ws.close(); return; }
+      trace('local','socket','opened','connected',{relay});
       subscribeRoom();
     };
     ws.onmessage = ({ data }) => {
       try {
         const message = JSON.parse(data);
-        if (message[0] === 'EVENT' && message[1] === subscription) receive(message[2]);
+        if (message[0] === 'EVENT' && message[1] === subscription) receive(message[2],relay);
+        if (message[0] === 'EOSE' && message[1] === subscription) {
+          record.subscribed = true; record.subscriptionAttempts = 0; clearTimeout(record.subscriptionRetry);
+          trace('receive','subscription','accepted','end-of-stored-events',{relay});
+          if (['relay-rejected','relay-unavailable','relay-subscription-closed'].includes(lastError?.code)) {
+            lastError=null;statusListeners.forEach(fn=>fn({state:'available'}));
+          }
+        }
+        if (message[0] === 'CLOSED' && message[1] === subscription) {
+          record.subscribed=false;
+          const reason = typeof message[2]==='string' ? /^(auth-required|rate-limited|restricted|error|invalid):?/.exec(message[2])?.[1] || 'other' : 'other';
+          const retryInMs=Math.min(15000,1000*2**Math.min(record.subscriptionAttempts++,4));
+          trace('receive','subscription','rejected',reason,{relay,retryInMs});
+          clearTimeout(record.subscriptionRetry);record.subscriptionRetry=setTimeout(subscribeRoom,retryInMs);
+          if (![...sockets.values()].some(item=>item.subscribed&&item.ws.readyState===1)) emitError('relay-subscription-closed','中繼關閉了房間接收訂閱，正在重新訂閱。');
+        }
         if (message[0] === 'AUTH' && typeof message[1] === 'string' && message[1].length < 1024 && record.authAttempts++ < 3) {
           const proof = finalizeEvent({ kind: 22242, created_at: Math.floor(Date.now() / 1000), content: '', tags: [['relay', url], ['challenge', message[1]]] }, self.key);
           record.authEventId = proof.id;
           ws.send(JSON.stringify(['AUTH', proof]));
         }
         if (message[0] === 'OK' && message[2] === true) {
+          if (message[1]!==record.authEventId && !record.publicationReported) {
+            record.publicationReported=true;trace('receive','publication','accepted','relay-acknowledged',{relay});
+          }
           record.acceptedAt = Date.now();
-          if (['relay-rejected','relay-unavailable'].includes(lastError?.code)) {
+          if (record.subscribed && ['relay-rejected','relay-unavailable','relay-subscription-closed'].includes(lastError?.code)) {
             lastError = null;
             statusListeners.forEach(fn => fn({ state:'available' }));
           }
           if (message[1] === record.authEventId) { record.authEventId = null; subscribeRoom(); }
         }
-        if (message[0] === 'OK' && message[2] === false && ![...sockets.values()].some(item => Date.now() - item.acceptedAt < 30000)) {
-          emitError('relay-rejected', '中繼暫不接受訊息，正在嘗試其他連線。');
+        if (message[0] === 'OK' && message[2] === false) {
+          trace('receive','publication','rejected','relay-rejected',{relay});
+          if (![...sockets.values()].some(item => Date.now() - item.acceptedAt < 30000)) emitError('relay-rejected', '中繼暫不接受訊息，正在嘗試其他連線。');
         }
       }
       catch { /* Invalid external relay frames are ignored. */ }
     };
     ws.onerror = () => {};
     ws.onclose = () => {
+      clearTimeout(record.subscriptionRetry);record.subscribed=false;
       if (stopped) return;
+      trace('local','socket','closed','reconnecting',{relay});
       record.reconnect = setTimeout(() => connect(url, attempt + 1), Math.min(15000, 1000 * 2 ** Math.min(attempt, 4)));
       if (![...sockets.values()].some(item => item.ws.readyState === 1)) emitError('relay-unavailable', '尚未連上任何資料中繼，正在重試。');
     };
@@ -269,6 +328,8 @@ export function joinRoom(options, roomName) {
     onUserLeave(fn) { return subscribe(leaveListeners, fn); },
     onError(fn) { errorListeners.add(fn); if (lastError) fn(lastError); return () => errorListeners.delete(fn); },
     onStatus(fn) { statusListeners.add(fn); return () => statusListeners.delete(fn); },
+    onDiagnostic(fn, settings) { return subscribe(diagnosticListeners,fn,settings,()=>diagnosticEvents.forEach(item=>fn({...item}))); },
+    getPeerDiagnosticId: peerId,
     makeAction(name) {
       if (!channels.has(name)) channels.set(name, { listeners: new Set() });
       return { send: (payload, { target } = {}) => send(name, payload, target),
@@ -295,10 +356,10 @@ export function joinRoom(options, roomName) {
       await presence(true).catch(() => {});
       stopped = true;
       clearInterval(heartbeat); clearInterval(expiryTimer); clearInterval(retryTimer);
-      for (const record of sockets.values()) { clearTimeout(record.reconnect); record.ws.close(); }
+      for (const record of sockets.values()) { clearTimeout(record.reconnect); clearTimeout(record.subscriptionRetry); record.ws.close(); }
       for (const message of pending.values()) message.reject(new Error('房間已離開。'));
       pending.clear();
-      joinListeners.clear(); leaveListeners.clear(); errorListeners.clear(); statusListeners.clear();
+      joinListeners.clear(); leaveListeners.clear(); errorListeners.clear(); statusListeners.clear(); diagnosticListeners.clear();
       channels.clear(); states.clear(); peers.clear(); conversationKeys.clear();
     },
   };
