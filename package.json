@@ -1,10 +1,13 @@
 {
   "name": "small-board-strategy",
-  "version": "0.1.8",
+  "version": "0.1.9",
   "private": true,
   "scripts": {
-    "test": "node --test",
+    "test": "node --test test/*.test.cjs test/*.test.mjs",
     "test:online-browser": "node scripts/check-online-browser.cjs",
+    "test:afix-browser": "node scripts/check-afix-browser.cjs",
+    "compare:afix": "node scripts/compare-afix-candidates.cjs",
+    "replay:historical": "node scripts/replay-historical-afix.cjs",
     "build:relay": "node scripts/build-relay-crypto.cjs",
     "compare:morale": "node scripts/compare-morale.cjs",
     "replay:tactical": "node scripts/replay-tactical-paths.cjs"

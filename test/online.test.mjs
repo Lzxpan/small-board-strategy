@@ -218,6 +218,8 @@ test('remote public state accepts normal units but rejects HTML in numeric displ
   Rules.addUnit(state, 'white', 'general', 0, 0);
   const snapshot = Rules.publicSnapshot(state);
   assert.equal(valid(snapshot), true);
+  assert.equal(valid({ ...snapshot, profile:'D5' }),false,'same protocol but different candidate cannot join');
+  assert.equal(valid({ ...snapshot, rulesVersion:'fc-rules-4' }),false,'old rules cannot be hot-swapped');
   for (const field of ['round', 'revision']) assert.equal(valid({ ...snapshot, [field]: '<img onerror=x>' }), false);
   assert.equal(valid({ ...snapshot, morale: { white: '<img onerror=x>', black: 50 } }), false);
   assert.equal(valid({ ...snapshot, units: [{ ...snapshot.units[0], hp: '<img onerror=x>' }] }), false);
@@ -228,4 +230,6 @@ test('remote public state accepts normal units but rejects HTML in numeric displ
   for (const player of terminal.order) assert.equal(Rules.applyTurn(terminal, player, { kind: 'skip' }, { actionId: `last-${player}`, commitment: 'hash' }).ok, true);
   Rules.resolveRound(terminal, {});
   assert.equal(valid(Rules.publicSnapshot(terminal)), true, 'terminal state is valid');
+  const forged=structuredClone(Rules.publicSnapshot(terminal));forged.lastSettlement.morale.white.final='<img onerror=x>';
+  assert.equal(valid(forged),false,'settlement numeric fields are also validated');
 });

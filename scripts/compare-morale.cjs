@@ -159,7 +159,11 @@ const summary = profiles.map(profile => {
 });
 
 const output = { kind: 'deterministic rules-engine simulation; not browser play', search, styles, seeds, openings, rows, summary };
-const outPath = path.join(__dirname, '..', 'reports', 'morale-ab-c-v0.1.4.json');
+// Never overwrite the immutable report from a previous engine version.
+output.rulesVersion = Rules.CONFIG.networkVersion;
+output.gameVersion = Rules.CONFIG.gameVersion;
+const outPath = process.argv[2] || '/tmp/fangcun-legacy-ab-c-current-engine.json';
+fs.mkdirSync(path.dirname(outPath), { recursive: true });
 fs.mkdirSync(path.dirname(outPath), { recursive: true });
 fs.writeFileSync(outPath, `${JSON.stringify(output, null, 2)}\n`);
 console.log(JSON.stringify({ games: rows.length, output: outPath, summary }, null, 2));

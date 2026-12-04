@@ -31,7 +31,7 @@ const uuid = () => crypto.randomUUID();
 export function joinRoom(options, roomName) {
   const self = getIdentity(), peers = new Map(), channels = new Map(), states = new Map();
   const sockets = new Map(), pending = new Map(), conversationKeys = new Map();
-  const joinListeners = new Set(), leaveListeners = new Set(), errorListeners = new Set();
+  const joinListeners = new Set(), leaveListeners = new Set(), errorListeners = new Set(), statusListeners = new Set();
   const nonce = uuid(), startedAt = lastStarted = Math.max(Date.now(), lastStarted + 1);
   let stopped = false, revision = 0, heartbeat, expiryTimer, retryTimer, lastError = null, processing = 0;
   let topic, authKey, subscription;
@@ -44,6 +44,7 @@ export function joinRoom(options, roomName) {
     if (stopped) return;
     lastError = { code, message };
     errorListeners.forEach(fn => fn(lastError));
+    if (['relay-rejected','relay-unavailable'].includes(code)) statusListeners.forEach(fn => fn({ state:'retrying', code }));
   }
   function subscribe(listeners, fn, settings, replay) {
     listeners.add(fn);
@@ -208,6 +209,10 @@ export function joinRoom(options, roomName) {
         }
         if (message[0] === 'OK' && message[2] === true) {
           record.acceptedAt = Date.now();
+          if (['relay-rejected','relay-unavailable'].includes(lastError?.code)) {
+            lastError = null;
+            statusListeners.forEach(fn => fn({ state:'available' }));
+          }
           if (message[1] === record.authEventId) { record.authEventId = null; subscribeRoom(); }
         }
         if (message[0] === 'OK' && message[2] === false && ![...sockets.values()].some(item => Date.now() - item.acceptedAt < 30000)) {
@@ -263,6 +268,7 @@ export function joinRoom(options, roomName) {
     onUserJoin(fn, settings) { return subscribe(joinListeners, fn, settings, () => peers.forEach((peer, pub) => { if (peer.connected) fn({ userId: pub }); })); },
     onUserLeave(fn) { return subscribe(leaveListeners, fn); },
     onError(fn) { errorListeners.add(fn); if (lastError) fn(lastError); return () => errorListeners.delete(fn); },
+    onStatus(fn) { statusListeners.add(fn); return () => statusListeners.delete(fn); },
     makeAction(name) {
       if (!channels.has(name)) channels.set(name, { listeners: new Set() });
       return { send: (payload, { target } = {}) => send(name, payload, target),
@@ -292,6 +298,8 @@ export function joinRoom(options, roomName) {
       for (const record of sockets.values()) { clearTimeout(record.reconnect); record.ws.close(); }
       for (const message of pending.values()) message.reject(new Error('房間已離開。'));
       pending.clear();
+      joinListeners.clear(); leaveListeners.clear(); errorListeners.clear(); statusListeners.clear();
+      channels.clear(); states.clear(); peers.clear(); conversationKeys.clear();
     },
   };
 }

@@ -12,7 +12,7 @@ export async function createLocalRelay(transform = event => [event], { requireAu
   const server = new WebSocketServer({ port: 0, host: '127.0.0.1' });
   await new Promise(resolve => server.once('listening', resolve));
   const clients = new Map(), published = [];
-  let authCount = 0;
+  let authCount = 0, rejectRemaining = 0;
   const url = `ws://127.0.0.1:${server.address().port}`;
   const broadcast = event => {
     for (const [socket, subscriptions] of clients) for (const [id, filters] of subscriptions) {
@@ -42,6 +42,7 @@ export async function createLocalRelay(transform = event => [event], { requireAu
       if (type === 'REQ') { subscriptions.set(id, filters); socket.send(JSON.stringify(['EOSE', id])); }
       if (type === 'CLOSE') subscriptions.delete(id);
       if (type === 'EVENT') {
+        if (rejectRemaining > 0) { rejectRemaining--; socket.send(JSON.stringify(['OK', id.id, false, 'rate-limited: test busy'])); return; }
         published.push(id);
         socket.send(JSON.stringify(['OK', id.id, true, '']));
         transform(id).forEach(broadcast);
@@ -49,5 +50,6 @@ export async function createLocalRelay(transform = event => [event], { requireAu
     });
   });
   return { url, published, broadcast, get authCount() { return authCount; },
+    rejectNext(count = 1) { rejectRemaining = count; },
     async close() { for (const socket of clients.keys()) socket.terminate(); await new Promise(resolve => server.close(resolve)); } };
 }

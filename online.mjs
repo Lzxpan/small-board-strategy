@@ -79,8 +79,8 @@ export async function joinWithTurn({ joinRoom, provider, roomName, options, isCu
 }
 
 export function connectionErrorMessage(error) {
-  if (error?.code === 'relay-unavailable') return '尚未連上資料中繼，正在重新連線；請保持頁面開啟。';
-  if (error?.code === 'relay-rejected') return '資料中繼暫不接受訊息，正在嘗試其他連線。';
+  if (error?.code === 'relay-unavailable') return '中繼尚未連上，正在重試，暫不需操作；可取消返回大廳。';
+  if (error?.code === 'relay-rejected') return '中繼暫忙，正在重試，暫不需操作；可取消返回大廳。';
   if (error?.code === 'delivery-timeout') return '資料中繼未收到對手確認，本手仍保留。請重新載入本分頁恢復連線。';
   if (error?.code === 'handler-failed') return '收到的對局訊息處理失敗；請保留本分頁並重新連線。';
   if (error?.code === 'peer-connect-failed') {
@@ -123,7 +123,8 @@ export function validPublicState(state, config) {
   const side = value => ['white', 'black'].includes(value);
   const move = value => value && ['deploy', 'withdraw', 'skip'].includes(value.kind)
     && (value.kind !== 'deploy' || (integer(value.x, 0, config.boardSize - 1) && integer(value.y, 0, config.boardSize - 1) && Object.hasOwn(config.units, value.unitType)));
-  if (!state || typeof state.gameId !== 'string' || !state.gameId || state.gameId.length > 128
+  if (!state || state.rulesVersion !== config.networkVersion || state.profile !== config.profileId || state.matchMode !== 'online'
+    || typeof state.gameId !== 'string' || !state.gameId || state.gameId.length > 128
     || !integer(state.round, 1, config.roundLimit) || !integer(state.revision, 0, 100000)
     || !integer(state.nextId, 1, 10000) || !Array.isArray(state.actionIds) || state.actionIds.length > 128
     || state.actionIds.some(id => typeof id !== 'string' || id.length > 128)
@@ -140,6 +141,29 @@ export function validPublicState(state, config) {
     return !integer(unit.hp, 0, stats.maxHp) || typeof unit.alive !== 'boolean' || typeof unit.inReserve !== 'boolean'
       || (unit.inReserve ? unit.x !== -1 || unit.y !== -1 : !integer(unit.x, 0, config.boardSize - 1) || !integer(unit.y, 0, config.boardSize - 1));
   })) return false;
+  const ids = new Set(state.units.map(unit => unit.id));
+  if (ids.size !== state.units.length) return false;
+  const settlement = state.lastSettlement;
+  if (settlement != null) {
+    const coord = value => typeof value === 'string' && /^[A-G][1-7]$/.test(value);
+    if (!integer(settlement.round,1,config.roundLimit) || settlement.profile !== config.profileId
+      || !Array.isArray(settlement.skills) || settlement.skills.length>2
+      || !Array.isArray(settlement.deaths) || settlement.deaths.length>49
+      || !Array.isArray(settlement.promotions) || settlement.promotions.length>2
+      || !Array.isArray(settlement.surrounds) || settlement.surrounds.length>49) return false;
+    for (const player of ['white','black']) {
+      const ledger=settlement.morale?.[player];
+      if (!ledger || ['start','withdrawal','skill','battle','surround','kills','losses','net','unclamped','final'].some(key=>!integer(ledger[key],-1000,1000))) return false;
+    }
+    if (settlement.skills.some(item=>!side(item.side) || !['charge','guard','heal','unknown'].includes(item.skill)
+      || !['activated','cancelled'].includes(item.status) || !integer(item.cost,0,100)
+      || (item.actor != null && !coord(item.actor)) || (item.target != null && !coord(item.target))
+      || (item.reason != null && (typeof item.reason!=='string' || item.reason.length>200))
+      || ['amount','before','after'].some(key=>item[key]!=null && !integer(item[key],0,100)))) return false;
+    if (settlement.deaths.some(item=>!side(item.owner)||!coord(item.coord)||!Object.hasOwn(config.units,item.type))) return false;
+    if (settlement.promotions.some(item=>!side(item.owner)||!coord(item.coord)||['level','hp','oldMax','maxHp','oldHeal','heal','experience'].some(key=>!integer(item[key],0,100)))) return false;
+    if (settlement.surrounds.some(item=>!side(item.side)||!coord(item.coord)||!integer(item.id,1,10000)||!integer(item.award,0,100)||typeof item.reason!=='string'||item.reason.length>200)) return false;
+  }
   return ['white', 'black'].every(player => {
     const item = state.confirmations?.[player];
     return Array.isArray(state.reserve?.[player]) && state.reserve[player].length <= 64
