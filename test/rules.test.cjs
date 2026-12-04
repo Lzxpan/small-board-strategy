@@ -58,7 +58,7 @@ test('A remains the official profile and B/C change only the requested surround 
   assert.deepEqual([c.surroundMoralePerUnit, c.surroundMoraleCap], [7, 14]);
   assert.deepEqual(Object.fromEntries(Object.entries(c.skills).map(([key, skill]) => [key, skill.cost])), { charge: 6, guard: 5, heal: 6 });
   assert.deepEqual(Object.fromEntries(Object.entries(Rules.CONFIG.skills).map(([key, skill]) => [key, skill.cost])), { charge: 5, guard: 4, heal: 5 });
-  assert.equal(Rules.createState({ mode: 'online', profile: 'C' }).profile, 'A');
+  assert.equal(Rules.createState({ mode: 'online', profile: 'C' }).profile, 'A-fix');
 });
 
 test('C skill fees keep one morale after withdrawal and do not borrow this round results', () => {
@@ -328,7 +328,7 @@ test('round morale summary separates withdrawal, skill fees, and battle results'
   confirm(state, 'white', { kind: 'withdraw', unitId: 1 });
   confirm(state, 'black', skip);
   const result = Rules.resolveRound(state, { white: { skill: 'guard', actorId: 2 } });
-  assert.deepEqual(result.moraleBreakdown.white, { start: 20, withdrawal: -5, skill: -4, battle: 0, final: 11 });
+  assert.deepEqual(result.moraleBreakdown.white, { start: 20, withdrawal: -5, skill: -4, battle: 0, surround: 0, kills: 0, losses: 0, net: -9, unclamped: 11, final: 11 });
   const summary = state.log.find(line => line.includes('本輪結算'));
   assert.match(summary, /白方士氣 20→11（撤回 −5、技能 −4、戰果 \+0）/);
   assert.match(summary, /黑方士氣 50→50（撤回 0、技能 0、戰果 \+0）/);

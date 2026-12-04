@@ -5,6 +5,8 @@ const $ = selector => document.querySelector(selector);
 const boardEl = $('#board');
 const GAME_VERSION = Rules.CONFIG.gameVersion;
 const RULES_VERSION = Rules.CONFIG.networkVersion;
+const NETWORK_PROFILE = 'A-fix';
+const MATCH_VERSION = `${RULES_VERSION}/${NETWORK_PROFILE}`;
 const ONLINE_APP_ID = 'org.lzxpan.small-board-strategy';
 const other = Rules.other;
 let G = null;
@@ -24,13 +26,28 @@ let onlineGeneration = 0;
 let onlineStartBusy = false;
 let onlineCleanup = Promise.resolve();
 let busy = false;
+let resolving = false;
 let inspectedUnitId = null;
 let skillNotice = '';
 let roundFlow = [];
 let recentAiPlacement = null;
+let lastSubmitted = null;
+let resultDismissed = false;
+let choicePanels = { move: true, skill: false };
+let boardFocus = { x: 3, y: 3 };
+let connectionPhase = 'idle';
+let connectionMessage = '選擇配對方式。';
+let connectionTrace = [];
+let diagnosticId = randomId().slice(0, 8);
+let connectionStarted = performance.now();
 
 function emptyDraft() {
   return { move: null, selection: 'deploy', unitType: 'shield', unitId: null, skillChosen: true, skill: null, skillStage: null, skillType: null, actorId: null };
+}
+
+function draftInterruptionNotice(interrupted, label) {
+  if (interrupted) return `${label}已變更，尚未完成的技能選擇已取消，本手回到不施放；可重新選技。`;
+  return skillNotice.includes('尚未完成的技能選擇已取消') ? skillNotice : '';
 }
 
 function randomId() {
@@ -75,6 +92,10 @@ function startGame(mode = 'vs-ai', gameId = null) {
   skillNotice = '';
   roundFlow = [];
   recentAiPlacement = null;
+  resolving = false;
+  lastSubmitted = null;
+  resultDismissed = false;
+  choicePanels = { move: true, skill: false };
   G.log.unshift(`第 01 輪 · 對局開始，白方先手。`);
   draft = emptyDraft();
   roundSecrets = { white: null, black: null };
@@ -128,12 +149,14 @@ function reconcileDraft() {
     draft.skillChosen = true;
   }
   if (draft.skillStage === 'actor' && !skillActors(draft.skillType).length) {
+    skillNotice = '目前已沒有合格施放者，技能選擇已取消，本手回到不施放。';
     draft.skillStage = null;
     draft.skillType = null;
     draft.actorId = null;
     draft.skillChosen = true;
   }
   if (draft.skillStage === 'target' && !skillChoices().some(choice => choice?.skill === 'heal' && choice.actorId === draft.actorId)) {
+    skillNotice = '目前已沒有合格救援目標，技能選擇已取消，本手回到不施放。';
     draft.skillStage = null;
     draft.skillType = null;
     draft.actorId = null;
@@ -158,6 +181,7 @@ function explainInvalidSkill(intent, state, side) {
 }
 
 function chooseMoveSelection(selection) {
+  const interruptedSkill = !!draft.skillStage && !draft.skillChosen;
   const retainedSkill = draft.skillChosen && draft.skill ? draft.skill : null;
   draft.selection = selection;
   draft.move = null;
@@ -167,7 +191,7 @@ function chooseMoveSelection(selection) {
   draft.actorId = null;
   draft.skillChosen = true;
   draft.skill = retainedSkill;
-  skillNotice = '';
+  skillNotice = draftInterruptionNotice(interruptedSkill, '佈陣');
   if (selection === 'skip') {
     draft.move = { kind: 'skip' };
     draft.selection = 'skip';
@@ -177,6 +201,7 @@ function chooseMoveSelection(selection) {
 }
 
 function chooseDeployType(type, unitId = null) {
+  const interruptedSkill = !!draft.skillStage && !draft.skillChosen;
   const retainedSkill = draft.skillChosen && draft.skill ? draft.skill : null;
   draft.selection = 'deploy';
   draft.unitType = type;
@@ -187,7 +212,7 @@ function chooseDeployType(type, unitId = null) {
   draft.actorId = null;
   draft.skillChosen = true;
   draft.skill = retainedSkill;
-  skillNotice = '';
+  skillNotice = draftInterruptionNotice(interruptedSkill, '兵種');
   render();
 }
 
@@ -218,38 +243,47 @@ function chooseSkillType(skill) {
       draft.skillStage = null;
       draft.skillType = null;
     } else {
-      const targets = choices.filter(choice => choice.actorId === actors[0]);
-      if (targets.length === 1) {
-        draft.skill = targets[0];
-        draft.skillChosen = true;
-        draft.skillStage = null;
-        draft.skillType = null;
-      } else {
-        draft.skillStage = 'target';
-      }
+      draft.skillStage = 'target';
     }
   } else {
     draft.skillStage = 'actor';
     draft.actorId = null;
   }
+  choicePanels.skill = true;
   render();
+  focusSkillChoices();
+}
+
+function focusSkillChoices() {
+  if (!draft.skillStage) return;
+  $('#boardTask').scrollIntoView({ block:'start', behavior:'auto' });
+  const selected = boardEl.querySelector(draft.skillStage === 'target' ? '.skill-target' : '.caster-eligible');
+  if (selected) {
+    boardFocus = { x:Number(selected.dataset.x), y:Number(selected.dataset.y) };
+    boardEl.querySelectorAll('.cell').forEach(cell=>cell.tabIndex=-1);selected.tabIndex=0;
+    selected.focus({ preventScroll:true });
+  }
 }
 
 function setDraftMove(move) {
   const preview = Rules.projectMove(G, currentSide(), move);
   if (!preview) return;
+  const interruptedSkill = !!draft.skillStage && !draft.skillChosen;
   draft.move = move;
   if (!draft.skill) draft.skillChosen = true;
   draft.skillStage = null;
   draft.skillType = null;
   draft.actorId = null;
-  skillNotice = '';
+  skillNotice = draftInterruptionNotice(interruptedSkill, '落點');
   reconcileDraft();
+  choicePanels.skill = true;
+  if (matchMedia('(max-width: 760px)').matches) choicePanels.move = false;
   render();
 }
 
 function handleCellClick(x, y) {
-  const side = currentSide(), unit = Rules.boardUnitAt(G, x, y);
+  boardFocus = { x, y };
+  const side = currentSide(), unit = Rules.boardUnitAt(draft.skillStage ? projectedState() : G, x, y);
   const selectableGeneral = draft.selection === 'withdraw' && unit?.owner === side && unit.type === 'general' && !unit.inReserve;
   if (!draft.skillStage && unit && !selectableGeneral) {
     inspectedUnitId = inspectedUnitId === unit.id ? null : unit.id;
@@ -260,7 +294,8 @@ function handleCellClick(x, y) {
   if (draft.skillStage === 'actor') {
     const choices = skillChoices().filter(choice => choice?.skill === draft.skillType);
     const selected = choices.find(choice => choice.actorId === unit?.id);
-    if (!selected) return;
+    if (!selected) { skillNotice = unit?.enteredRound >= G.round ? '這是本輪新棋，不能施放技能。' : `請選擇高亮的己方舊${unitTypeName(Rules.settingsFor(G).skills[draft.skillType].unitType)}。`; render(); return; }
+    skillNotice = '';
     draft.actorId = unit.id;
     if (draft.skillType === 'heal') draft.skillStage = 'target';
     else {
@@ -269,21 +304,13 @@ function handleCellClick(x, y) {
       draft.skillStage = null;
       draft.skillType = null;
     }
-    if (draft.skillStage === 'target') {
-      const targets = choices.filter(choice => choice.actorId === draft.actorId);
-      if (targets.length === 1) {
-        draft.skill = targets[0];
-        draft.skillChosen = true;
-        draft.skillStage = null;
-        draft.skillType = null;
-      }
-    }
     render();
+    focusSkillChoices();
     return;
   }
   if (draft.skillStage === 'target') {
     const candidate = skillChoices().find(choice => choice?.skill === 'heal' && choice.actorId === draft.actorId && choice.targetId === unit?.id);
-    if (!candidate) return;
+    if (!candidate) { skillNotice = unit?.enteredRound >= G.round ? '這是本輪新棋，不能作為技能目標。' : '請點高亮的正交相鄰舊傷兵；不能自療、選滿血、斜角或敵棋。'; render(); return; }
     draft.skill = candidate;
     draft.skillChosen = true;
     draft.skillStage = null;
@@ -298,7 +325,8 @@ function handleCellClick(x, y) {
     setDraftMove({ kind: 'withdraw', unitId: general.id });
     return;
   }
-  if (draft.selection !== 'deploy' || unit || !Rules.isLegalPlacement(G, side, x, y)) return;
+  if (draft.selection !== 'deploy' || unit) return;
+  if (!Rules.isLegalPlacement(G, side, x, y)) { skillNotice = '這裡不能部署：新棋所屬棋群至少需要一氣。'; render(); return; }
   const move = { kind: 'deploy', unitType: draft.unitType, x, y };
   if (draft.unitId !== null) move.unitId = draft.unitId;
   setDraftMove(move);
@@ -331,12 +359,21 @@ function renderBoard() {
       cell.setAttribute('role', 'gridcell');
       const coord = `${String.fromCharCode(65 + x)}${y + 1}`;
       cell.setAttribute('aria-label', coord);
+      cell.dataset.x = x;
+      cell.dataset.y = y;
+      cell.tabIndex = x === boardFocus.x && y === boardFocus.y ? 0 : -1;
       const unit = Rules.boardUnitAt(G, x, y);
+      const coordinateLabel = document.createElement('span');
+      coordinateLabel.className = 'cell-coordinate'; coordinateLabel.textContent = coord;
+      coordinateLabel.setAttribute('aria-hidden', 'true'); cell.append(coordinateLabel);
+      if (unit) cell.classList.add('has-unit');
       const previewHere = visibleMove?.kind === 'deploy' && visibleMove.x === x && visibleMove.y === y;
       const withdrawHere = visibleMove?.kind === 'withdraw' && unit?.id === visibleMove.unitId;
       if (canSelect && draft.skillStage && highlighted.has(unit?.id)) cell.classList.add(draft.skillStage === 'target' ? 'skill-target' : 'caster-eligible');
       if (previewHere) cell.classList.add('move-preview');
       if (withdrawHere) cell.classList.add('withdraw-preview');
+      if (unit && (unit.id === draft.skill?.actorId || unit.id === draft.actorId)) cell.classList.add('caster-selected');
+      if (unit && unit.id === draft.skill?.targetId) cell.classList.add('target-selected');
       if (unit && inspectedIds.has(unit.id)) {
         cell.classList.add('chain-inspected');
         if (inspectedAir.size === 1) cell.classList.add('chain-last-air');
@@ -354,9 +391,15 @@ function renderBoard() {
         stone.textContent = Rules.CONFIG.units[unit.type].glyph;
         const hp = document.createElement('span');
         hp.className = 'hp-tag';
-        hp.textContent = `${unit.hp}/${Rules.maxHp(unit)}`;
+        hp.textContent = String(unit.hp);
+        hp.title = `HP ${unit.hp}/${Rules.maxHp(unit)}`;
         stone.append(hp);
         cell.append(stone);
+        const badge = document.createElement('span');
+        badge.className = 'unit-state-tag';
+        const healTarget = draft.skillStage === 'target' && highlighted.has(unit.id);
+        badge.textContent = unit.enteredRound >= G.round ? '新' : healTarget ? '救' : highlighted.has(unit.id) || unit.id === draft.skill?.actorId || unit.id === draft.actorId ? '施' : unit.id === draft.skill?.targetId ? '目標' : '';
+        if (badge.textContent) cell.append(badge);
         if (recentAiPlacement?.unitId === unit.id) {
           const aiTag = document.createElement('span');
           aiTag.className = 'ai-move-tag';
@@ -368,19 +411,23 @@ function renderBoard() {
         stone.className = `stone ${side} ghost`;
         stone.textContent = Rules.CONFIG.units[visibleMove.unitType].glyph;
         cell.append(stone);
+        const badge = document.createElement('span'); badge.className = 'unit-state-tag'; badge.textContent = '新'; cell.append(badge);
       } else if (canSelect && draft.selection === 'deploy' && !draft.skillStage && draft.unitType && Rules.isLegalPlacement(G, side, x, y)) {
         const legal = document.createElement('span');
         legal.className = 'legal-dot';
         cell.append(legal);
       }
+      if (unit) cell.setAttribute('aria-label', `${coord}，${sideName(unit.owner)}${unitTypeName(unit.type)}，HP ${unit.hp}/${Rules.maxHp(unit)}，${unit.enteredRound >= G.round ? '本輪新棋' : '舊棋'}${highlighted.has(unit.id) ? draft.skillStage === 'target' ? `，可救援，實補 ${Rules.actualHealAmount(Rules.unitById(projectedState(), draft.actorId), unit)}` : '，可施放' : ''}`);
+      if (previewHere) cell.setAttribute('aria-label', `${coord}，預覽${unitTypeName(visibleMove.unitType)}，本輪新棋，尚未確認`);
+      cell.setAttribute('aria-selected', String(!!previewHere || !!unit && (unit.id === draft.skill?.actorId || unit.id === draft.skill?.targetId || inspectedIds.has(unit.id))));
       if (!unit && inspectedAir.has(`${x},${y}`)) {
         const airTag = document.createElement('span');
         airTag.className = 'liberty-tag';
         airTag.textContent = String(inspectedAirTags.get(`${x},${y}`));
         cell.append(airTag);
       }
-      if (unit && recentAiPlacement?.unitId === unit.id) cell.setAttribute('aria-label', `${coord}，電腦第 ${recentAiPlacement.round} 輪新落子`);
-      else if (unit && previewAffectedIds.has(unit.id)) cell.setAttribute('aria-label', `${coord}，佈陣預覽受影響棋子`);
+      if (unit && recentAiPlacement?.unitId === unit.id) cell.setAttribute('aria-label', cell.getAttribute('aria-label') + `，電腦第 ${recentAiPlacement.round} 輪新落子`);
+      else if (unit && previewAffectedIds.has(unit.id)) cell.setAttribute('aria-label', cell.getAttribute('aria-label') + '，佈陣預覽受影響棋子');
       cell.disabled = false;
       cell.addEventListener('click', () => handleCellClick(x, y));
       boardEl.append(cell);
@@ -398,7 +445,7 @@ function renderBoardInsights(side, inspected, members, liberties, preview) {
       return `${String.fromCharCode(65 + x)}${y + 1}`;
     });
     const ownerLabel = sideName(inspected.owner);
-    sections.push(`<section class="insight-block"><div><b>棋群檢視</b><button id="clearInspection" class="inline-button">關閉</button></div><p>${ownerLabel}${Rules.unitName(inspected)} ${Rules.coord(inspected)}：${members.length} 枚正交相連棋，共用 ${liberties.size} 氣${liberties.size === 1 ? '（只剩 1 氣）' : ''}。</p><small>共用氣位置：${airNames.length ? airNames.join('、') : '無；棋群已無氣'}。對角不相連，棋盤外不計氣。</small></section>`);
+    sections.push(`<section class="insight-block"><div><b>棋群檢視</b><button id="clearInspection" class="inline-button">關閉</button></div><p>${ownerLabel}${Rules.unitName(inspected)} ${Rules.coord(inspected)}：HP ${inspected.hp}/${Rules.maxHp(inspected)}，基礎攻 ${Rules.attack(inspected)}／防 ${Rules.defense(inspected)}；${inspected.enteredRound >= G.round ? '本輪新棋' : '舊棋'}。</p><p>${members.length} 枚正交相連棋，共用 ${liberties.size} 氣${liberties.size === 1 ? '（只剩 1 氣）' : ''}。</p><small>共用氣位置：${airNames.length ? airNames.join('、') : '無；棋群已無氣'}。對角不相連，棋盤外不計氣。</small></section>`);
   } else if (inspectedUnitId !== null && (!inspected || !Rules.onBoard(inspected))) {
     inspectedUnitId = null;
   }
@@ -419,7 +466,7 @@ function renderBoardInsights(side, inspected, members, liberties, preview) {
       ? '已納入對手已公開的佈陣；這仍是預估，實際得分待戰鬥結算。預覽不含任何未揭露技能。'
       : '依目前棋面預估；對手落子後可能改變。這不是實際得分，也不讀取未揭露技能。';
     const scoreLine = forecast.unscored
-      ? `若結算後仍存活且未計過分，每枚可能 +${forecast.perUnit}；目前最多 ${forecast.unscored} 枚合格敵棋，本輪最多可能 +${forecast.maximumMorale}（規則上限 +${forecast.cap}）。`
+      ? `${Rules.settingsFor(G).surroundBeforeCombat ? '雙方佈陣後若仍符合資格，先記帳且擊殺另計' : '若結算後仍存活且未計過分'}，每枚可能 +${forecast.perUnit}；目前最多 ${forecast.unscored} 枚合格敵棋，本輪最多可能 +${forecast.maximumMorale}（規則上限 +${forecast.cap}）。`
       : `目前沒有可新計分的零氣敵棋；已計過分或未符合資格的棋不會重複得分（本輪上限 +${forecast.cap}）。`;
     sections.push(`<section class="insight-block preview-insight"><div><b>佈陣預覽（未結算）</b><button id="cancelMovePreview" class="inline-button">取消這步</button></div>${changes ? `<ul>${changes}</ul>` : '<p>這步不改變既有棋群的氣數。</p>'}<p>${scoreLine}</p><small>${certainty}</small></section>`);
   }
@@ -427,12 +474,12 @@ function renderBoardInsights(side, inspected, members, liberties, preview) {
 }
 
 function moveOptionButton(kind, label, detail, disabled = false) {
-  return `<button class="action-btn ${draft.selection === kind ? 'active' : ''}" data-move-selection="${kind}" ${disabled ? 'disabled' : ''}><b>${label}</b><small>${detail}</small></button>`;
+  return `<button class="action-btn ${draft.selection === kind ? 'active' : ''}" aria-pressed="${draft.selection === kind}" data-move-selection="${kind}" ${disabled ? 'disabled' : ''}><b>${label}</b><small>${detail}</small></button>`;
 }
 
 function unitPickerButton(type, label, detail, id = null, disabled = false) {
   const selected = draft.unitType === type && draft.unitId === id;
-  return `<button class="unit-pick ${selected ? 'active' : ''}" data-unit-type="${type}" ${id === null ? '' : `data-unit-id="${id}"`} ${disabled ? 'disabled' : ''}><span class="mini-token">${Rules.CONFIG.units[type].glyph}</span><span>${label}<small>${detail}</small></span></button>`;
+  return `<button class="unit-pick ${selected ? 'active' : ''}" aria-pressed="${selected}" data-unit-type="${type}" ${id === null ? '' : `data-unit-id="${id}"`} ${disabled ? 'disabled' : ''}><span class="mini-token">${Rules.CONFIG.units[type].glyph}</span><span>${label}<small>${detail}</small></span></button>`;
 }
 
 function selectedMoveSummary() {
@@ -463,14 +510,16 @@ function unavailableSkillReason(skill, state, side, moveValid) {
 
 function actionContent(side) {
   if (G.done) return '<p class="action-help">對局已結束，戰場與戰報已更新。</p>';
+  if (resolving) return '<p class="action-help">本輪結算中：先治療、再同時交戰，接著公布死活與士氣帳。</p>';
+  if (busy) return '<p class="action-help">正在送出；本手已鎖定，摘要保留在確認列。</p>';
   if (G.phase === 'reveal') {
-    if (isOnline() && net?.host) return '<p class="action-help">雙方已確認。本輪技能承諾正在核對，稍後會一併公開並結算。</p>';
-    return '<p class="action-help">雙方已確認，技能仍保持暗選；等待主機完成揭露與結算。</p>';
+    if (isOnline() && net?.host) return '<p class="action-help">雙方已確認，正在核對技能；稍後一併公開並結算。</p>';
+    return '<p class="action-help">雙方已確認，正在核對技能；完成後共同結算。</p>';
   }
-  if (isOnline() && net?.outbox) return '<p class="action-help">本手已送出，正在等主機驗證公開佈陣；技能仍未公開且不可更改。</p>';
+  if (isOnline() && net?.outbox) return '<p class="action-help">本手已送出，等待對局確認；技能仍未公開且不可更改。</p>';
   if (isOnline() && (!net?.ready || currentSide() !== net.color)) {
     const confirmed = G.confirmations[other(net?.color || 'white')];
-    return `<p class="action-help">${confirmed ? '對手已確認佈陣；技能仍未公開。' : '等待對手完成本手。'}</p><p class="action-help">技能內容以隨機承諾封存，雙方確認後才揭露。</p>`;
+    return `<p class="action-help">${confirmed ? '對手已確認佈陣；技能仍未公開。' : '等待對手完成本手。'}</p><p class="action-help">雙方確認後，才會一起公開技能。</p>`;
   }
   if (isComputer(side)) return '<p class="action-help">電腦正依公開棋面比較佈陣、可能回應與技能。</p>';
 
@@ -481,7 +530,6 @@ function actionContent(side) {
   const moveValid = !!draft.move && !!Rules.projectMove(G, side, draft.move);
   const view = moveValid ? projectedState(side) : G;
   const choices = moveValid ? Rules.listSkillChoices(view, side) : [null];
-  const canConfirm = canAct(side) && moveValid && draft.skillChosen && (!draft.skill || Rules.canUseSkill(view, side, draft.skill));
   const skillText = draft.skillChosen
     ? (draft.skill
       ? `${gameRules.skills[draft.skill.skill].name}｜施放者 ${coordForId(view, draft.skill.actorId)}${draft.skill.targetId ? `｜目標 ${coordForId(view, draft.skill.targetId)}` : ''}｜預計費用 ${gameRules.skills[draft.skill.skill].cost}`
@@ -501,7 +549,7 @@ function actionContent(side) {
   const skillButton = (skill, title, sub) => {
     const available = choices.some(choice => choice?.skill === skill);
     const reason = available ? '' : unavailableSkillReason(skill, view, side, moveValid);
-    return `<div class="skill-option"><button class="skill-btn ${draft.skillType === skill || draft.skill?.skill === skill ? 'active' : ''}" data-skill-choice="${skill}" ${!available ? 'disabled' : ''}><b>${title}</b><small>${sub}</small></button>${reason ? `<small class="skill-reason">${reason}</small>` : ''}</div>`;
+    return `<div class="skill-option"><button class="skill-btn ${draft.skillType === skill || draft.skill?.skill === skill ? 'active' : ''}" aria-pressed="${draft.skillType === skill || draft.skill?.skill === skill}" data-skill-choice="${skill}" ${!available ? 'disabled' : ''}><b>${title}</b><small>${sub}</small></button>${reason ? `<small class="skill-reason">${reason}</small>` : ''}</div>`;
   };
   const typeOptions = draft.selection === 'deploy'
     ? `<div class="unit-select">
@@ -519,29 +567,91 @@ function actionContent(side) {
       : draft.skillChosen ? `已選：${skillText}。確認前仍可修改。` : '選技能後直接選施放者；只有一枚合格舊棋時會自動選中。';
   const awaitingSkill = !moveValid ? '<p class="action-help">先選擇一項佈陣，技能選項會依預覽盤面更新。</p>' : '';
   return `<div class="turn-choice">
-    <section class="turn-block"><div class="turn-block-head"><b>A. 佈陣</b><span>${selectedMoveSummary()}</span></div>
+    <details class="turn-block" data-choice-panel="move" ${choicePanels.move ? 'open' : ''}><summary class="turn-block-head"><b>1. 佈陣</b><span>${selectedMoveSummary()}</span></summary>
       <div class="action-grid move-options">
         ${moveOptionButton('deploy', '部署棋子', '新募或重派一枚')}
         ${moveOptionButton('withdraw', '撤回將軍', canWithdraw ? `己方士氣 −${gameRules.withdrawalCost}` : `需要在場且士氣 ≥${gameRules.withdrawalCost + gameRules.minimumMorale}`, !canWithdraw)}
         ${moveOptionButton('skip', '略過佈陣', '技能預設不施放')}
       </div>${typeOptions}
-    </section>
-    <section class="turn-block"><div class="turn-block-head"><b>B. 暗選技能</b><span>${skillText}</span></div>${awaitingSkill}
+    </details>
+    <details class="turn-block" data-choice-panel="skill" ${choicePanels.skill ? 'open' : ''}><summary class="turn-block-head"><b>2. 暗選技能</b><span>${skillText}</span></summary>${awaitingSkill}
       <div class="skill-picks">
         ${skillButton('charge', `破陣突刺 · ${gameRules.skills.charge.cost}`, '槍兵攻擊 +3；未接敵可預選')}
         ${skillButton('guard', `架盾 · ${gameRules.skills.guard.cost}`, '盾兵防禦 +3；未接敵可預選')}
-        ${skillButton('heal', `整隊救援 · ${gameRules.skills.heal.cost}`, `將軍治療相鄰友軍 ${general ? Rules.configuredHeal(general) : 4} HP`)}
-        <button id="noSkill" class="secondary-button ${draft.skillChosen && !draft.skill ? 'active' : ''}">不放技能（預設）</button>
+        ${skillButton('heal', `整隊救援 · ${gameRules.skills.heal.cost}`, `將軍治療相鄰舊友軍，最多 ${general ? Rules.configuredHeal(general) : Rules.CONFIG.units.general.levels[0].heal} HP；目標須點選`)}
+        <button id="noSkill" aria-pressed="${draft.skillChosen && !draft.skill}" class="secondary-button ${draft.skillChosen && !draft.skill ? 'active' : ''}">不放技能（預設）</button>
       </div>${contactReminder}${draft.skillStage ? `<p class="action-help">${skillStageHelp} <button id="cancelSkillPick" class="inline-button">取消選擇</button></p>` : `<p class="action-help">${skillStageHelp}</p>`}
       ${skillNotice ? `<p class="skill-notice" role="status">${skillNotice}</p>` : ''}
-    </section>
-    <div class="confirm-row"><div><b>本手預覽</b><small>A：${selectedMoveSummary()}　·　B：${skillText}</small></div><button id="confirmTurn" class="primary-button" ${canConfirm ? '' : 'disabled'}>${busy ? '正在送出…' : '確認本手'}</button></div>
+    </details>
   </div>`;
 }
 
 function coordForId(state, id) {
   const unit = Rules.unitById(state, id);
   return unit && Rules.onBoard(unit) ? Rules.coord(unit) : '棋子';
+}
+
+function turnSummary(move, skill, state = G) {
+  if (!move) return '尚未完成佈陣';
+  const action = moveWithCoordinate(move);
+  if (!skill) return `${action}；本手不施放`;
+  const config = Rules.settingsFor(state).skills[skill.skill];
+  if (!config) return action;
+  return `${action}；${coordForId(state, skill.actorId)} ${config.name}${skill.targetId ? ` → ${coordForId(state, skill.targetId)}` : ''}；預計 −${config.cost}${skill.skill === 'heal' ? '' : '，結算無接敵則不收費'}`;
+}
+
+function renderTurnDock() {
+  const own = isOnline() ? net?.color : 'white';
+  const active = canAct();
+  const moveValid = !!draft.move && !!Rules.projectMove(G, currentSide(), draft.move);
+  const view = moveValid ? projectedState() : G;
+  let summary = '', reason = '', label = '確認本手', enabled = false;
+  if (G.done) { summary = `第 ${G.round} 輪對局結束；白 ${G.morale.white}／黑 ${G.morale.black}`; reason = '可檢視末盤與戰報。'; label = '本局已結束'; }
+  else if (resolving) { summary = lastSubmitted?.text || `第 ${G.round} 輪雙方已確認`; reason = '本輪結算中：先治療、再同時交戰，接著公布死活與士氣帳。'; label = '結算中'; }
+  else if (busy) { summary = lastSubmitted?.text || '保留本手選擇'; reason = '正在送出；本手已鎖定，請勿重複確認。'; label = '正在送出…'; }
+  else if (!active) {
+    const confirmed = G.confirmations[own];
+    const secret = net?.secretTurn;
+    summary = lastSubmitted?.round === G.round ? lastSubmitted.text
+      : confirmed ? turnSummary(confirmed.move, secret?.round === G.round ? secret.skill : null) : `第 ${G.round} 輪，${sideName(currentSide())}先行`;
+    reason = G.phase === 'reveal' ? '雙方已確認／核對技能；本手不可更改。'
+      : net?.outbox ? '本手已送出，等待確認；不可更改。'
+        : isOnline() && !net?.ready ? connectionMessage
+          : confirmed ? '本手已確認，等待對手完成本手。' : `等待${isComputer(currentSide()) ? '電腦' : '對手'}完成本手。`;
+    label = G.phase === 'reveal' ? '核對技能中' : '等待對手';
+  } else {
+    summary = moveValid ? turnSummary(draft.move, draft.skillChosen ? draft.skill : null, view) : `已選${unitTypeName(draft.unitType)}，請點空位`;
+    reason = !moveValid ? '還差佈陣：選空位、撤回將軍或略過。'
+      : draft.skillStage === 'actor' ? '還差施放者：點棋盤上標「施」的舊棋。'
+        : draft.skillStage === 'target' ? '還差救援目標：點標「救」的舊傷兵。'
+          : !draft.skillChosen ? '請完成技能選擇，或選「不放技能」。' : '選擇完成；確認前可修改。';
+    enabled = moveValid && draft.skillChosen && (!draft.skill || Rules.canUseSkill(view, currentSide(), draft.skill));
+  }
+  $('#turnSummary').textContent = summary;
+  $('#confirmReason').textContent = reason;
+  $('#confirmTurn').disabled = !enabled;
+  $('#confirmTurn').textContent = label;
+  let task = reason;
+  if (active && draft.skillStage === 'actor') task = `選施放者：點棋盤所有標「施」的合格舊${unitTypeName(Rules.settingsFor(G).skills[draft.skillType].unitType)}其中一枚。`;
+  if (active && draft.skillStage === 'target') {
+    const actor = Rules.unitById(view, draft.actorId);
+    task = `已選將軍 ${coordForId(view, draft.actorId)}，請明選救援目標：` + skillChoices().filter(x => x?.skill === 'heal' && x.actorId === draft.actorId).map(x => {
+      const target = Rules.unitById(view, x.targetId);
+      return `${Rules.coord(target)} ${target.hp}/${Rules.maxHp(target)}，可補 ${Rules.actualHealAmount(actor, target)}`;
+    }).join('；');
+  }
+  $('#boardTask').textContent = skillNotice || task;
+  const rules = Rules.settingsFor(G), warning = $('#moraleWarning');
+  const withdrawal = moveValid && draft.move.kind === 'withdraw' ? rules.withdrawalCost : 0;
+  const fee = moveValid && draft.skill ? rules.skills[draft.skill.skill].cost : 0;
+  const before = G.morale[currentSide()], after = before - withdrawal - fee;
+  warning.hidden = !active || !rules.attackMoraleBonus || (!withdrawal && !fee);
+  if (!warning.hidden) warning.textContent = `${before}→${after} 士氣${fee && draft.skill?.skill !== 'heal' ? '（若技能發動）' : ''}；${before >= rules.attackMoraleThreshold && after < rules.attackMoraleThreshold ? '本輪全軍攻擊 +1 將失效' : after >= rules.attackMoraleThreshold ? '本輪全軍攻擊 +1 仍有效' : '未達全軍攻擊加成門檻'}。未結算收入不可付費。`;
+  $('#leaveMatch').hidden = !isOnline() || !net;
+}
+
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, ch => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[ch]);
 }
 
 function rememberRoundFlow(result, settledRound) {
@@ -559,18 +669,28 @@ function rememberRoundFlow(result, settledRound) {
 
 function renderRoundFlow() {
   const panel = $('#roundUpdate');
-  if (!roundFlow.length) {
+  const settlement = G.lastSettlement;
+  if (!roundFlow.length && !settlement) {
+    $('#roundDetails').hidden = true;
     panel.replaceChildren();
     panel.hidden = true;
     return;
   }
   panel.hidden = false;
+  $('#roundDetails').hidden = false;
   panel.innerHTML = roundFlow.slice(-2).map(event => {
     const nextLabel = event.nextSide === null ? '對局結束' : isComputer(event.nextSide) ? '電腦先手' : isOnline() ? `${sideName(event.nextSide)}先手` : '你先手';
     const next = event.nextRound === null ? '' : `<strong>第 ${event.nextRound} 輪・${nextLabel}</strong>`;
     const aiMove = event.aiMove ? `<small>電腦本輪行動：${event.aiMove}</small>` : '';
     return `<div class="round-event"><b>第 ${event.settledRound} 輪已結算</b><span>白方士氣 ${event.white.start}→${event.white.final}；黑方士氣 ${event.black.start}→${event.black.final}</span>${next}${aiMove}</div>`;
   }).join('');
+  if (settlement) {
+    const sign = n => n > 0 ? `+${n}` : String(n);
+    const rows = [['撤回','withdrawal'],['技能','skill'],['包圍','surround'],['擊殺','kills'],['己方陣亡','losses'],['總淨額','net']];
+    const deaths = settlement.deaths.map(u => `${sideName(u.owner)}${u.coord}${unitTypeName(u.type)}`).join('、') || '無';
+    panel.innerHTML += `<p>第 ${settlement.round} 輪陣亡：${escapeHtml(deaths)}。其餘棋子 HP 已更新。</p><table class="morale-ledger"><caption>本輪士氣帳</caption><thead><tr><th>項目</th><th>白方</th><th>黑方</th></tr></thead><tbody>${rows.map(([label,key])=>`<tr><th>${label}</th><td>${sign(settlement.morale.white[key])}</td><td>${sign(settlement.morale.black[key])}</td></tr>`).join('')}<tr><th>限制 0–100 後</th><td>${settlement.morale.white.start}→${settlement.morale.white.final}</td><td>${settlement.morale.black.start}→${settlement.morale.black.final}</td></tr></tbody></table><ul>${settlement.skills.map(s=>`<li>${sideName(s.side)} ${escapeHtml(s.actor || '')} ${escapeHtml(Rules.settingsFor(G).skills[s.skill]?.name || '技能')}：${s.status === 'activated' ? `已發動，實扣 ${s.cost}${s.target ? `；${s.target} ${s.before}→${s.after} HP，實補 ${s.amount}` : ''}` : escapeHtml(s.reason)}</li>`).join('')}${settlement.promotions.map(p=>`<li>${sideName(p.owner)}將軍 ${p.coord} Lv.${p.level}：${p.hp}/${p.oldMax}→${p.hp}/${p.maxHp}，當前 HP 不變；救援 ${p.oldHeal}→${p.heal}。</li>`).join('')}${settlement.surrounds.map(s=>`<li>${sideName(s.side)}包圍 ${s.coord}：${escapeHtml(s.reason)}，實收 ${sign(s.award)}。</li>`).join('')}</ul>`;
+    $('#roundDetails').querySelector('summary').textContent = `第 ${settlement.round} 輪已結算：白 ${settlement.morale.white.start}→${settlement.morale.white.final}／黑 ${settlement.morale.black.start}→${settlement.morale.black.final}`;
+  }
 }
 
 function renderBattleLog() {
@@ -595,12 +715,20 @@ function renderBattleLog() {
 
 function render() {
   if (!G) return;
+  const focused = document.activeElement;
+  const focusCell = focused?.classList.contains('cell') ? { x: focused.dataset.x, y: focused.dataset.y } : null;
+  const focusSelector = focused?.id ? `#${focused.id}` : focused?.dataset?.unitType ? `[data-unit-type="${focused.dataset.unitType}"]${focused.dataset.unitId ? `[data-unit-id="${focused.dataset.unitId}"]` : ':not([data-unit-id])'}` : focused?.dataset?.skillChoice ? `[data-skill-choice="${focused.dataset.skillChoice}"]` : focused?.dataset?.moveSelection ? `[data-move-selection="${focused.dataset.moveSelection}"]` : null;
   reconcileDraft();
   renderBoard();
   const side = currentSide();
   const gameRules = Rules.settingsFor(G);
   $('#rulesSkillText').textContent = `槍兵破陣突刺（耗 ${gameRules.skills.charge.cost}，攻擊 +3）、盾兵架盾（耗 ${gameRules.skills.guard.cost}，防禦 +3）、將軍整隊救援（耗 ${gameRules.skills.heal.cost}，治療相鄰受傷友軍）。技能費用結算後至少保留 1 士氣；無接敵的突刺／架盾不發動也不扣費。`;
-  $('#rulesSurroundText').textContent = `交戰前零氣、接觸敵軍且交戰後仍存活的敵棋，每枚使包圍方士氣 +${gameRules.surroundMoralePerUnit}，每輪最多 +${gameRules.surroundMoraleCap}；同一棋整局只計一次。擊倒盾／槍／將軍分別使攻方 +3／+3／+8、守方 −5／−6／−14。技能費與本輪戰果先合併，再將士氣限制於 0–100。`;
+  $('#rulesSurroundText').textContent = `${gameRules.surroundBeforeCombat ? '雙方佈陣後零氣、接敵且未計分的敵棋先記包圍收入，同輪擊殺可另加分' : '交戰前零氣、接觸敵軍且交戰後仍存活的敵棋才給包圍分'}，每枚 +${gameRules.surroundMoralePerUnit}，每輪最多 +${gameRules.surroundMoraleCap}；同一棋 ID 整局只計一次，達上限未入帳者也標記，重派不重置。擊倒盾／槍／將軍使攻方 +3／+3／+8、守方 −${gameRules.units.shield.moraleOnDeath}／−${gameRules.units.spear.moraleOnDeath}／−14。全輪收支合併，再限制 0–100。`;
+  $('#rulesMoraleText').textContent = gameRules.attackMoraleBonus ? `高士氣：扣除撤回及合法技能成本後、尚未加本輪收入的士氣至少 ${gameRules.attackMoraleThreshold}，本輪全軍攻擊 +${gameRules.attackMoraleBonus}。技能費至少保留 1，不得預支戰果。` : '本變體不提供高士氣攻擊加成；技能仍不得預支戰果，付費後至少剩 1。';
+  $('#variantLabel').textContent = G.profile;
+  $('.score-row').classList.toggle('has-attack-bonus', !!gameRules.attackMoraleBonus);
+  $('.score-row').style.setProperty('--attack-threshold', `${gameRules.attackMoraleThreshold}%`);
+  $('#lobbyVersion').textContent = `${GAME_VERSION}／${RULES_VERSION}／${NETWORK_PROFILE}；只與相同規則配對。`;
   const turnStatus = G.phase === 'reveal' ? '雙方確認・技能揭露' : G.phase === 'done' ? '對局結束'
     : isComputer(side) ? `${playerName(side)}・${side === G.first ? '先手' : '後手'}` : `${playerName(side)}行動`;
   $('#phaseLabel').textContent = `第 ${G.round} 輪・${turnStatus}`;
@@ -611,14 +739,16 @@ function render() {
     $(`#${player}Morale`).innerHTML = `${G.morale[player]} <small>士氣</small>`;
     $(`#${player}Meter`).style.width = `${G.morale[player]}%`;
     const general = Rules.generalOf(G, player);
-    const status = general ? general.inReserve ? '備戰中' : `Lv.${general.level + 1} · HP ${general.hp}/${Rules.maxHp(general)} · 戰功 ${general.experience}/5`
+    const next = general?.level < 2 ? Rules.CONFIG.units.general.levels[general.level + 1] : null;
+    const status = general ? `${general.inReserve ? '備戰 ' : ''}Lv.${general.level + 1} · HP ${general.hp}/${Rules.maxHp(general)} · 戰功 ${general.experience}${next ? `/${next.defeats}；下級救援 ${next.heal}` : '（滿級）'}`
       : G.generalUsed[player] ? '將軍陣亡' : '將軍未部署';
     $(`#${player}Note`).textContent = status;
-    $(`#${player}Status`).textContent = player === G.first ? '本輪先手' : '本輪後手';
+    $(`#${player}Status`).textContent = `${isOnline() ? player === net?.color ? '你' : '對手' : player === 'white' ? '你' : '電腦'} · ${player === G.first ? '先手' : '後手'}${gameRules.attackMoraleBonus && G.morale[player] >= gameRules.attackMoraleThreshold ? ' · 攻擊+1' : ''}`;
   }
   $('#actorBadge').textContent = playerName(side);
   $('#actionTitle').textContent = G.phase === 'reveal' ? '等待技能揭露' : G.done ? '戰局結算' : '佈陣與暗選技能';
   $('#actionContent').innerHTML = actionContent(side);
+  renderTurnDock();
   renderRoundFlow();
   $('#stepMove').classList.toggle('active', G.phase === 'turn' && !draft.move && !draft.skillStage);
   $('#stepSkill').classList.toggle('active', G.phase === 'turn' && !!draft.move && (!!draft.skillStage || draft.skillChosen));
@@ -631,8 +761,13 @@ function render() {
         : isOnline() ? pendingOpponent ? '對手已確認佈陣與技能承諾；技能內容仍不可見。' : '在同一行動區完成佈陣與暗選技能，確認前可修改。'
           : '每輪完成佈陣 A 與技能 B，再按一次「確認本手」。';
   renderBattleLog();
+  if (isOnline() && (!net?.ready || net?.outbox)) $('#instructionLine').textContent = net?.outbox ? '本手已送出，等待確認；技能仍未公開。' : connectionMessage;
   if ($('#result').open && !G.done) $('#result').close();
-  if (G.done) showResult();
+  if (G.done && !resultDismissed) showResult();
+  if (focusCell && !document.querySelector('dialog[open]')) boardEl.querySelector(`[data-x="${focusCell.x}"][data-y="${focusCell.y}"]`)?.focus({ preventScroll: true });
+  else if (focusSelector && !document.querySelector('dialog[open]')) {
+    const restored = $(focusSelector); if (restored && !restored.disabled) restored.focus({ preventScroll:true });
+  }
   persistSession();
 }
 
@@ -640,10 +775,12 @@ function showResult() {
   if (!G.done || $('#result').open) return;
   $('#resultTitle').textContent = G.result.winner ? `${sideName(G.result.winner)}獲勝` : '平手';
   $('#resultText').textContent = G.result.reason;
+  $('#resultText').textContent += ` 第 ${G.round} 輪，白方 ${G.morale.white}／黑方 ${G.morale.black} 士氣。`;
+  $('#resultRestart').textContent = isOnline() ? '重新快速配對' : '再與電腦對戰';
   $('#result').showModal();
 }
 
-function resetDraft() { draft = emptyDraft(); }
+function resetDraft() { draft = emptyDraft(); skillNotice = ''; }
 
 async function confirmTurn() {
   const side = currentSide();
@@ -652,12 +789,15 @@ async function confirmTurn() {
   if (!view || draft.skill && !Rules.canUseSkill(view, side, draft.skill)) return;
   const move = structuredClone(draft.move), skill = draft.skill ? { ...draft.skill } : null;
   const actionId = randomId();
+  const context = net, generation = onlineGeneration, gameId = G.gameId, round = G.round;
+  lastSubmitted = { round, text: turnSummary(move, skill, view) };
   busy = true;
   render();
   if (isOnline()) {
     try {
       const salt = randomId() + randomId();
       const commitment = await skillCommitment({ gameId: G.gameId, round: G.round, actor: side, actionId, skill, salt });
+      if (net !== context || generation !== onlineGeneration || G.gameId !== gameId || G.round !== round) return;
       const payload = { type: 'turn', rulesVersion: RULES_VERSION, gameId: G.gameId, round: G.round, actor: side, actionId, move, commitment };
       net.secretTurn = { round: G.round, actor: side, actionId, skill, salt };
       net.outbox = payload;
@@ -667,9 +807,11 @@ async function confirmTurn() {
       persistSession();
       if (net.host) await acceptTurn(payload, net.userId, true);
       else net.send(payload, { target: net.partnerId });
+      if (net !== context || generation !== onlineGeneration) return;
       busy = false;
       render();
     } catch (error) {
+      if (generation !== onlineGeneration || net !== context) return;
       busy = false;
       $('#instructionLine').textContent = `本手未送出：${error.message}`;
       render();
@@ -730,9 +872,12 @@ function runAiTurn(expectedKey = aiTurnKey()) {
 }
 
 function resolveLocalIfReady() {
-  if (!G || G.phase !== 'reveal' || !roundSecrets.white || !roundSecrets.black) return;
+  if (!G || resolving || G.phase !== 'reveal' || !roundSecrets.white || !roundSecrets.black) return;
   const settledRound = G.round;
-  const result = Rules.resolveRound(G, { white: roundSecrets.white.skill, black: roundSecrets.black.skill });
+  resolving = true; render();
+  let result;
+  try { result = Rules.resolveRound(G, { white: roundSecrets.white.skill, black: roundSecrets.black.skill }); }
+  finally { resolving = false; }
   if (!result.ok) { logPublic(result.reason); render(); return; }
   rememberRoundFlow(result, settledRound);
   roundSecrets = { white: null, black: null };
@@ -801,7 +946,8 @@ function verifyConnection(sitekey) {
 
 function setOnlineStartBusy(value) {
   onlineStartBusy = value;
-  for (const id of ['quickMatch', 'createInvite', 'joinInvite']) $(`#${id}`).disabled = value;
+  const occupied = net?.stage === 'queue' || net?.stage === 'match' && !net.failed;
+  for (const id of ['quickMatch', 'createInvite', 'joinInvite']) $(`#${id}`).disabled = value || !!occupied;
 }
 
 async function createOnlineRoom(roomName, options) {
@@ -847,7 +993,8 @@ function failMatchConnection(ctx, message) {
   clearMatchTimers(ctx);
   releaseMatchQueue(ctx);
   closeOnlineRoom(ctx.room);
-  onlineStatus(message);
+  onlineStatus(message, false, 'failed');
+  setOnlineStartBusy(false);
   render();
 }
 
@@ -867,7 +1014,7 @@ function sessionStorageKey() { return 'fangcun.online-session.v2'; }
 function persistSession() {
   if (!net || net.stage !== 'match') return;
   const value = {
-    rulesVersion: RULES_VERSION, roomName: net.roomName, password: net.password, host: net.host,
+    rulesVersion: RULES_VERSION, profile: NETWORK_PROFILE, roomName: net.roomName, password: net.password, host: net.host,
     color: net.color, expectedPartner: null, peerToken: net.peerToken, gameId: G?.gameId || net.gameId,
     state: G ? Rules.publicSnapshot(G) : null, secretTurn: net.secretTurn || null,
     outbox: net.outbox || null, rejectedDraft: net.rejectedDraft || null, reveals: net.host ? net.reveals : null,
@@ -882,18 +1029,18 @@ function clearSavedSession() {
 
 function acceptPublicState(state) {
   if (!onlineHelpers?.validPublicState(state, Rules.CONFIG)) { onlineStatus('收到格式不符的對局資料，未更新棋盤。'); return false; }
-  if (!state || state.rulesVersion !== RULES_VERSION || state.matchMode !== 'online') return false;
+  if (!state || state.rulesVersion !== RULES_VERSION || state.profile !== NETWORK_PROFILE || state.matchMode !== 'online') return false;
   if (net?.gameId && state.gameId !== net.gameId) return false;
   if (G?.gameId === state.gameId && Number(state.revision) < Number(G.revision)) return false;
   const previousDraft = draft;
   const previousRound = G?.round;
   const previousMorale = G?.morale ? { ...G.morale } : null;
   G = Rules.publicSnapshot(state);
-  if (previousRound && G.round > previousRound && previousMorale) {
+  if (previousRound && (G.round > previousRound || G.done) && previousMorale && !roundFlow.some(event => event.settledRound === G.lastSettlement?.round)) {
     roundFlow = [...roundFlow, {
-      settledRound: previousRound,
-      white: { start: previousMorale.white, final: G.morale.white },
-      black: { start: previousMorale.black, final: G.morale.black },
+      settledRound: G.lastSettlement?.round || previousRound,
+      white: G.lastSettlement?.morale.white || { start: previousMorale.white, final: G.morale.white },
+      black: G.lastSettlement?.morale.black || { start: previousMorale.black, final: G.morale.black },
       nextRound: G.done ? null : G.round,
       nextSide: G.done ? null : currentSide(),
       aiMove: null,
@@ -916,7 +1063,7 @@ function acceptPublicState(state) {
 async function skillCommitment({ gameId, round, actor, actionId, skill, salt }) {
   if (!crypto.subtle) throw new Error('此瀏覽器不支援技能承諾；請使用 HTTPS 或 localhost。');
   const canonical = skill ? { skill: skill.skill, actorId: skill.actorId, ...(skill.targetId == null ? {} : { targetId: skill.targetId }) } : null;
-  const payload = JSON.stringify([RULES_VERSION, gameId, round, actor, actionId, canonical, salt]);
+  const payload = JSON.stringify([RULES_VERSION, NETWORK_PROFILE, gameId, round, actor, actionId, canonical, salt]);
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(payload));
   return [...new Uint8Array(digest)].map(value => value.toString(16).padStart(2, '0')).join('');
 }
@@ -927,7 +1074,7 @@ function sendState(target = net?.partnerId) {
 }
 
 function handleHandshake(message, sender) {
-  if (!net || !net.host || message.rulesVersion !== RULES_VERSION || !message.peerToken) return;
+  if (!net || !net.host || message.rulesVersion !== RULES_VERSION || typeof message.peerToken !== 'string' || !message.peerToken || message.peerToken.length > 128) return;
   if (net.expectedPartner && sender !== net.expectedPartner && !net.disconnectedAt) return;
   if (message.gameId && message.gameId !== net.gameId) return;
   if (net.peerToken && message.peerToken !== net.peerToken) return;
@@ -987,10 +1134,13 @@ async function requestOnlineReveal() {
 }
 
 async function finishOnlineResolutionIfReady() {
-  if (!net?.host || G.phase !== 'reveal' || !net.reveals.white || !net.reveals.black) return;
+  if (!net?.host || resolving || G.phase !== 'reveal' || !net.reveals.white || !net.reveals.black) return;
   const settledRound = G.round;
   const intents = { white: net.reveals.white.skill, black: net.reveals.black.skill };
-  const result = Rules.resolveRound(G, intents);
+  resolving = true; render();
+  let result;
+  try { result = Rules.resolveRound(G, intents); }
+  finally { resolving = false; }
   if (!result.ok) { onlineStatus(result.reason); sendState(); return; }
   rememberRoundFlow(result, settledRound);
   net.secretTurn = null;
@@ -1023,6 +1173,7 @@ async function receiveReveal(message, sender) {
   if (message.actor !== actor || !confirmation || message.actionId !== confirmation.actionId || typeof message.salt !== 'string') return;
   const skill = message.skill == null ? null : { skill: message.skill.skill, actorId: Number(message.skill.actorId), ...(message.skill.targetId == null ? {} : { targetId: Number(message.skill.targetId) }) };
   const expected = await skillCommitment({ gameId: G.gameId, round: G.round, actor, actionId: message.actionId, skill, salt: message.salt });
+  if (!net?.host || message.gameId !== G?.gameId || message.round !== G.round || G.phase !== 'reveal' || sender !== net.partnerId) return;
   if (expected !== confirmation.commitment) return;
   const previous = net.reveals[actor];
   if (previous) {
@@ -1044,26 +1195,44 @@ function attemptOutbox() {
   }
 }
 
-function onlineStatus(message, connected = false) {
+function onlineStatus(message, connected = false, phase = null) {
+  connectionMessage = message;
+  const next = connected ? 'ready' : phase || connectionPhase;
+  if (next !== connectionPhase) {
+    connectionPhase = next;
+    connectionTrace.push({ phase: next, elapsedMs: Math.round(performance.now() - connectionStarted) });
+    connectionTrace = connectionTrace.slice(-24);
+  }
   if ($('#onlineStatus')) {
     $('#onlineStatus').textContent = message;
     $('#onlineStatus').classList.toggle('connected', connected);
   }
   if (G && G.matchMode === 'online' && !$('#onlineLobby').open) $('#instructionLine').textContent = message;
+  const phases = ['searching','found','connecting','verifying','ready'];
+  const at = phases.indexOf(connectionPhase);
+  $('#connectionStages')?.querySelectorAll('li').forEach((item, index) => {
+    item.classList.toggle('current', index === at);
+    if (index === at) item.setAttribute('aria-current', 'step'); else item.removeAttribute('aria-current');
+  });
+  if ($('#connectionDiagnostics')) $('#connectionDiagnostics').textContent = JSON.stringify({ diagnosticId,
+    rulesVersion: RULES_VERSION, profile: NETWORK_PROFILE, phase: connectionPhase, stages: connectionTrace }, null, 2);
 }
 
 function resumeSession(session) {
+  const generation = onlineGeneration;
   net = null;
   $('#matchMode').value = 'online';
   G = session.state ? Rules.publicSnapshot(session.state) : Rules.createState({ mode: 'online', gameId: session.gameId });
   draft = session.draft || emptyDraft();
   roundSecrets = { white: null, black: null };
   render();
-  connectMatchRoom(session.roomName, { ...session, resume: true }).catch(error => onlineStatus(`重連失敗：${error.message}`));
+  connectMatchRoom(session.roomName, { ...session, resume: true }).catch(error => { if (generation === onlineGeneration) onlineStatus(`重連失敗：${error.message}`, false, 'failed'); });
 }
 
 async function connectMatchRoom(roomName, options) {
+  const generation = onlineGeneration;
   const { room, self, describeError } = await createOnlineRoom(roomName, { maxUsers: 2, password: options.password || undefined });
+  if (generation !== onlineGeneration) { closeOnlineRoom(room); return; }
   const { send, onMessage } = room.makeAction('game-msg');
   const ctx = {
     stage: 'match', room, roomName, password: options.password || '', userId: self.userId,
@@ -1072,7 +1241,7 @@ async function connectMatchRoom(roomName, options) {
     expectedPartner: options.expectedPartner || null, ready: false, secretTurn: options.secretTurn || null,
     outbox: options.outbox || null, reveals: options.reveals || {}, revealRequestedRound: null,
     disconnectedAt: null, disconnectTimer: null, aiHistory: [],
-    lobby: options.lobby || null, failed: false, connectTimer: null, handshakeTimer: null,
+    lobby: options.lobby || null, failed: false, connectTimer: null, handshakeTimer: null, generation,
   };
   net = ctx;
   const sendHello = () => {
@@ -1080,8 +1249,11 @@ async function connectMatchRoom(roomName, options) {
     ctx.send({ type: 'hello', rulesVersion: RULES_VERSION, gameId: ctx.gameId, peerToken: ctx.peerToken }, { target: ctx.partnerId });
   };
   ctx.send = (message, target) => {
-    const pending = Promise.resolve().then(() => send(message, target));
-    pending.catch(() => { if (net === ctx && !ctx.failed) onlineStatus('對局訊息傳送失敗，請重新連線；尚未收到的動作不會算作已確認。'); });
+    const pending = Promise.resolve().then(() => {
+      if (net !== ctx || generation !== onlineGeneration || ctx.failed) return;
+      return send({ profile: NETWORK_PROFILE, ...message }, target);
+    });
+    pending.catch(() => { if (net === ctx && !ctx.failed) onlineStatus('訊息尚未確認，正在重試，暫不需操作；尚未收到的動作不會算作已確認。', false, 'retrying'); });
     return pending;
   };
   ctx.connectTimer = setTimeout(() => failMatchConnection(ctx, '等待對戰連線逾時。尚未進入棋局，請確認對手在同一房間且版本相同；也可能是資料中繼無法連通。可重新配對或建立新邀請房。'), 45000);
@@ -1101,8 +1273,9 @@ async function connectMatchRoom(roomName, options) {
     clearTimeout(ctx.connectTimer);
     ctx.connectTimer = setTimeout(() => failMatchConnection(ctx, '對手的資料通道已連線，但對局握手逾時。請雙方更新到相同版本，再重新建房。'), 15000);
     if (ctx.host) {
-      onlineStatus(ctx.peerToken ? '等待已驗證的對手重連…' : '對手已連線，正在驗證規則版本與本局資料…');
+      onlineStatus(ctx.peerToken ? '等待已驗證的對手重連…' : '對手已連線，正在驗證規則版本與本局資料…', false, 'verifying');
     } else {
+      onlineStatus('已找到房間對手，正在驗證規則與本局資料…', false, 'verifying');
       sendHello();
       clearInterval(ctx.handshakeTimer);
       ctx.handshakeTimer = setInterval(sendHello, 1000);
@@ -1114,9 +1287,9 @@ async function connectMatchRoom(roomName, options) {
     if (userId !== ctx.partnerId) return;
     ctx.disconnectedAt = Date.now();
     ctx.ready = false;
-    onlineStatus('對手斷線，保留本局公開棋步與私密草稿，等待 30 秒重連…');
+    onlineStatus('對手斷線，保留已確認棋步，等待 30 秒恢復；可選「離開本局／回大廳」。不會自動判負。', false, 'disconnected');
     ctx.disconnectTimer = setTimeout(() => {
-      if (net === ctx && ctx.disconnectedAt) onlineStatus('等待逾時。這局仍保留在本分頁，可重新連線。');
+      if (net === ctx && ctx.disconnectedAt) onlineStatus('已等待 30 秒，本局仍保留且不判負。可等待恢復，或選「離開本局／回大廳」。', false, 'disconnected');
     }, 30000);
     persistSession();
     render();
@@ -1124,7 +1297,13 @@ async function connectMatchRoom(roomName, options) {
   room.onError(error => {
     if (net !== ctx || ctx.failed) return;
     if (!ctx.ready && error.code === 'peer-connect-failed') failMatchConnection(ctx, describeError(error));
-    else onlineStatus(describeError(error));
+    else onlineStatus(describeError(error), false, 'retrying');
+  });
+  room.onStatus?.(status => {
+    if (net !== ctx || ctx.failed || status.state !== 'available') return;
+    onlineStatus(ctx.ready ? '連線已恢復，可繼續對局。' : ctx.partnerId ? '中繼已恢復，正在驗證對局。' : '中繼已恢復，等待對手加入。', ctx.ready, ctx.ready ? 'ready' : ctx.partnerId ? 'verifying' : 'connecting');
+    if (!ctx.host) sendHello();
+    attemptOutbox();
   });
   if (ctx.host) {
     if (!G || G.matchMode !== 'online' || !G.gameId) startGame('online', options.gameId || randomId());
@@ -1133,14 +1312,14 @@ async function connectMatchRoom(roomName, options) {
     startGame('online', options.gameId || null);
   }
   persistSession();
-  if (!ctx.ready && !ctx.partnerId) onlineStatus(options.resume ? '正在恢復此局；未收到的動作仍會保持未確認。' : '正在尋找房間內的對手並建立資料連線（最多 45 秒）…');
+  if (!ctx.ready && !ctx.partnerId) onlineStatus(options.resume ? '正在恢復此局；未收到的動作仍會保持未確認。' : '正在尋找房間內的對手並建立資料連線（最多 45 秒）…', false, 'connecting');
   render();
 }
 
 async function receiveOnlineMessage(message, sender) {
   if (!net || !message || typeof message !== 'object') return;
   if (message.type === 'hello' && net.host) {
-    if (message.rulesVersion !== RULES_VERSION) {
+    if (message.rulesVersion !== RULES_VERSION || message.profile !== NETWORK_PROFILE) {
       const ctx = net;
       await ctx.send({ type: 'version-mismatch', expected: RULES_VERSION }, { target: sender }).catch(() => {});
       failMatchConnection(ctx, '對手使用不同連線／規則版本，請雙方重新載入最新頁面後再建房。');
@@ -1150,6 +1329,7 @@ async function receiveOnlineMessage(message, sender) {
   }
   if (sender !== net.partnerId) return;
   if (message.type === 'version-mismatch') { failMatchConnection(net, `連線／規則版本不相容；此局需要 ${message.expected || RULES_VERSION}，請雙方更新頁面。`); return; }
+  if (message.profile !== NETWORK_PROFILE || message.rulesVersion !== RULES_VERSION) return;
   if (message.type === 'welcome' && !net.host) {
     if (message.rulesVersion !== RULES_VERSION || message.color !== net.color || !message.state || message.gameId !== message.state.gameId) {
       onlineStatus('對手使用不同規則版本，無法配對。');
@@ -1161,10 +1341,13 @@ async function receiveOnlineMessage(message, sender) {
     }
     net.ready = true;
     net.failed = false;
+    net.disconnectedAt = null;
+    clearTimeout(net.disconnectTimer);
     matchConnected(net);
     $('#onlineLobby').close();
     onlineStatus('已連線。每手佈陣公開、技能承諾封存；雙方確認後才揭露。', true);
     attemptOutbox();
+    render();
     return;
   }
   if (message.type === 'state' && !net.host) {
@@ -1176,6 +1359,9 @@ async function receiveOnlineMessage(message, sender) {
       render();
       return;
     }
+    net.disconnectedAt = null;
+    clearTimeout(net.disconnectTimer);
+    onlineStatus('連線正常，對局狀態已同步。', true);
     if (G.phase === 'reveal' && net.secretTurn) onlineStatus('雙方已確認；等待主機請求技能揭露。', true);
     return;
   }
@@ -1184,6 +1370,7 @@ async function receiveOnlineMessage(message, sender) {
     return;
   }
   if (message.type === 'turn-rejected' && !net.host) {
+    if (message.gameId !== G.gameId || message.round !== G.round) return;
     if (net.outbox?.actionId === message.actionId) {
       net.outbox = null;
       net.secretTurn = null;
@@ -1198,123 +1385,140 @@ async function receiveOnlineMessage(message, sender) {
   if (message.type === 'skill-reveal' && net.host) { await receiveReveal(message, sender); return; }
 }
 
-async function quickMatch() {
-  if (onlineStartBusy) return;
-  setOnlineStartBusy(true);
-  try {
-    if (net) leaveOnline(false);
-    startGame('online', randomId());
-    onlineStatus('正在連接公開配對大廳…');
-    const { room: queueRoom, self, describeError } = await createOnlineRoom(`public-quick-match-${RULES_VERSION}`, { maxUsers: 64 });
-    const queue = queueRoom.makeUserState('queue-v3', { status: 'waiting', queuedAt: Date.now(), partnerId: null, rulesVersion: RULES_VERSION });
-    const helpers = await onlineModuleLoad;
-    const queuedAt = Date.now();
-    const ctx = { stage: 'queue', room: queueRoom, queue, selfId: self.userId, launching: false, closed: false, interval: null, timeout: null, unsubscribe: null };
-    net = ctx;
-    queueRoom.onError(error => { if (net === ctx) onlineStatus(describeError(error)); });
-    queue.set({ status: 'waiting', queuedAt, partnerId: null, rulesVersion: RULES_VERSION });
-    onlineStatus('搜尋相同規則版本的對手中…');
-    const tick = () => {
-      if (net !== ctx || ctx.launching || ctx.closed) return;
-      const plan = helpers.planQuickMatch(queue.getAll(), self.userId, RULES_VERSION);
-      if (plan.kind === 'reset') {
-        queue.set({ status: 'waiting', queuedAt, partnerId: null, rulesVersion: RULES_VERSION });
-        onlineStatus('對手已離開，重新搜尋中…');
-        return;
-      }
-      if (plan.kind === 'propose') {
-        queue.set({ status: 'pairing', queuedAt, partnerId: plan.partnerId, rulesVersion: RULES_VERSION });
-        onlineStatus('找到對手，等待對方確認配對…');
-        return;
-      }
-      if (plan.kind !== 'connect') return;
-      ctx.launching = true;
-      clearInterval(ctx.interval); clearTimeout(ctx.timeout);
-      const partner = plan.partnerId;
-      queue.set({ status: 'matched', queuedAt, partnerId: partner, rulesVersion: RULES_VERSION });
-      // Keep discovery alive until BOTH peers have crossed into the private room.
-      // Leaving here can delete the pairing record before the other peer sees it.
-      const roomId = shortPairId(self.userId, partner);
-      const host = plan.host;
-      startGame('online', roomId);
-      onlineStatus('雙方已確認配對，正在建立私人資料連線…');
-      connectMatchRoom(roomId, { host, color: host ? 'white' : 'black', expectedPartner: partner, password: roomId, gameId: roomId, lobby: ctx })
-        .catch(error => { releaseMatchQueue(ctx); onlineStatus(`配對連線失敗：${error.message}`); });
-    };
-    ctx.interval = setInterval(tick, 650);
-    ctx.timeout = setTimeout(() => {
-      if (net === ctx) { releaseMatchQueue(ctx); net = null; onlineStatus('等候逾時。請重試或建立邀請房。'); }
-    }, 120000);
-    ctx.unsubscribe = queue.onChange(tick);
-    tick();
-  } catch (error) {
-    onlineStatus(`無法連接配對服務：${error.message}`);
-  } finally {
-    setOnlineStartBusy(false);
-  }
-}
-
-async function createInvite() {
-  if (onlineStartBusy) return;
-  setOnlineStartBusy(true);
-  try {
-    if (net) leaveOnline(false);
-    const code = randomInviteCode();
-    const url = new URL(location.href);
-    url.searchParams.set('room', code);
-    history.replaceState(null, '', url.href);
-    $('#inviteCode').value = code;
-    $('#inviteUrl').textContent = url.href;
-    $('#inviteShare').hidden = false;
-    startGame('online', randomId());
-    await connectMatchRoom(`invite-${code}`, { host: true, color: 'white', password: code });
-    onlineStatus(`邀請房已建立，等待對手加入。邀請碼：${code}`);
-  } catch (error) {
-    onlineStatus(`建立邀請房失敗：${error.message}`);
-  } finally {
-    setOnlineStartBusy(false);
-  }
-}
-
-async function joinInvite() {
-  if (onlineStartBusy) return;
-  const code = $('#inviteCode').value.trim().toUpperCase().replace(/[^A-HJ-NP-Z2-9]/g, '');
-  if (code.length !== 8) { onlineStatus('邀請碼須為 8 碼英數字。'); return; }
-  setOnlineStartBusy(true);
-  try {
-    if (net) leaveOnline(false);
-    const url = new URL(location.href);
-    url.searchParams.set('room', code);
-    history.replaceState(null, '', url.href);
-    startGame('online', null);
-    await connectMatchRoom(`invite-${code}`, { host: false, color: 'black', password: code });
-  } catch (error) {
-    onlineStatus(`加入邀請房失敗：${error.message}`);
-  } finally {
-    setOnlineStartBusy(false);
-  }
-}
-
-function leaveOnline(closeDialog = true) {
-  onlineGeneration += 1;
+function cleanupOnline(closeDialog = false) {
+  onlineGeneration++;
   cancelConnectionCheck?.();
   const context = net;
-  if (context?.interval) clearInterval(context.interval);
-  if (context?.timeout) clearTimeout(context.timeout);
-  if (context?.disconnectTimer) clearTimeout(context.disconnectTimer);
+  net = null;
+  busy = false;
+  resolving = false;
+  clearInterval(context?.interval); clearTimeout(context?.timeout);
+  clearTimeout(context?.disconnectTimer);
   clearMatchTimers(context);
   releaseMatchQueue(context);
   if (context?.stage !== 'queue') closeOnlineRoom(context?.room);
-  net = null;
   clearSavedSession();
+  lastSubmitted = null;
+  draft = emptyDraft(); roundSecrets = { white: null, black: null };
+  if (context) {
+    context.outbox = null; context.secretTurn = null; context.rejectedDraft = null;
+    context.reveals = {}; context.closed = true;
+  }
+  setOnlineStartBusy(false);
   if (closeDialog && $('#onlineLobby').open) $('#onlineLobby').close();
-  if (G?.matchMode === 'online') startGame('vs-ai');
-  $('#matchMode').value = 'vs-ai';
+  $('#inviteShare').hidden = true;
   const url = new URL(location.href);
-  url.searchParams.delete('room');
-  url.searchParams.delete('mode');
+  url.searchParams.delete('room'); url.searchParams.delete('mode');
   history.replaceState(null, '', url.href);
-  onlineStatus('已離開網路對局。');
+}
+
+function beginOnlineStart() {
+  cleanupOnline();
+  diagnosticId = randomId().slice(0,8); connectionTrace = []; connectionStarted = performance.now();
+  setOnlineStartBusy(true);
+  return onlineGeneration;
+}
+
+async function quickMatch() {
+  if (onlineStartBusy || net?.stage === 'queue' || net?.stage === 'match' && !net.failed && !G.done) return;
+  const generation = beginOnlineStart();
+  try {
+    startGame('online', randomId());
+    if (!$('#onlineLobby').open) $('#onlineLobby').showModal();
+    onlineStatus('正在連接配對大廳…', false, 'searching');
+    const { room: queueRoom, self, describeError } = await createOnlineRoom('public-quick-match-' + MATCH_VERSION, { maxUsers: 64 });
+    if (generation !== onlineGeneration) { closeOnlineRoom(queueRoom); return; }
+    const helpers = onlineHelpers;
+    const queuedAt = Date.now(), ticket = randomId();
+    const queue = queueRoom.makeUserState('queue-v4', { status:'waiting', queuedAt, ticket, partnerId:null, rulesVersion:MATCH_VERSION });
+    const ctx = { stage:'queue', room:queueRoom, queue, selfId:self.userId, ticket, generation,
+      launching:false, closed:false, interval:null, timeout:null, unsubscribe:null };
+    net = ctx;
+    const publish = (status, partnerId = null) => Promise.resolve(queue.set({ status, queuedAt, ticket, partnerId, rulesVersion:MATCH_VERSION })).catch(() => {});
+    queueRoom.onError(error => { if (net === ctx) onlineStatus(describeError(error), false, 'retrying'); });
+    queueRoom.onStatus?.(status => { if (net === ctx && status.state === 'available') onlineStatus('中繼已恢復，繼續搜尋相同規則對手。',false,'searching'); });
+    publish('waiting');
+    onlineStatus('搜尋相同規則版本的對手中…', false, 'searching');
+    const tick = () => {
+      if (net !== ctx || ctx.launching || ctx.closed || generation !== onlineGeneration) return;
+      const records = queue.getAll();
+      const plan = helpers.planQuickMatch(records, self.userId, MATCH_VERSION);
+      if (plan.kind === 'reset') { publish('waiting'); onlineStatus('對手已離開，重新搜尋中…',false,'searching'); return; }
+      if (plan.kind === 'propose') { publish('pairing',plan.partnerId); onlineStatus('找到對手，等待對方確認配對…',false,'found'); return; }
+      if (plan.kind !== 'connect') return;
+      const peerTicket = records[plan.partnerId]?.ticket;
+      if (typeof peerTicket !== 'string') return;
+      ctx.launching = true;
+      clearInterval(ctx.interval); clearTimeout(ctx.timeout);
+      publish('matched',plan.partnerId);
+      // Per-attempt tickets prevent reusing the same match/game ID on a rematch.
+      const roomId = shortPairId(self.userId + ':' + ticket, plan.partnerId + ':' + peerTicket);
+      startGame('online', roomId);
+      onlineStatus('雙方已確認配對，正在建立對局…',false,'connecting');
+      connectMatchRoom(roomId, { host:plan.host, color:plan.host?'white':'black', expectedPartner:plan.partnerId,
+        password:roomId, gameId:roomId, lobby:ctx }).catch(error => {
+          releaseMatchQueue(ctx);
+          if (generation === onlineGeneration) {
+            if (net?.lobby === ctx) failMatchConnection(net,'配對尚未入局：'+error.message);
+            else { if (net === ctx) net=null; onlineStatus('配對尚未入局：'+error.message,false,'failed'); setOnlineStartBusy(false); }
+          }
+        });
+    };
+    ctx.interval = setInterval(tick,650);
+    ctx.timeout = setTimeout(() => {
+      if (net === ctx) { releaseMatchQueue(ctx); net = null; onlineStatus('搜尋逾時，尚未進入棋局。可重新配對或建立邀請房。',false,'failed'); setOnlineStartBusy(false); }
+    },120000);
+    ctx.unsubscribe = queue.onChange(tick);
+    tick();
+  } catch(error) {
+    if (generation === onlineGeneration) onlineStatus('無法連接配對服務：'+error.message,false,'failed');
+  } finally { if (generation === onlineGeneration) setOnlineStartBusy(false); }
+}
+
+async function createInvite() {
+  if (onlineStartBusy || net?.stage === 'queue' || net?.stage === 'match' && !net.failed) return;
+  const generation = beginOnlineStart();
+  try {
+    const code = randomInviteCode(), url = new URL(location.href);
+    url.searchParams.set('room',code); history.replaceState(null,'',url.href);
+    $('#inviteCode').value = code; $('#inviteUrl').textContent = url.href; $('#inviteShare').hidden = false;
+    startGame('online',randomId());
+    onlineStatus('正在建立邀請房…',false,'connecting');
+    await connectMatchRoom('invite-'+code,{host:true,color:'white',password:code});
+    if (generation === onlineGeneration && !net?.ready) onlineStatus('邀請房已建立，等待對手加入。邀請碼：'+code,false,'connecting');
+  } catch(error) {
+    if (generation === onlineGeneration) onlineStatus('建立邀請房失敗：'+error.message,false,'failed');
+  } finally { if (generation === onlineGeneration) setOnlineStartBusy(false); }
+}
+
+async function joinInvite() {
+  if (onlineStartBusy || net?.stage === 'queue' || net?.stage === 'match' && !net.failed) return;
+  const code = $('#inviteCode').value.trim().toUpperCase().replace(/[^A-HJ-NP-Z2-9]/g,'');
+  if (code.length !== 8) { onlineStatus('邀請碼須為8碼英數字。'); return; }
+  const generation = beginOnlineStart();
+  try {
+    const url = new URL(location.href); url.searchParams.set('room',code); history.replaceState(null,'',url.href);
+    startGame('online',null); onlineStatus('正在連接邀請房…',false,'connecting');
+    await connectMatchRoom('invite-'+code,{host:false,color:'black',password:code});
+  } catch(error) {
+    if (generation === onlineGeneration) onlineStatus('加入邀請房失敗：'+error.message,false,'failed');
+  } finally { if (generation === onlineGeneration) setOnlineStartBusy(false); }
+}
+
+function leaveOnline(closeDialog = true) {
+  cleanupOnline(closeDialog);
+  startGame('online',randomId());
+  onlineStatus('已取消配對／離開房間，仍在網路模式。',false,'idle');
+}
+
+function openOnlineLobby(ask = true) {
+  const unfinished = net?.stage === 'match' && !G.done && (G.round > 1 || G.units.length || G.confirmations.white || G.confirmations.black || net.outbox);
+  if (ask && unfinished && !window.confirm('離開會放棄本頁的未完成對局、已確認行動與私密草稿，無法從本頁恢復；不會新增超時判負。確定回大廳？')) return;
+  if ($('#result').open) $('#result').close();
+  cleanupOnline();
+  startGame('online',randomId());
+  onlineStatus('網路大廳：選擇配對方式。',false,'idle');
+  if (!$('#onlineLobby').open) $('#onlineLobby').showModal();
 }
 
 function initialMode() {
@@ -1342,29 +1546,35 @@ function handleActionClick(event) {
   if (button.id === 'cancelConnectionCheck') { cancelConnectionCheck?.(); return; }
   if (button.id === 'clearInspection') { inspectedUnitId = null; render(); return; }
   if (button.id === 'cancelMovePreview') {
+    if (!canAct()) return;
     draft.move = null;
     draft.skillStage = null;
     draft.skillType = null;
     draft.actorId = null;
-    if (!draft.skill) draft.skillChosen = true;
-    skillNotice = '';
+    draft.skill = null;
+    draft.skillChosen = true;
+    skillNotice = '已撤銷佈陣，相關技能選擇一併取消；請重新選佈陣。';
     render();
     return;
   }
   if (button.dataset.close === 'rules') { $('#rules').close(); return; }
   if (button.dataset.close === 'onlineLobby') { leaveOnline(); return; }
+  if (button.id === 'leaveMatch') { openOnlineLobby(); return; }
+  if (button.id === 'resultLobby') { openOnlineLobby(false); return; }
+  if (button.id === 'resultInspect') { resultDismissed = true; $('#result').close(); $('#roundDetails').open = true; return; }
   if (button.id === 'rulesBtn') { $('#rules').showModal(); return; }
   if (button.id === 'newGame') {
-    if (isOnline()) { leaveOnline(); return; }
+    if (isOnline()) { openOnlineLobby(); return; }
     startGame('vs-ai');
     return;
   }
   if (button.id === 'resultRestart') {
     $('#result').close();
-    if (isOnline()) { leaveOnline(); return; }
+    if (isOnline()) { quickMatch(); return; }
     startGame('vs-ai');
     return;
   }
+  if ((button.dataset.moveSelection || button.dataset.unitType || button.dataset.skillChoice || ['noSkill','cancelSkillPick','cancelMovePreview'].includes(button.id)) && !canAct()) return;
   if (button.dataset.moveSelection) { chooseMoveSelection(button.dataset.moveSelection); return; }
   if (button.dataset.unitType) {
     chooseDeployType(button.dataset.unitType, button.dataset.unitId == null ? null : Number(button.dataset.unitId));
@@ -1379,7 +1589,7 @@ function handleActionClick(event) {
   if (button.id === 'quickMatch') { quickMatch(); return; }
   if (button.id === 'createInvite') { createInvite(); return; }
   if (button.id === 'joinInvite') { joinInvite(); return; }
-  if (button.id === 'cancelOnline') { leaveOnline(); return; }
+  if (button.id === 'cancelOnline') { openOnlineLobby(); return; }
   if (button.id === 'copyInvite') {
     const text = $('#inviteUrl').textContent;
     if (text) navigator.clipboard?.writeText(text).then(() => onlineStatus('邀請連結已複製。', true)).catch(() => onlineStatus('請長按邀請連結自行複製。'));
@@ -1389,15 +1599,38 @@ function handleActionClick(event) {
 async function copySkillCommitmentForTests() { return skillCommitment; }
 
 document.addEventListener('click', handleActionClick);
+if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => {
+  document.documentElement.style.setProperty('--turn-dock-space', `${$('#turnDock').offsetHeight + 24}px`);
+}).observe($('#turnDock'));
+document.addEventListener('toggle', event => {
+  if (event.target.isConnected && event.target.dataset?.choicePanel) choicePanels[event.target.dataset.choicePanel] = event.target.open;
+}, true);
+boardEl.addEventListener('keydown', event => {
+  const cell = event.target.closest('.cell');
+  if (!cell || !['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Home','End'].includes(event.key)) return;
+  event.preventDefault();
+  let x=Number(cell.dataset.x),y=Number(cell.dataset.y);
+  if (event.key==='ArrowUp') y--; if (event.key==='ArrowDown') y++;
+  if (event.key==='ArrowLeft') x--; if (event.key==='ArrowRight') x++;
+  if (event.key==='Home') x=0; if (event.key==='End') x=Rules.CONFIG.boardSize-1;
+  x=Math.max(0,Math.min(Rules.CONFIG.boardSize-1,x));y=Math.max(0,Math.min(Rules.CONFIG.boardSize-1,y));
+  boardFocus={x,y}; boardEl.querySelectorAll('.cell').forEach(item=>item.tabIndex=-1);
+  const next=boardEl.querySelector(`[data-x="${x}"][data-y="${y}"]`);next.tabIndex=0;next.focus();
+});
 $('#matchMode').addEventListener('change', handleModeChange);
 $('#onlineLobby').addEventListener('cancel', () => leaveOnline(false));
 $('#connectionCheck').addEventListener('cancel', event => { event.preventDefault(); cancelConnectionCheck?.(); });
+$('#result').addEventListener('cancel', () => { resultDismissed = true; });
+for (const dialog of document.querySelectorAll('dialog')) dialog.addEventListener('close', () => {
+  const opener = dialog.id === 'rules' ? $('#rulesBtn') : dialog.id === 'onlineLobby' ? $('#leaveMatch').hidden ? $('#matchMode') : $('#leaveMatch') : null;
+  opener?.focus({ preventScroll:true });
+});
 
 $('#appVersion').textContent = GAME_VERSION;
 const savedSessionText = (() => { try { return sessionStorage.getItem(sessionStorageKey()); } catch { return null; } })();
 let savedSession = null;
 try { savedSession = savedSessionText ? JSON.parse(savedSessionText) : null; } catch { savedSession = null; }
-if (savedSession?.rulesVersion === RULES_VERSION && savedSession.roomName) {
+if (savedSession?.rulesVersion === RULES_VERSION && savedSession.profile === NETWORK_PROFILE && savedSession.roomName) {
   resumeSession(savedSession);
 } else {
   if (savedSessionText) clearSavedSession();
@@ -1414,4 +1647,5 @@ if (savedSession?.rulesVersion === RULES_VERSION && savedSession.roomName) {
   } else if (mode === 'online') {
     $('#onlineLobby').showModal();
   }
+  if (savedSessionText) onlineStatus('舊版或不同變體的對局無法套用本版規則；請重新建立對局。', false, 'idle');
 }

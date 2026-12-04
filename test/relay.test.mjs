@@ -19,6 +19,21 @@ async function pair(t, transform, settings) {
   return { relay, left, right, ids, a, b, options };
 }
 
+test('temporary relay rejection emits retrying then availability recovery and clears stale errors', async t => {
+  const relay=await createLocalRelay();relay.rejectNext();
+  const clientModule=await client(),room=clientModule.joinRoom({appId:'health-test',relayUrls:[relay.url]},'private-health');
+  t.after(async()=>{await room.leave();await relay.close();});
+  const errors=[],status=[];
+  const rejected=timeout(new Promise(resolve=>room.onError(error=>{errors.push(error.code);if(error.code==='relay-rejected')resolve();})));
+  room.onStatus(value=>status.push(value.state));
+  await rejected;
+  const recovered=timeout(new Promise(resolve=>room.onStatus(value=>{if(value.state==='available')resolve();})));
+  await room.makeUserState('health',{ready:true}).set({ready:true});await recovered;
+  assert.deepEqual(status,['retrying','available']);
+  let stale=false;room.onError(()=>{stale=true;});assert.equal(stale,false,'a new listener must not replay an obsolete rejection');
+  assert.deepEqual(errors,['relay-rejected']);
+});
+
 test('real encrypted relay handles fragmented payloads, missing frames, duplicates and ordered delivery', async t => {
   let dropped = false;
   const setup = await pair(t, event => {

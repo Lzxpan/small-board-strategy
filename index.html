@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#111816">
 <title>方寸兵略</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=0.1.9">
 </head>
 <body>
 <div class="app-shell">
@@ -24,21 +24,22 @@
 </header>
 <main>
   <section class="match-head"><div><p class="eyebrow" id="phaseLabel">第 1 輪・你的回合</p><h2 id="turnTitle">白方先行</h2></div><div class="round-pill"><span>ROUND</span><b id="roundNum">01</b><i>/ 24</i></div></section>
-  <section class="phase-guide"><div class="phase-steps"><span id="stepMove">① 佈陣</span><span id="stepSkill">② 暗選技能</span><span id="stepBattle">③ 雙方確認後結算</span></div><p id="instructionLine">每輪由先手開始，先選佈陣，再選技能，最後按「確認本手」。</p><div id="roundUpdate" class="round-update" aria-live="polite"></div></section>
+  <section class="phase-guide"><div class="phase-steps"><span id="stepMove">① 佈陣</span><span id="stepSkill">② 暗選技能</span><span id="stepBattle">③ 共同結算</span></div><p id="instructionLine" role="status" aria-live="polite">先選兵種，再點棋盤空位。</p><button id="leaveMatch" class="text-button" hidden>離開本局／回大廳</button></section>
   <section class="score-row">
     <article class="player-card white-card"><div class="player-top"><div class="player-name"><span class="player-dot">白</span><div><b>白方</b><small id="whiteStatus">本輪先手</small></div></div><b class="morale" id="whiteMorale">50 <small>士氣</small></b></div><div class="meter"><i id="whiteMeter"></i></div><p class="score-note" id="whiteNote">將軍 Lv.1 尚未部署</p></article>
     <article class="player-card black-card"><div class="player-top"><div class="player-name"><span class="player-dot">黑</span><div><b>黑方</b><small id="blackStatus">本輪後手</small></div></div><b class="morale" id="blackMorale">50 <small>士氣</small></b></div><div class="meter"><i id="blackMeter"></i></div><p class="score-note" id="blackNote">將軍 Lv.1 尚未部署</p></article>
   </section>
   <section class="game-layout">
-    <div class="board-panel"><div class="board-caption"><span>戰場 <small>7 × 7</small></span><span class="legend"><i></i>可下位置</span></div><div id="board" class="board" role="grid" aria-label="7乘7棋盤"></div><div id="boardInsights" class="board-insights" aria-live="polite"></div><div class="board-foot"><span>連氣 <b>四方向相連</b></span><span>本輪先手 <b id="firstPlayer">白方</b></span></div></div>
+    <div class="board-panel"><div class="board-caption"><span>戰場 <small>7 × 7</small></span><span class="legend"><i></i>可下位置</span></div><p id="boardTask" class="board-task" role="status">選兵種，再點空位預覽；確認前不會落子。</p><div id="board" class="board" role="grid" aria-label="7乘7棋盤"></div><div class="board-legend">虛線＝預覽　施＝施放者　救＝救援目標　新＝本輪新棋</div><div id="boardInsights" class="board-insights"></div><div class="board-foot"><span>連氣 <b>四方向相連</b></span><span>本輪先手 <b id="firstPlayer">白方</b></span></div></div>
     <aside class="side-panel">
-      <section class="action-box"><div class="section-title"><div><p class="eyebrow">本輪行動</p><h3 id="actionTitle">佈陣與暗選技能</h3></div><span id="actorBadge" class="actor-badge">白方</span></div><div id="actionContent"></div></section>
-      <section class="log-box"><div class="section-title"><div><p class="eyebrow">BATTLE LOG</p><h3>戰況紀錄</h3></div><button id="newGame" class="text-button">重新開始</button></div><ol id="log" class="log-list"></ol></section>
+      <section class="action-box"><div class="section-title"><div><p class="eyebrow">本輪行動</p><h3 id="actionTitle">佈陣與暗選技能</h3></div><span id="actorBadge" class="actor-badge">白方</span></div><div id="actionContent"></div><div id="turnDock" class="confirm-row"><div><b id="turnSummary">請先完成佈陣</b><small id="confirmReason">選兵種，再點空位。</small><small id="moraleWarning" class="morale-warning" hidden></small></div><button id="confirmTurn" class="primary-button" disabled>確認本手</button></div></section>
     </aside>
   </section>
+  <details id="roundDetails" class="settlement-box"><summary>上一輪結算：死活、士氣與技能</summary><div id="roundUpdate" class="round-update" aria-live="polite"></div></details>
+  <details id="battleDetails" class="log-box"><summary>逐輪戰報與棋步</summary><button id="newGame" class="text-button">重新開始</button><ol id="log" class="log-list"></ol></details>
   <section class="unit-strip"><div class="unit-intro"><p class="eyebrow">FIELD GUIDE</p><h3>三兵種</h3></div><div class="unit-card"><span class="unit-token token-general">將</span><div><b>將軍</b><small>ATK 5 · DEF 2 · HP 16</small></div></div><div class="unit-card"><span class="unit-token token-shield">盾</span><div><b>盾兵</b><small>ATK 3 · DEF 3 · HP 14</small></div></div><div class="unit-card"><span class="unit-token token-spear">槍</span><div><b>槍兵</b><small>ATK 6 · DEF 1 · HP 10</small></div></div></section>
 </main>
-<footer>方寸棋盤，兩軍交鋒 <span>對戰電腦 · 網路雙人 · <b id="appVersion">v0.1.8</b></span></footer>
+<footer>方寸棋盤，兩軍交鋒 <span>對戰電腦 · 網路雙人 · <b id="appVersion">v0.1.9</b> · <b id="variantLabel">A-fix</b></span></footer>
 </div>
 <dialog id="rules"><button class="dialog-close" data-close="rules" aria-label="關閉">×</button><p class="eyebrow">QUICK GUIDE</p><h2>如何對弈</h2><div class="rules-copy">
 <p><b>對戰模式：</b>可與電腦對戰，或建立私人網路房／輸入邀請碼與朋友連線。</p>
@@ -46,17 +47,20 @@
 <p><b>新棋：</b>可不限量新募盾兵或槍兵，每手至多一枚。新落或備戰重派的棋本輪不能施放技能，也不能作為技能目標，但照常連氣、交戰與受傷。新棋須至少有一氣。</p>
 <p><b>將軍：</b>每方一名，Lv.1 為 ATK 5、DEF 2、HP 16。只有將軍能撤回，撤回耗 5 士氣且至少保留 1；重派保留原棋、HP、等級與戰功，陣亡不能補招。將軍參與擊倒 2／5 名敵小兵升到 Lv.2／Lv.3。</p>
 <p><b>技能：</b><span id="rulesSkillText">技能費用由本局規則設定。</span></p>
-<p><b>交戰：</b>棋群共享正交相鄰的空點作為氣；1 氣攻擊 −1、0 氣 −2。攻擊值加相鄰友軍（最多 +2），平均分給接敵目標；同一目標遭 2／3／4 面攻擊時合計額外 +2／+3／+4。每個目標只扣一次防禦，所有攻擊同時結算，HP 最低為 0。</p>
+<p><b>氣與支援：</b>上下左右連接成棋群，共用相鄰空點；同一空點只算一次，斜角與棋盤外不算。1 氣攻擊 −1、0 氣 −2，零氣不直接移除棋。相鄰友軍另加攻擊，最多 +2。</p>
+<p><b>交戰：</b>先完成合法治療，再平均分配攻擊給相鄰敵棋；餘數先給治療後 HP 較低者，同分按上排優先、同排左側優先。同一目標遭 2／3／4 面攻擊合計額外 +2／+3／+4；匯總後只扣一次防禦，有攻擊至少傷 1。所有傷害同時生效，將死的棋仍出手，HP 最低為 0。</p>
+<p id="rulesMoraleText"></p>
+<details><summary>短例：普攻與將軍升級</summary><p>白槍 D4、黑盾 D5，雙方不放技能且無其他加成：白槍剩 8/10，黑盾剩 11/14。</p><p>將軍累計參與擊倒第 2／5 名敵小兵升級，須活過本輪；不要求最後一擊。Lv.2 救援 4→5、上限 16→18；例如 7/16→7/18，當前 HP 不變。Lv.3 攻擊 6、救援 6。重派不回血。</p></details>
 <p><b>棋群檢視：</b>點棋查看整串正交相連棋與共用氣的位置；選擇空格預覽氣數變化、是否封掉最後一氣及最多可能的包圍士氣。預覽不會計分，對手尚未確認時棋面仍可能改變。</p>
 <p><b>包圍與士氣：</b><span id="rulesSurroundText">包圍和士氣依本局規則設定結算。</span></p>
 <p><b>電腦對手：</b>依公開棋面比較佈陣與對手回應；開局只在近似同分的落點間變化，也會評估安全重派將軍。戰報會分開顯示撤回費、技能費與戰果。</p>
 <p><b>勝負：</b>士氣到 0 落敗、到 100 獲勝；雙方同時到 0 或同時到 100 為平手。第 24 輪未達終點時先比士氣，再比在場與備戰活棋總 HP。</p>
 </div><button class="primary-button" data-close="rules">了解</button></dialog>
-<dialog id="onlineLobby"><button class="dialog-close" data-close="onlineLobby" aria-label="關閉">×</button><p class="eyebrow">ONLINE MATCH</p><h2>網路雙人</h2><p>快速配對與邀請房都透過加密中繼傳送棋步，不需要 WebRTC 直連或 TURN。雙方請使用相同版本，並保持遊戲頁開啟。</p><div class="online-actions"><button id="quickMatch" class="primary-button">快速配對</button><button id="createInvite" class="secondary-button">建立邀請房</button></div><div class="invite-row"><input id="inviteCode" maxlength="8" placeholder="輸入 8 碼邀請碼" autocomplete="off"><button id="joinInvite" class="secondary-button">加入</button></div><div id="inviteShare" class="invite-share" hidden><span id="inviteUrl"></span><button id="copyInvite" class="secondary-button">複製邀請連結</button></div><p id="onlineStatus" class="online-status">選擇配對方式。</p><button id="cancelOnline" class="secondary-button">取消配對／離開房間</button></dialog>
+<dialog id="onlineLobby" aria-labelledby="lobbyTitle"><button class="dialog-close" data-close="onlineLobby" aria-label="關閉網路大廳">×</button><p class="eyebrow">ONLINE MATCH</p><h2 id="lobbyTitle">網路雙人</h2><p id="lobbyVersion"></p><p>選快速配對，或分享邀請碼給朋友。雙方需保持遊戲頁開啟。</p><ol id="connectionStages" class="connection-stages"><li>搜尋對手</li><li>找到對手</li><li>建立對局</li><li>驗證規則</li><li>可開始</li></ol><div class="online-actions"><button id="quickMatch" class="primary-button">快速配對</button><button id="createInvite" class="secondary-button">建立邀請房</button></div><div class="invite-row"><label class="sr-only" for="inviteCode">8 碼邀請碼</label><input id="inviteCode" maxlength="8" placeholder="輸入 8 碼邀請碼" autocomplete="off"><button id="joinInvite" class="secondary-button">加入</button></div><div id="inviteShare" class="invite-share" hidden><span id="inviteUrl"></span><button id="copyInvite" class="secondary-button">複製邀請連結</button></div><p id="onlineStatus" class="online-status" role="status">選擇配對方式。</p><button id="cancelOnline" class="secondary-button">取消配對／回大廳</button><details><summary>連線診斷</summary><pre id="connectionDiagnostics"></pre></details></dialog>
 <dialog id="connectionCheck"><h2>連線驗證</h2><p>正在準備安全的對戰連線，請完成下方驗證。</p><div id="connectionWidget"></div><button id="cancelConnectionCheck" class="secondary-button">取消連線</button></dialog>
-<dialog id="result"><p class="eyebrow">MATCH RESULT</p><h2 id="resultTitle">對局結束</h2><p id="resultText"></p><button id="resultRestart" class="primary-button">再開一局</button></dialog>
-<script src="rules.js?v=0.1.8"></script>
-<script src="online-config.js?v=0.1.8"></script>
-<script src="game.js?v=0.1.8"></script>
+<dialog id="result" aria-labelledby="resultTitle"><p class="eyebrow">MATCH RESULT</p><h2 id="resultTitle">對局結束</h2><p id="resultText"></p><button id="resultRestart" class="primary-button">再與電腦對戰</button><button id="resultLobby" class="secondary-button">回網路大廳</button><button id="resultInspect" class="secondary-button">檢視末盤與戰報</button></dialog>
+<script src="rules.js?v=0.1.9"></script>
+<script src="online-config.js?v=0.1.9"></script>
+<script src="game.js?v=0.1.9"></script>
 </body>
 </html>

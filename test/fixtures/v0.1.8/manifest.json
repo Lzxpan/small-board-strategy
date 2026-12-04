@@ -1,0 +1,14 @@
+{
+  "sourceCommit": "4beaa11d80973615eff4148e221917e96e60fbbf",
+  "rulesSha256": "4a40f7e9a73f2b4c4e09e48c4cb04f0c30de8cd62adfcc5ea9dcf2b432f37920",
+  "roundsSha256": "8a5d103f2b14645ca556b99bb886345d3999a6d9f8b6a6619e744ee7d30c9f9a",
+  "onlineRounds": 102,
+  "pcRounds": 55,
+  "warning": "Historical outputs are immutable. Frames reconstruct visible logs, not original private network packets. Source archive and uploaded reports remain unchanged.",
+  "inputs": {
+    "board_strategy_v018_replay_frames.json": "23bbe87b9d7823a282c15f427e898a0a3c23fcf038aadd3719e6fa4e6fba85f9",
+    "board_strategy_v018_ai_frames.json": "a0badb20404a91690c42bacef389eb1e31f45ab7a69eb318df3561204bc62eaf",
+    "board_strategy_v018_10matches_raw.json": "cd389332497c2a3eb798a098c8a5b21a85fbd6e337c92656582380555fa221ca",
+    "board_strategy_v018_ai_raw.json": "97d8c523c73afd9224889905e2617fde72e5f28eacdc65d6a6afa45ee296bab3"
+  }
+}

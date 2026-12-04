@@ -1,4 +1,40 @@
-# 網路流程測試（v0.1.8）
+# 網路流程測試
+
+## v0.1.9／A-fix（發布前受控驗收）
+
+協定為 fc-rules-5，隊列及握手均核對 A-fix。規則修序會改對局語義，因此不恢復舊 fc-rules-4 對局，也不在網路模式建立 S-stack、D5、No75。技能承諾綁定協定、變體、gameId、輪次、玩家及 actionId；新一輪的私密技能不會進入公開快照或診斷。lastSettlement 僅含已揭露並完成的上一輪結算。
+
+本地驗證命令：
+
+```sh
+npm test
+npm run test:online-browser
+npm run test:afix-browser -- /tmp/fangcun-afix-qa
+```
+
+在本雲端環境使用既有 Playwright 時，於瀏覽器命令前加：
+
+```sh
+FANGCUN_TEST_NODE_MODULES=/opt/codex/runtimes/codex-primary-runtime/dependencies/node/node_modules npm run test:online-browser
+FANGCUN_TEST_NODE_MODULES=/opt/codex/runtimes/codex-primary-runtime/dependencies/node/node_modules npm run test:afix-browser -- /tmp/fangcun-afix-qa
+```
+
+兩支瀏覽器腳本都自行啟動本地 HTTP 與 Nostr WebSocket，中繼設定只在測試 context 改為 loopback，不呼叫公開快配或 TURN。第一支保留完整24輪、技能重整及揭露、丟包／重送／錯誤簽章、不同版本及握手逾時等驗收。第二支另驗：
+
+- 兩個獨立 context／身分建立私人邀請局，公開快照 SHA-256 一致。
+- 已確認一手而對方尚未確認時，保留摘要並有明確離開入口；取消離開不清局，確認離開才清掉本頁 session 並回網路大廳。
+- 關閉一端真實加密 room 後，另一端進入斷線等待；加速30秒計時仍不判負。重新載入後，同 gameId、公開狀態雜湊與未收到的行動均正確恢復。
+- 10次「測試終局→由結果按鈕重新快速配對」：每次gameId不同、始終online、舊隊列已釋放、同actionId重送不多確認、舊回呼不能改新局。這些是終局測試棋局，不能說成新打10場真人或完整自然對局。
+- 真實中繼先拒絕後接受房間事件：UI明說正在重試、不需操作，健康恢復後清除舊錯誤，最多一個有效隊列。
+- 連線身分尚未回傳時雙擊快配並取消：遲到的room會被離開，不能自行開局或切回AI。
+
+匿名診斷只記識別碼、協定、變體、連線階段與耗時，不記技能、目標、salt或承諾內容。搜尋與對局等待都可退出；30秒是等待提示，並非超時判負。
+
+這些是單機多瀏覽器 context、真實本地加密傳輸驗收。不同實體裝置、不同外網、公開中繼目前可用性、真人換色5＋5及三位新手測試均待驗。不能用這裡的通過結果宣稱外網連線或真人平衡已通過。
+
+以下保留 v0.1.8 的歷史測試說明，不能當成新版的跨外網驗收。
+
+## v0.1.8 歷史說明
 
 正式預設改用加密 WebSocket 中繼，無需 WebRTC／TURN。遊戲仍使用原有 host 規則驗證、動作 ID、技能承諾與雙方揭露；傳輸 API 由 `relay-room.mjs` 接上。
 
