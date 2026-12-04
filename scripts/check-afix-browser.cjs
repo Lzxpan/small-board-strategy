@@ -147,7 +147,14 @@ async function networkFlows(h){
  const ca=await h.context(),cb=await h.context({width:375,height:844});await instrument(ca);await instrument(cb);
  const a=await ca.newPage(),b=await cb.newPage();
  for(const p of [a,b]){await p.goto(h.base);await p.locator('#matchMode').selectOption('online');}
- const ready=()=>Promise.all([a,b].map(p=>p.waitForFunction(()=>net?.ready&&net.partnerId,null,{timeout})));
+ const ready=()=>Promise.all([a,b].map(async p=>{
+  await p.waitForFunction(()=>net?.ready&&net.partnerId,null,{timeout});
+  if(await p.evaluate(()=>net.matchPhase!=='playing'&&!net.opening.own)){
+    const preference=await p.evaluate(()=>net.host?'first':'second');
+    await p.locator('[data-order-preference="'+preference+'"]').click();await p.locator('#openingConfirm').click();
+  }
+  await p.waitForFunction(()=>net?.matchPhase==='playing',null,{timeout});
+ }));
  const diagnose=p=>p.evaluate(()=>({diagnosticId,phase:connectionPhase,stages:connectionTrace,rulesVersion:RULES_VERSION,profile:G.profile,gameId:G.gameId,color:net?.color}));
  const hash=async p=>p.evaluate(async()=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(Rules.publicSnapshot(G)))))).map(n=>n.toString(16).padStart(2,'0')).join(''));
  const same=async()=>{const values=await Promise.all([hash(a),hash(b)]);assert.equal(values[0],values[1]);return values[0];};
@@ -180,7 +187,7 @@ async function networkFlows(h){
   await skip(white);await white.locator('#confirmTurn').dblclick();
   await Promise.all([a,b].map(p=>p.waitForFunction(()=>G.done,null,{timeout})));const oldHash=await same();
   const oldId=await a.evaluate(()=>G.gameId);assert.equal(games.has(oldId),false);games.add(oldId);
-  await a.evaluate(()=>{window.__oldHandler=window.__testRooms.findLast(x=>x.handlers.length)?.handlers[0];window.__oldPacket={type:'state',rulesVersion:RULES_VERSION,profile:'A-fix',gameId:G.gameId,state:Rules.publicSnapshot(G)};});
+  await a.evaluate(()=>{window.__oldHandler=window.__testRooms.findLast(x=>x.handlers.length)?.handlers[0];window.__oldPacket={type:'state',rulesVersion:RULES_VERSION,profile:NETWORK_PROFILE,gameId:G.gameId,state:Rules.publicSnapshot(G)};});
   await Promise.all([a.locator('#resultRestart').dblclick(),b.locator('#resultRestart').dblclick()]);await ready();
   assert.equal(await a.evaluate(()=>G.matchMode),'online');assert.equal(await b.evaluate(()=>G.matchMode),'online');
   const newId=await a.evaluate(()=>G.gameId);assert.notEqual(newId,oldId);

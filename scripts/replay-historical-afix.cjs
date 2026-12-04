@@ -7,7 +7,7 @@ const board=s=>s.units.filter(R.onBoard).map(u=>({id:u.id,owner:u.owner,type:u.t
 const summary=s=>({morale:s.morale,board:board(s),result:s.result});
 function adapt(original,profile='A-fix'){
  const s=R.copyState(original);s.rulesVersion=R.CONFIG.networkVersion;s.profile=profile;
- if(profile!=='A-fix')s.matchMode='vs-ai';return s;
+ s.matchMode='vs-ai';return s;
 }
 const historical=[],fixedDifferences=[],candidateDifferences=[];
 for(const [kind,all] of Object.entries(frames))for(const [key,f] of Object.entries(all)){

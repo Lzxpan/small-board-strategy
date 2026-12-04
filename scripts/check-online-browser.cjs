@@ -145,7 +145,14 @@ async function main() {
     return result;
   };
   const status = p => p.evaluate(() => ({ ready: !!net?.ready, user: net?.userId, host: net?.host, stage: net?.stage, round: G.round, message: document.querySelector('#onlineStatus').textContent }));
-  const ready = p => p.waitForFunction(() => !!net?.ready && !!net?.partnerId, null, { timeout });
+  const ready = async p => {
+    await p.waitForFunction(() => !!net?.ready && !!net?.partnerId, null, { timeout });
+    if(await p.evaluate(()=>net.matchPhase!=='playing'&&!net.opening.own)){
+      const preference=await p.evaluate(()=>net.host?'first':'second');
+      await p.locator('[data-order-preference="'+preference+'"]').click();await p.locator('#openingConfirm').click();
+    }
+    await p.waitForFunction(()=>net?.matchPhase==='playing',null,{timeout});
+  };
   const sameState = async (a, b) => {
     const values = await Promise.all([a, b].map(p => p.evaluate(() => JSON.stringify(Rules.publicSnapshot(G)))));
     assert.equal(values[0], values[1]);

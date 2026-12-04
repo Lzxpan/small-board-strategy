@@ -58,7 +58,7 @@ test('A remains the official profile and B/C change only the requested surround 
   assert.deepEqual([c.surroundMoralePerUnit, c.surroundMoraleCap], [7, 14]);
   assert.deepEqual(Object.fromEntries(Object.entries(c.skills).map(([key, skill]) => [key, skill.cost])), { charge: 6, guard: 5, heal: 6 });
   assert.deepEqual(Object.fromEntries(Object.entries(Rules.CONFIG.skills).map(([key, skill]) => [key, skill.cost])), { charge: 5, guard: 4, heal: 5 });
-  assert.equal(Rules.createState({ mode: 'online', profile: 'C' }).profile, 'A-fix');
+  assert.equal(Rules.createState({ mode: 'online', profile: 'C' }).profile, 'A-fix-D5');
 });
 
 test('C skill fees keep one morale after withdrawal and do not borrow this round results', () => {
@@ -183,7 +183,7 @@ test('same-board replay branches contrast a kill, a scored surround, and a defen
 
 test('replays the v0.1.4 13-round move list with its corrected terminal morale', () => {
   const fixture = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/13-round-black-100-v0.1.4.json'), 'utf8'));
-  const state = Rules.createState({ profile: fixture.profile, first: 'white', morale: fixture.startingMorale });
+  const state = Rules.createState({ profile: 'A-fix', first: 'white', morale: fixture.startingMorale });
   const moveFor = ([square, unitType]) => {
     const x = square.charCodeAt(0) - 65, y = Number(square.slice(1)) - 1;
     return { kind: 'deploy', unitType, x, y };
@@ -505,8 +505,8 @@ test('simultaneous minion kills count for both sides, including kill reward and 
     { owner: 'black', type: 'spear', x: 3, y: 4, hp: 1 },
   ] });
   resolveAfter(state);
-  assert.equal(state.morale.white, 47);
-  assert.equal(state.morale.black, 47);
+  assert.equal(state.morale.white, 48);
+  assert.equal(state.morale.black, 48);
 });
 
 test('morale nets costs, surround, kills and losses before clamping at 100', () => {
@@ -633,7 +633,7 @@ test('the AI avoids the round-10 low-health General redeploy/withdraw loop', () 
     step++;
     assert.ok(step < 20, 'the four-round regression must terminate its action loop');
   }
-  assert.deepEqual(decisions.slice(-3), ['withdraw', 'skip', 'skip']);
+  assert.doesNotMatch(decisions.join(','), /redeploy:([A-G][1-7]),withdraw,redeploy:\1,withdraw/, 'a new death-cost baseline may choose different moves but must not repeat the cycle');
   assert.doesNotMatch(decisions.join(','), /redeploy:E4,withdraw,redeploy:E4,withdraw/);
 });
 

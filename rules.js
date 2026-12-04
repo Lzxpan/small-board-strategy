@@ -6,9 +6,9 @@
   if (root) root.FangcunRules = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   const CONFIG = freeze({
-    gameVersion: 'v0.1.9',
-    networkVersion: 'fc-rules-5',
-    profileId: 'A-fix',
+    gameVersion: 'v0.1.10',
+    networkVersion: 'fc-rules-6',
+    profileId: 'A-fix-D5',
     boardSize: 7,
     roundLimit: 24,
     startingMorale: 50,
@@ -38,7 +38,7 @@
         ], moraleOnDeath: 14,
       },
       shield: { name: '盾兵', glyph: '盾', attack: 3, defense: 3, maxHp: 14, moraleOnDeath: 5, moraleOnKill: 3 },
-      spear: { name: '槍兵', glyph: '槍', attack: 6, defense: 1, maxHp: 10, moraleOnDeath: 6, moraleOnKill: 3 },
+      spear: { name: '槍兵', glyph: '槍', attack: 6, defense: 1, maxHp: 10, moraleOnDeath: 5, moraleOnKill: 3 },
     },
     skills: {
       charge: { name: '破陣突刺', cost: 5, unitType: 'spear', attackBonus: 3 },
@@ -48,24 +48,26 @@
     generalWithdrawal: true,
   });
 
-  function makeProfile(overrides = {}) {
+  function makeProfile(overrides = {}, base = CONFIG) {
     const costs = overrides.skillCosts || {};
-    const skills = Object.fromEntries(Object.entries(CONFIG.skills).map(([key, skill]) => [
+    const skills = Object.fromEntries(Object.entries(base.skills).map(([key, skill]) => [
       key, { ...skill, cost: costs[key] ?? skill.cost },
     ]));
     const { skillCosts, ...publicOverrides } = overrides;
-    return freeze({ ...CONFIG, ...publicOverrides, profileId: overrides.profileId || 'A', skills });
+    return freeze({ ...base, ...publicOverrides, profileId: overrides.profileId || 'A', skills });
   }
 
+  const legacyAfix = makeProfile({ profileId: 'A-fix', units: { ...CONFIG.units, spear: { ...CONFIG.units.spear, moraleOnDeath: 6 } } });
   const PROFILES = freeze({
     A: CONFIG,
-    'A-fix': CONFIG,
-    'S-stack': makeProfile({ profileId: 'S-stack', surroundBeforeCombat: true }),
-    D5: makeProfile({ profileId: 'D5', units: { ...CONFIG.units, spear: { ...CONFIG.units.spear, moraleOnDeath: 5 } } }),
-    No75: makeProfile({ profileId: 'No75', attackMoraleBonus: 0 }),
-    B: makeProfile({ profileId: 'B', surroundMoralePerUnit: 7, surroundMoraleCap: 14 }),
+    'A-fix-D5': CONFIG,
+    'A-fix': legacyAfix,
+    'S-stack': makeProfile({ profileId: 'S-stack', surroundBeforeCombat: true }, legacyAfix),
+    D5: makeProfile({ profileId: 'D5' }),
+    No75: makeProfile({ profileId: 'No75', attackMoraleBonus: 0 }, legacyAfix),
+    B: makeProfile({ profileId: 'B', surroundMoralePerUnit: 7, surroundMoraleCap: 14 }, legacyAfix),
     C: makeProfile({ profileId: 'C', surroundMoralePerUnit: 7, surroundMoraleCap: 14,
-      skillCosts: { charge: 6, guard: 5, heal: 6 } }),
+      skillCosts: { charge: 6, guard: 5, heal: 6 } }, legacyAfix),
   });
   const AI_STYLES = freeze({
     balanced: { pressure: 1, rescue: 1, combat: 1, spear: 0, shield: 0, skills: 0.45 },
@@ -96,7 +98,7 @@
     return mode === 'online' ? 'online' : 'vs-ai';
   }
 
-  function createState({ mode = 'vs-ai', round = 1, first = 'white', morale, gameId = null, profile = 'A-fix' } = {}) {
+  function createState({ mode = 'vs-ai', round = 1, first = 'white', morale, gameId = null, profile = CONFIG.profileId } = {}) {
     const matchMode = normalizeMode(mode);
     const opening = validSide(first) ? first : 'white';
     return {
@@ -104,7 +106,7 @@
       gameId,
       actionIds: [],
       matchMode,
-      profile: matchMode === 'online' ? 'A-fix' : (PROFILES[profile]?.profileId || 'A-fix'),
+      profile: matchMode === 'online' ? CONFIG.profileId : (PROFILES[profile]?.profileId || CONFIG.profileId),
       units: [],
       morale: { white: morale?.white ?? CONFIG.startingMorale, black: morale?.black ?? CONFIG.startingMorale },
       reserve: { white: [], black: [] },
@@ -116,6 +118,7 @@
       turnIndex: 0,
       phase: 'turn',
       confirmations: { white: null, black: null },
+      roundHistory: [],
       log: [],
       done: false,
       result: null,
@@ -361,7 +364,7 @@
     const rules = settingsFor(state);
     const normalized = normalizeMove(move);
     if (state.rulesVersion !== CONFIG.networkVersion) return { ok: false, reason: '舊版對局不可套用本版規則，請另開新局。' };
-    if (!PROFILES[state.profile] || state.matchMode === 'online' && state.profile !== 'A-fix') return { ok: false, reason: '此規則變體不適用目前對局。' };
+    if (!PROFILES[state.profile] || state.matchMode === 'online' && state.profile !== CONFIG.profileId) return { ok: false, reason: '此規則變體不適用目前對局。' };
     if (!normalized) return { ok: false, reason: '無效的佈陣動作。' };
     if (state.done || state.phase !== 'turn') return { ok: false, reason: '目前不能佈陣。' };
     if (state.order[state.turnIndex] !== side || state.confirmations[side]) return { ok: false, reason: '尚未輪到此方或本手已確認。' };
@@ -661,12 +664,14 @@
 
   function resolveRound(state, intents = {}) {
     if (state.rulesVersion !== CONFIG.networkVersion) return { ok: false, reason: '舊版對局不可套用本版規則。' };
-    if (!PROFILES[state.profile] || state.matchMode === 'online' && state.profile !== 'A-fix') return { ok: false, reason: '此規則變體不適用目前對局。' };
+    if (!PROFILES[state.profile] || state.matchMode === 'online' && state.profile !== CONFIG.profileId) return { ok: false, reason: '此規則變體不適用目前對局。' };
     if (state.done || state.phase !== 'reveal' || !state.confirmations.white || !state.confirmations.black) return { ok: false, reason: '雙方尚未確認本手。' };
     const rules = settingsFor(state);
     const withdrawalCost = Object.fromEntries(SIDES.map(side => [
       side, state.confirmations[side]?.move?.kind === 'withdraw' ? rules.withdrawalCost : 0,
     ]));
+    const hpBefore = new Map(state.units.filter(onBoard).map(unit => [unit.id, unit.hp]));
+    const publicMoves = Object.fromEntries(SIDES.map(side => [side, { ...state.confirmations[side].move }]));
     const effects = prepareSkillEffects(state, intents, true), skills = effects.valid;
     const delta = { white: 0, black: 0 }, skillCost = effects.costs;
     const killIncome = { white: 0, black: 0 }, deathLoss = { white: 0, black: 0 }, surroundIncome = { white: 0, black: 0 };
@@ -749,6 +754,10 @@
       };
     }
     settlement.morale = moraleBreakdown;
+    settlement.moves = publicMoves;
+    settlement.hp = state.units.filter(unit => hpBefore.has(unit.id)).map(unit => ({ id: unit.id, owner: unit.owner, type: unit.type, coord: coord(unit),
+      before: hpBefore.get(unit.id), healed: preHp.get(unit.id), after: unit.hp }));
+    state.roundHistory = [...(state.roundHistory || []), copyState(settlement)].slice(-CONFIG.roundLimit);
     state.lastSettlement = settlement;
     state.revision++;
     const signed = value => `${value >= 0 ? '+' : '−'}${Math.abs(value)}`;
@@ -815,6 +824,7 @@
     return {
       rulesVersion: state.rulesVersion, profile: state.profile, gameId: state.gameId, matchMode: 'online',
       lastSettlement: state.lastSettlement ? copyState(state.lastSettlement) : null,
+      roundHistory: copyState(state.roundHistory || []),
       units: state.units.map(unit => Object.fromEntries(unitFields.map(key => [key, copyState(unit[key])]))),
       morale: { white: state.morale.white, black: state.morale.black },
       reserve: { white: [...state.reserve.white], black: [...state.reserve.black] },
@@ -843,10 +853,12 @@
       const sign = unit.owner === side ? 1 : -1;
       value += sign * (unit.hp * 0.65 + (unit.type === 'general' ? 5 + unit.level * 3 + (unit.inReserve ? 0 : CONFIG.ai.activeGeneralValue) : 1));
       if (unit.inReserve) continue;
-      const foes = neighbors(state, unit).filter(adjacent => adjacent.owner !== unit.owner).length;
       const friends = neighbors(state, unit).filter(adjacent => adjacent.owner === unit.owner).length;
       const air = liberties(state, group(state, unit));
-      value += sign * (Math.min(foes, 3) * (unit.type === 'spear' ? 2.5 : 1.2) + Math.min(friends, 2) * 0.5 - (air === 0 ? 1.2 : 0));
+      // Contact is not income or survival. Actual damage is evaluated by the
+      // shared combat simulation; rewarding proximity again favored fragile
+      // spears surrounded by enemies over shields that hold the same square.
+      value += sign * (Math.min(friends, 2) * 0.5 - (air === 0 ? 1.2 : 0));
       if (unit.type === 'general') {
         const allies = state.units.filter(friend => friend.alive && !friend.inReserve && friend.owner === unit.owner && friend.id !== unit.id);
         const nearby = allies.filter(friend => Math.abs(friend.x - unit.x) + Math.abs(friend.y - unit.y) <= 2).length;
@@ -959,6 +971,15 @@
     }
     const redeploy = scored.find(item => item.move.kind === 'deploy' && item.move.unitId !== undefined)?.move;
     if (redeploy && !selected.some(move => sameMove(move, redeploy))) selected.push(redeploy);
+    // A position chosen for a spear may be the best defensive shield square.
+    // Keep both legal minion choices at up to three candidate positions instead
+    // of pruning the durable counter before the opponent-response search.
+    for (const move of selected.filter(move => move.kind === 'deploy' && move.unitId === undefined
+      && ['shield', 'spear'].includes(move.unitType)).slice(0, 3)) {
+      const alternative = scored.find(item => item.move.kind === 'deploy' && item.move.unitId === undefined
+        && item.move.x === move.x && item.move.y === move.y && item.move.unitType === (move.unitType === 'shield' ? 'spear' : 'shield'))?.move;
+      if (alternative && !selected.some(item => sameMove(item, alternative))) selected.push(alternative);
+    }
     return selected;
   }
 

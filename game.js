@@ -5,7 +5,7 @@ const $ = selector => document.querySelector(selector);
 const boardEl = $('#board');
 const GAME_VERSION = Rules.CONFIG.gameVersion;
 const RULES_VERSION = Rules.CONFIG.networkVersion;
-const NETWORK_PROFILE = 'A-fix';
+const NETWORK_PROFILE = Rules.CONFIG.profileId;
 const MATCH_VERSION = `${RULES_VERSION}/${NETWORK_PROFILE}`;
 const ONLINE_APP_ID = 'org.lzxpan.small-board-strategy';
 const other = Rules.other;
@@ -77,7 +77,7 @@ function canAct(side = currentSide()) {
   if (G?.done || G?.phase !== 'turn' || currentSide() !== side || busy) return false;
   if (isComputer(side)) return false;
   if (!isOnline()) return side === 'white';
-  return !!net && net.stage === 'match' && net.ready && !!net.partnerId && !net.outbox && side === net.color;
+  return !!net && net.stage === 'match' && net.ready && playingMatch(net) && !!net.partnerId && !net.outbox && side === net.color;
 }
 
 function startGame(mode = 'vs-ai', gameId = null) {
@@ -591,13 +591,13 @@ function coordForId(state, id) {
   return unit && Rules.onBoard(unit) ? Rules.coord(unit) : '棋子';
 }
 
-function turnSummary(move, skill, state = G) {
+function turnSummary(move, skill, state = G, side = isOnline() ? net?.color : 'white') {
   if (!move) return '尚未完成佈陣';
   const action = moveWithCoordinate(move);
-  if (!skill) return `${action}；本手不施放`;
+  if (!skill) return `${action}；本手不施放；技能費 0，費後士氣 ${state.morale[side || currentSide()]}`;
   const config = Rules.settingsFor(state).skills[skill.skill];
   if (!config) return action;
-  return `${action}；${coordForId(state, skill.actorId)} ${config.name}${skill.targetId ? ` → ${coordForId(state, skill.targetId)}` : ''}；預計 −${config.cost}${skill.skill === 'heal' ? '' : '，結算無接敵則不收費'}`;
+  return `${action}；${coordForId(state, skill.actorId)} ${config.name}${skill.targetId ? ` → ${coordForId(state, skill.targetId)}` : ''}；預計 −${config.cost}${skill.skill === 'heal' ? '' : '，結算無接敵則不收費'}；費後士氣 ${state.morale[Rules.unitById(state,skill.actorId)?.owner || currentSide(state)]-config.cost}${skill.skill==='heal' ? `；實補 ${Rules.actualHealAmount(Rules.unitById(state,skill.actorId),Rules.unitById(state,skill.targetId))} HP` : '（若發動）'}`;
 }
 
 function renderTurnDock() {
@@ -740,7 +740,7 @@ function render() {
     $(`#${player}Meter`).style.width = `${G.morale[player]}%`;
     const general = Rules.generalOf(G, player);
     const next = general?.level < 2 ? Rules.CONFIG.units.general.levels[general.level + 1] : null;
-    const status = general ? `${general.inReserve ? '備戰 ' : ''}Lv.${general.level + 1} · HP ${general.hp}/${Rules.maxHp(general)} · 戰功 ${general.experience}${next ? `/${next.defeats}；下級救援 ${next.heal}` : '（滿級）'}`
+    const status = general ? `${general.inReserve ? '備戰 ' : ''}Lv.${general.level + 1} · HP ${general.hp}/${Rules.maxHp(general)} · 戰功 ${general.experience}${next ? `/${next.defeats}；下一級救援 ${next.heal}` : '（滿級）'}`
       : G.generalUsed[player] ? '將軍陣亡' : '將軍未部署';
     $(`#${player}Note`).textContent = status;
     $(`#${player}Status`).textContent = `${isOnline() ? player === net?.color ? '你' : '對手' : player === 'white' ? '你' : '電腦'} · ${player === G.first ? '先手' : '後手'}${gameRules.attackMoraleBonus && G.morale[player] >= gameRules.attackMoraleThreshold ? ' · 攻擊+1' : ''}`;
@@ -761,7 +761,8 @@ function render() {
         : isOnline() ? pendingOpponent ? '對手已確認佈陣與技能承諾；技能內容仍不可見。' : '在同一行動區完成佈陣與暗選技能，確認前可修改。'
           : '每輪完成佈陣 A 與技能 B，再按一次「確認本手」。';
   renderBattleLog();
-  if (isOnline() && (!net?.ready || net?.outbox)) $('#instructionLine').textContent = net?.outbox ? '本手已送出，等待確認；技能仍未公開。' : connectionMessage;
+  renderMatchExtras();
+  if (isOnline() && (!net?.ready || openingPending() || net?.outbox)) $('#instructionLine').textContent = net?.outbox ? '本手已送出，等待確認；技能仍未公開。' : connectionMessage;
   if ($('#result').open && !G.done) $('#result').close();
   if (G.done && !resultDismissed) showResult();
   if (focusCell && !document.querySelector('dialog[open]')) boardEl.querySelector(`[data-x="${focusCell.x}"][data-y="${focusCell.y}"]`)?.focus({ preventScroll: true });
@@ -774,6 +775,7 @@ function render() {
 function showResult() {
   if (!G.done || $('#result').open) return;
   $('#resultTitle').textContent = G.result.winner ? `${sideName(G.result.winner)}獲勝` : '平手';
+  renderTurningPoints();
   $('#resultText').textContent = G.result.reason;
   $('#resultText').textContent += ` 第 ${G.round} 輪，白方 ${G.morale.white}／黑方 ${G.morale.black} 士氣。`;
   $('#resultRestart').textContent = isOnline() ? '重新快速配對' : '再與電腦對戰';
@@ -954,7 +956,7 @@ async function createOnlineRoom(roomName, options) {
   const generation = onlineGeneration;
   await onlineCleanup;
   onlineModuleLoad ||= import(new URL(`./online.mjs?v=${GAME_VERSION}`, location.href).href);
-  const [transport, helpers] = await Promise.all([loadOnlineTransport(), onlineModuleLoad]);
+  const [transport, helpers] = await Promise.all([loadOnlineTransport(), onlineModuleLoad, ensureMatchFlow()]);
   onlineHelpers = helpers;
   turnProvider ||= helpers.createTurnProvider({ transport: 'relay', ...(window.FANGCUN_ONLINE_CONFIG || {}) }, { verify: verifyConnection });
   return helpers.joinWithTurn({ joinRoom: transport.joinRoom, provider: turnProvider, roomName,
@@ -1015,6 +1017,7 @@ function persistSession() {
   if (!net || net.stage !== 'match') return;
   const value = {
     rulesVersion: RULES_VERSION, profile: NETWORK_PROFILE, roomName: net.roomName, password: net.password, host: net.host,
+    matchPhase: net.matchPhase, opening: net.opening, chat: net.chat,
     color: net.color, expectedPartner: null, peerToken: net.peerToken, gameId: G?.gameId || net.gameId,
     state: G ? Rules.publicSnapshot(G) : null, secretTurn: net.secretTurn || null,
     outbox: net.outbox || null, rejectedDraft: net.rejectedDraft || null, reveals: net.host ? net.reveals : null,
@@ -1086,16 +1089,19 @@ function handleHandshake(message, sender) {
   if (net.disconnectTimer) clearTimeout(net.disconnectTimer);
   net.expectedPartner = null;
   matchConnected(net);
-  $('#onlineLobby').close();
-  onlineStatus('對手已連線；公開棋步與暗選承諾已同步。', true);
-  net.send({ type: 'welcome', rulesVersion: RULES_VERSION, gameId: G.gameId, color: other(net.color), state: Rules.publicSnapshot(G) }, { target: sender });
+  if ($('#onlineLobby').open) $('#onlineLobby').close();
+  onlineStatus(playingMatch(net) ? '對手已恢復；棋局與私密承諾保留。' : '雙方已連線，請選先手或後手；核對完成才開局。', playingMatch(net), playingMatch(net)?'ready':'verifying');
+  net.send({ type: 'welcome', rulesVersion: RULES_VERSION, gameId: G.gameId,
+    color: playingMatch(net) ? other(net.color) : null, matchPhase: net.matchPhase,
+    opening: matchFlow.publicOpening(net.opening), state: Rules.publicSnapshot(G) }, { target: sender });
+  if (!playingMatch(net)) advanceOpening(net);
   if (G.phase === 'reveal') requestOnlineReveal();
   persistSession();
   render();
 }
 
 async function acceptTurn(message, sender, local = false) {
-  if (!net?.host || !net.ready || (!local && sender !== net.partnerId)) return false;
+  if (!net?.host || !net.ready || !playingMatch(net) || (!local && sender !== net.partnerId)) return false;
   if (message.rulesVersion !== RULES_VERSION || message.gameId !== G.gameId || message.round !== G.round) return false;
   const expectedActor = local ? net.color : other(net.color);
   if (message.actor !== expectedActor || !/^[a-f0-9]{64}$/i.test(message.commitment || '')) return false;
@@ -1215,7 +1221,7 @@ function onlineStatus(message, connected = false, phase = null) {
     if (index === at) item.setAttribute('aria-current', 'step'); else item.removeAttribute('aria-current');
   });
   if ($('#connectionDiagnostics')) $('#connectionDiagnostics').textContent = JSON.stringify({ diagnosticId,
-    rulesVersion: RULES_VERSION, profile: NETWORK_PROFILE, phase: connectionPhase, stages: connectionTrace }, null, 2);
+    rulesVersion: RULES_VERSION, profile: NETWORK_PROFILE, gameId: net?.gameId || null, color: net?.color || null, matchPhase: net?.matchPhase || null, phase: connectionPhase, stages: connectionTrace }, null, 2);
 }
 
 function resumeSession(session) {
@@ -1236,22 +1242,25 @@ async function connectMatchRoom(roomName, options) {
   const { send, onMessage } = room.makeAction('game-msg');
   const ctx = {
     stage: 'match', room, roomName, password: options.password || '', userId: self.userId,
-    partnerId: null, host: !!options.host, color: options.color || 'black', send,
-    gameId: G?.gameId || options.gameId || null, peerToken: options.peerToken || (options.host ? null : randomId()),
+    partnerId: null, host: !!options.host, color: options.resume ? options.color : null, send,
+    matchPhase: options.resume ? options.matchPhase : 'choosing-order',
+    opening: options.opening || matchFlow.createOpeningState(), chat: options.chat || matchFlow.createChatState(),
+    gameId: options.gameId || G?.gameId || null, peerToken: options.peerToken || (options.host ? null : randomId()),
     expectedPartner: options.expectedPartner || null, ready: false, secretTurn: options.secretTurn || null,
     outbox: options.outbox || null, reveals: options.reveals || {}, revealRequestedRound: null,
     disconnectedAt: null, disconnectTimer: null, aiHistory: [],
     lobby: options.lobby || null, failed: false, connectTimer: null, handshakeTimer: null, generation,
   };
   net = ctx;
-  const sendHello = () => {
-    if (net !== ctx || ctx.ready || ctx.failed || ctx.host || !ctx.partnerId) return;
+  const sendHello = (force = false) => {
+    if (net !== ctx || (!force && ctx.ready) || ctx.failed || ctx.host || !ctx.partnerId) return;
     ctx.send({ type: 'hello', rulesVersion: RULES_VERSION, gameId: ctx.gameId, peerToken: ctx.peerToken }, { target: ctx.partnerId });
   };
+  ctx.sendHello = sendHello;
   ctx.send = (message, target) => {
     const pending = Promise.resolve().then(() => {
       if (net !== ctx || generation !== onlineGeneration || ctx.failed) return;
-      return send({ profile: NETWORK_PROFILE, ...message }, target);
+      return send({ rulesVersion: RULES_VERSION, profile: NETWORK_PROFILE, ...message }, target);
     });
     pending.catch(() => { if (net === ctx && !ctx.failed) onlineStatus('訊息尚未確認，正在重試，暫不需操作；尚未收到的動作不會算作已確認。', false, 'retrying'); });
     return pending;
@@ -1259,7 +1268,8 @@ async function connectMatchRoom(roomName, options) {
   ctx.connectTimer = setTimeout(() => failMatchConnection(ctx, '等待對戰連線逾時。尚未進入棋局，請確認對手在同一房間且版本相同；也可能是資料中繼無法連通。可重新配對或建立新邀請房。'), 45000);
   onMessage((message, metadata) => {
     if (net !== ctx || ctx.failed) return;
-    receiveOnlineMessage(message, metadata?.userId).catch(() => onlineStatus('對局訊息處理失敗，請保留本分頁並重新連線。'));
+    ctx.receiveChain = (ctx.receiveChain || Promise.resolve()).then(() => { if (net === ctx) return receiveOnlineMessage(message, metadata?.userId); }).catch(() => { if (net === ctx) onlineStatus('對局訊息處理失敗，請保留本分頁並重新連線。'); });
+    return ctx.receiveChain;
   });
   room.onUserJoin(({ userId }) => {
     if (net !== ctx || ctx.failed) return;
@@ -1273,6 +1283,7 @@ async function connectMatchRoom(roomName, options) {
     clearTimeout(ctx.connectTimer);
     ctx.connectTimer = setTimeout(() => failMatchConnection(ctx, '對手的資料通道已連線，但對局握手逾時。請雙方更新到相同版本，再重新建房。'), 15000);
     if (ctx.host) {
+      ctx.send({type:'host-presence',gameId:ctx.gameId},{target:userId});
       onlineStatus(ctx.peerToken ? '等待已驗證的對手重連…' : '對手已連線，正在驗證規則版本與本局資料…', false, 'verifying');
     } else {
       onlineStatus('已找到房間對手，正在驗證規則與本局資料…', false, 'verifying');
@@ -1301,7 +1312,7 @@ async function connectMatchRoom(roomName, options) {
   });
   room.onStatus?.(status => {
     if (net !== ctx || ctx.failed || status.state !== 'available') return;
-    onlineStatus(ctx.ready ? '連線已恢復，可繼續對局。' : ctx.partnerId ? '中繼已恢復，正在驗證對局。' : '中繼已恢復，等待對手加入。', ctx.ready, ctx.ready ? 'ready' : ctx.partnerId ? 'verifying' : 'connecting');
+    onlineStatus(ctx.ready ? (playingMatch(ctx) ? '連線已恢復，可繼續對局。' : '連線已恢復，繼續核對選序。') : ctx.partnerId ? '中繼已恢復，正在驗證對局。' : '中繼已恢復，等待對手加入。', ctx.ready && playingMatch(ctx), ctx.ready && playingMatch(ctx) ? 'ready' : ctx.partnerId ? 'verifying' : 'connecting');
     if (!ctx.host) sendHello();
     attemptOutbox();
   });
@@ -1330,26 +1341,31 @@ async function receiveOnlineMessage(message, sender) {
   if (sender !== net.partnerId) return;
   if (message.type === 'version-mismatch') { failMatchConnection(net, `連線／規則版本不相容；此局需要 ${message.expected || RULES_VERSION}，請雙方更新頁面。`); return; }
   if (message.profile !== NETWORK_PROFILE || message.rulesVersion !== RULES_VERSION) return;
+  if (message.type === 'host-presence' && !net.host && (!net.gameId || message.gameId === net.gameId)) { net.ready=false; net.sendHello(true); return; }
   if (message.type === 'welcome' && !net.host) {
-    if (message.rulesVersion !== RULES_VERSION || message.color !== net.color || !message.state || message.gameId !== message.state.gameId) {
-      onlineStatus('對手使用不同規則版本，無法配對。');
-      return;
+    const ctx = net;
+    if (!message.state || !onlineHelpers.validPublicState(message.state, Rules.CONFIG) || message.gameId !== message.state.gameId
+      || ctx.gameId && ctx.gameId !== message.gameId) return;
+    ctx.gameId = message.gameId;
+    if (!await mergeOpening(ctx, message.opening) || net !== ctx) return;
+    const result = await matchFlow.openingResult(openingContext(ctx), ctx.opening.reveals);
+    if (net !== ctx) return;
+    if (message.matchPhase === 'playing') {
+      if (!result || message.color !== (result.whiteSeat === 'guest' ? 'white' : 'black')) return;
+      ctx.opening.result = result; ctx.color = message.color; ctx.matchPhase = 'playing';
     }
-    if (!acceptPublicState(message.state)) {
-      failMatchConnection(net, '收到的對局資料與本局不符，未開始棋局。請重新建立邀請房。');
-      return;
-    }
-    net.ready = true;
-    net.failed = false;
-    net.disconnectedAt = null;
-    clearTimeout(net.disconnectTimer);
-    matchConnected(net);
-    $('#onlineLobby').close();
-    onlineStatus('已連線。每手佈陣公開、技能承諾封存；雙方確認後才揭露。', true);
-    attemptOutbox();
-    render();
+    ctx.ready = true; ctx.failed = false; ctx.disconnectedAt = null;
+    clearTimeout(ctx.disconnectTimer); matchConnected(ctx);
+    if (!acceptPublicState(message.state)) return;
+    if ($('#onlineLobby').open) $('#onlineLobby').close();
+    if (playingMatch(ctx)) { showPlayingStatus(ctx); attemptOutbox(); }
+    else { onlineStatus('雙方已連線，請選先手或後手；核對完成才開局。',false,'verifying'); await advanceOpening(ctx); render(); }
     return;
   }
+  if (message.gameId !== net.gameId) return;
+  if (message.type === 'chat') { receiveChat(message, sender); return; }
+  if (typeof message.type === 'string' && message.type.startsWith('opening-')) { await receiveOpening(message, sender); return; }
+  if (!playingMatch(net)) return;
   if (message.type === 'state' && !net.host) {
     if (message.rulesVersion !== RULES_VERSION || message.gameId !== net.gameId) return;
     net.ready = true;
@@ -1406,6 +1422,7 @@ function cleanupOnline(closeDialog = false) {
   }
   setOnlineStartBusy(false);
   if (closeDialog && $('#onlineLobby').open) $('#onlineLobby').close();
+  for (const id of ['openingDialog','chatDialog']) if ($('#'+id).open) $('#'+id).close();
   $('#inviteShare').hidden = true;
   const url = new URL(location.href);
   url.searchParams.delete('room'); url.searchParams.delete('mode');
@@ -1512,7 +1529,7 @@ function leaveOnline(closeDialog = true) {
 }
 
 function openOnlineLobby(ask = true) {
-  const unfinished = net?.stage === 'match' && !G.done && (G.round > 1 || G.units.length || G.confirmations.white || G.confirmations.black || net.outbox);
+  const unfinished = net?.stage === 'match' && !G.done && (net.opening?.own || G.round > 1 || G.units.length || G.confirmations.white || G.confirmations.black || net.outbox);
   if (ask && unfinished && !window.confirm('離開會放棄本頁的未完成對局、已確認行動與私密草稿，無法從本頁恢復；不會新增超時判負。確定回大廳？')) return;
   if ($('#result').open) $('#result').close();
   cleanupOnline();
@@ -1559,6 +1576,7 @@ function handleActionClick(event) {
   }
   if (button.dataset.close === 'rules') { $('#rules').close(); return; }
   if (button.dataset.close === 'onlineLobby') { leaveOnline(); return; }
+  if (button.id === 'leaveOpening') { openOnlineLobby(); return; }
   if (button.id === 'leaveMatch') { openOnlineLobby(); return; }
   if (button.id === 'resultLobby') { openOnlineLobby(false); return; }
   if (button.id === 'resultInspect') { resultDismissed = true; $('#result').close(); $('#roundDetails').open = true; return; }
@@ -1590,6 +1608,7 @@ function handleActionClick(event) {
   if (button.id === 'createInvite') { createInvite(); return; }
   if (button.id === 'joinInvite') { joinInvite(); return; }
   if (button.id === 'cancelOnline') { openOnlineLobby(); return; }
+  if (button.id === 'copyDiagnostics') { navigator.clipboard?.writeText($('#connectionDiagnostics').textContent).catch(()=>onlineStatus('請選取診斷文字自行複製。')); return; }
   if (button.id === 'copyInvite') {
     const text = $('#inviteUrl').textContent;
     if (text) navigator.clipboard?.writeText(text).then(() => onlineStatus('邀請連結已複製。', true)).catch(() => onlineStatus('請長按邀請連結自行複製。'));

@@ -5,7 +5,7 @@ const {createRequire}=require('node:module');
 const root=path.resolve(__dirname,'../..');
 const requireTests=createRequire(path.join(process.env.FANGCUN_TEST_NODE_MODULES||root,'package.json'));
 const {chromium}=requireTests('playwright');
-const baseline='4beaa11d80973615eff4148e221917e96e60fbbf';
+const baseline=process.env.FANGCUN_UI_BASELINE||'4beaa11d80973615eff4148e221917e96e60fbbf';
 exports.startHarness=async function(output){
   fs.mkdirSync(output,{recursive:true});
   const {createLocalRelay}=await import('./nostr-relay.mjs');

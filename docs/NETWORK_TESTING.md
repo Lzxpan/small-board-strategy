@@ -1,5 +1,22 @@
 # 網路流程測試
 
+## v0.1.10／A-fix-D5
+
+本版協定fc-rules-6，先驗證版本，再進入選序承諾／揭露及結果確認，最後才開放第一手。主機身分與白黑分開；聊天沿用已驗證的加密room，綁定gameId、seat與訊息ID。新局清除舊選序、棋步、私密意圖與聊天，重新整理則保留本頁本局狀態。
+
+```sh
+npm test
+npm run test:online-browser
+npm run test:afix-browser -- /tmp/fangcun-v0110/afix-browser
+npm run test:v0110-browser -- /tmp/fangcun-v0110/browser
+npm run compare:opening -- /tmp/fangcun-v0110/opening-comparison.json
+```
+
+瀏覽器命令沿用下文的FANGCUN_TEST_NODE_MODULES／Chromium設定。新增腳本用獨立瀏覽器context、真實加密loopback中繼，透過DOM操作完整局；自動選手可用公開規則搜尋，不直接套用棋步。它不是小點／Codex公開實連、跨裝置或真人驗收。正式傳輸沿用公開中繼；跨網路與不同裝置仍待驗，不能以本地測試冒充。
+
+以下為v0.1.9與v0.1.8歷史驗收。
+
+
 ## v0.1.9／A-fix（發布前受控驗收）
 
 協定為 fc-rules-5，隊列及握手均核對 A-fix。規則修序會改對局語義，因此不恢復舊 fc-rules-4 對局，也不在網路模式建立 S-stack、D5、No75。技能承諾綁定協定、變體、gameId、輪次、玩家及 actionId；新一輪的私密技能不會進入公開快照或診斷。lastSettlement 僅含已揭露並完成的上一輪結算。

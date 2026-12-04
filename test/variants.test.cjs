@@ -14,16 +14,16 @@ function corner(profile, morale = 50, hp = 8) {
   return { s, enemy };
 }
 test('named single-variable experiments preserve A-fix costs and all unrelated parameters', () => {
-  assert.equal(R.createState().profile, 'A-fix');
+  assert.equal(R.createState().profile, 'A-fix-D5');
   for (const profile of ['S-stack','D5','No75']) {
     const s=R.createState({profile}), cfg=R.settingsFor(s);
     assert.equal(s.profile,profile);
     assert.deepEqual(Object.values(cfg.skills).map(x=>x.cost),[5,4,5]);
     assert.deepEqual([cfg.boardSize,cfg.roundLimit,cfg.startingMorale,cfg.withdrawalCost],[7,24,50,5]);
-    assert.equal(R.createState({mode:'online',profile}).profile,'A-fix','experiments never enter online mode');
+    assert.equal(R.createState({mode:'online',profile}).profile,'A-fix-D5','experiments never enter online mode');
   }
   assert.equal(R.PROFILES.D5.units.spear.moraleOnDeath,5);
-  assert.equal(R.CONFIG.units.spear.moraleOnDeath,6);
+  assert.equal(R.CONFIG.units.spear.moraleOnDeath,5);
   assert.equal(R.PROFILES.No75.attackMoraleBonus,0);
   assert.equal(R.CONFIG.attackMoraleBonus,1);
 });
