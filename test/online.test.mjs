@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-import { createTurnProvider, validateIceServers, connectionErrorMessage, joinWithTurn, planQuickMatch } from '../online.mjs';
+import { createTurnProvider, validateIceServers, connectionErrorMessage, joinWithTurn, planQuickMatch, validPublicState } from '../online.mjs';
+import Rules from '../rules.js';
 import { createWorker } from '../services/turn-worker/worker.mjs';
 
 const iceServers = [
@@ -25,16 +26,17 @@ const successFetch = async url => {
   return Response.json({ iceServers });
 };
 
-test('published settings enable public demo TURN for both rooms without enabling a billing API', async () => {
+test('published settings use encrypted WebSocket relay and never request TURN or billing credentials', async () => {
   const context = { window: {} };
   vm.runInNewContext(fs.readFileSync(new URL('../online-config.js', import.meta.url), 'utf8'), context);
   const settings = JSON.parse(JSON.stringify(context.window.FANGCUN_ONLINE_CONFIG));
   assert.equal(settings.turnCredentialsUrl, '');
   assert.equal(settings.turnstileSiteKey, '');
-  const servers = validateIceServers(settings.publicTestIceServers);
-  assert.ok(servers.some(server => server.urls.includes('turn:openrelay.metered.ca:443?transport=tcp')));
+  assert.equal(settings.transport, 'relay');
+  assert.ok(settings.relayUrls.every(url => url.startsWith('wss://')));
+  assert.deepEqual(settings.publicTestIceServers, []);
   const provider = createTurnProvider(settings, { fetcher: () => { throw new Error('no-paid-credential-request'); } });
-  assert.deepEqual((await provider.getOptions()).rtcConfig.iceServers, servers);
+  assert.deepEqual(await provider.getOptions(), { relayUrls: settings.relayUrls });
 });
 
 test('TURN settings retain TLS/443 and short credentials, reject missing TURN and unsupported URLs', () => {
@@ -208,4 +210,22 @@ test('queue rejects abandoned, incompatible and already reserved partners withou
   assert.deepEqual(planQuickMatch(reserved, 'D', 'test', 1000), { kind: 'wait' });
   const records = { A: queued(), B: { ...queued(), rulesVersion: 'old' }, C: queued('waiting', null, -200000) };
   assert.deepEqual(planQuickMatch(records, 'A', 'test', 1000), { kind: 'wait' });
+});
+
+test('remote public state accepts normal units but rejects HTML in numeric display fields', () => {
+  const valid = state => validPublicState(state, Rules.CONFIG);
+  const state = Rules.createState({ mode: 'online', gameId: 'schema-test' });
+  Rules.addUnit(state, 'white', 'general', 0, 0);
+  const snapshot = Rules.publicSnapshot(state);
+  assert.equal(valid(snapshot), true);
+  for (const field of ['round', 'revision']) assert.equal(valid({ ...snapshot, [field]: '<img onerror=x>' }), false);
+  assert.equal(valid({ ...snapshot, morale: { white: '<img onerror=x>', black: 50 } }), false);
+  assert.equal(valid({ ...snapshot, units: [{ ...snapshot.units[0], hp: '<img onerror=x>' }] }), false);
+  assert.equal(valid({ ...snapshot, confirmations: { white: { actionId: 'test', commitment: 'hash', move: { kind: 'deploy', x: 1, y: '<img onerror=x>', unitType: 'spear' } }, black: null } }), false);
+  assert.equal(Rules.applyTurn(state, 'white', { kind: 'withdraw', unitId: state.units[0].id }, { actionId: 'withdraw', commitment: 'hash' }).ok, true);
+  assert.equal(valid(Rules.publicSnapshot(state)), true, 'withdrawn general is valid remote state');
+  const terminal = Rules.createState({ mode: 'online', gameId: 'terminal-schema', round: Rules.CONFIG.roundLimit });
+  for (const player of terminal.order) assert.equal(Rules.applyTurn(terminal, player, { kind: 'skip' }, { actionId: `last-${player}`, commitment: 'hash' }).ok, true);
+  Rules.resolveRound(terminal, {});
+  assert.equal(valid(Rules.publicSnapshot(terminal)), true, 'terminal state is valid');
 });

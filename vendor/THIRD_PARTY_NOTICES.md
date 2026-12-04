@@ -1,5 +1,7 @@
 # Third party notices
 
+`nostr-crypto.mjs` is built from the pinned `nostr-tools` development dependency and its cryptographic dependencies. Full package/version and license texts are in [NOSTR-CRYPTO-LICENSES.txt](NOSTR-CRYPTO-LICENSES.txt). Rebuild with `npm ci` and `npm run build:relay`; dependency integrity is recorded in `package-lock.json`.
+
 The bundled `trystero-nostr.js` includes the following MIT-licensed packages. Their license texts follow.
 
 ## trystero

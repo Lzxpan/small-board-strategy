@@ -23,6 +23,7 @@ export function createTurnProvider(config = {}, { fetcher = fetch, verify, now =
   let pending = null;
   return {
     async getOptions() {
+      if (config.transport === 'relay') return { relayUrls: config.relayUrls };
       if (config.publicTestIceServers?.length) {
         return { rtcConfig: { iceServers: validateIceServers(config.publicTestIceServers) } };
       }
@@ -78,6 +79,10 @@ export async function joinWithTurn({ joinRoom, provider, roomName, options, isCu
 }
 
 export function connectionErrorMessage(error) {
+  if (error?.code === 'relay-unavailable') return '尚未連上資料中繼，正在重新連線；請保持頁面開啟。';
+  if (error?.code === 'relay-rejected') return '資料中繼暫不接受訊息，正在嘗試其他連線。';
+  if (error?.code === 'delivery-timeout') return '資料中繼未收到對手確認，本手仍保留。請重新載入本分頁恢復連線。';
+  if (error?.code === 'handler-failed') return '收到的對局訊息處理失敗；請保留本分頁並重新連線。';
   if (error?.code === 'peer-connect-failed') {
     return error.turnConfigured
       ? '已找到對手，但資料連線失敗。請確認 TURN 中繼可用，並讓雙方重新連線。'
@@ -108,4 +113,37 @@ export function planQuickMatch(records, selfId, version, now = Date.now()) {
   const pair = active.filter(([, value]) => value.status === 'waiting').sort(compare).slice(0, 2);
   if (pair.length !== 2 || !pair.some(([id]) => id === selfId)) return { kind: 'wait' };
   return { kind: 'propose', partnerId: pair.find(([id]) => id !== selfId)[0] };
+}
+
+// Host state is remote input even after authenticated decryption. Numeric fields
+// used by board templates must never accept arbitrary HTML or unbounded values.
+export function validPublicState(state, config) {
+  if (!config?.units || !Number.isInteger(config.boardSize) || !Number.isInteger(config.roundLimit)) return false;
+  const integer = (n, min, max) => Number.isInteger(n) && n >= min && n <= max;
+  const side = value => ['white', 'black'].includes(value);
+  const move = value => value && ['deploy', 'withdraw', 'skip'].includes(value.kind)
+    && (value.kind !== 'deploy' || (integer(value.x, 0, config.boardSize - 1) && integer(value.y, 0, config.boardSize - 1) && Object.hasOwn(config.units, value.unitType)));
+  if (!state || typeof state.gameId !== 'string' || !state.gameId || state.gameId.length > 128
+    || !integer(state.round, 1, config.roundLimit) || !integer(state.revision, 0, 100000)
+    || !integer(state.nextId, 1, 10000) || !Array.isArray(state.actionIds) || state.actionIds.length > 128
+    || state.actionIds.some(id => typeof id !== 'string' || id.length > 128)
+    || !integer(state.morale?.white, 0, config.maxMorale) || !integer(state.morale?.black, 0, config.maxMorale)
+    || !Array.isArray(state.units) || state.units.length > 64
+    || !Array.isArray(state.order) || state.order.length !== 2 || !state.order.every(side) || state.order[0] === state.order[1]
+    || !side(state.first) || !integer(state.turnIndex, 0, 2)
+    || !['turn', 'reveal', 'done'].includes(state.phase) || typeof state.done !== 'boolean'
+    || !Array.isArray(state.log) || state.log.length > 100 || state.log.some(line => typeof line !== 'string' || line.length > 2000)) return false;
+  if (state.units.some(unit => {
+    const type = config.units[unit.type];
+    if (!type || !integer(unit.id, 1, 10000) || !side(unit.owner) || !integer(unit.level, 0, (type.levels?.length || 1) - 1)) return true;
+    const stats = type.levels ? type.levels[unit.level] : type;
+    return !integer(unit.hp, 0, stats.maxHp) || typeof unit.alive !== 'boolean' || typeof unit.inReserve !== 'boolean'
+      || (unit.inReserve ? unit.x !== -1 || unit.y !== -1 : !integer(unit.x, 0, config.boardSize - 1) || !integer(unit.y, 0, config.boardSize - 1));
+  })) return false;
+  return ['white', 'black'].every(player => {
+    const item = state.confirmations?.[player];
+    return Array.isArray(state.reserve?.[player]) && state.reserve[player].length <= 64
+      && state.reserve[player].every(id => integer(id, 1, 10000)) && typeof state.generalUsed?.[player] === 'boolean'
+      && (item == null || (typeof item.actionId === 'string' && typeof item.commitment === 'string' && move(item.move)));
+  });
 }

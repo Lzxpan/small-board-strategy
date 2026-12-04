@@ -14,8 +14,9 @@ let roundSecrets = { white: null, black: null };
 let aiTimer = null;
 let aiTimerKey = null;
 let aiRunKeys = new Set();
-let trysteroLoad = null;
+let transportLoad = null;
 let onlineModuleLoad = null;
+let onlineHelpers = null;
 let turnProvider = null;
 let turnstileLoad = null;
 let cancelConnectionCheck = null;
@@ -742,9 +743,10 @@ function resolveLocalIfReady() {
 
 function unitTypeName(type) { return Rules.CONFIG.units[type]?.name || ''; }
 
-async function loadTrystero() {
-  if (!trysteroLoad) trysteroLoad = import(new URL('./vendor/trystero-nostr.js', location.href).href);
-  return trysteroLoad;
+async function loadOnlineTransport() {
+  const path = window.FANGCUN_ONLINE_CONFIG?.transport === 'webrtc' ? './vendor/trystero-nostr.js' : './relay-room.mjs';
+  if (!transportLoad) transportLoad = import(new URL(`${path}?v=${GAME_VERSION}`, location.href).href);
+  return transportLoad;
 }
 
 function loadTurnstile() {
@@ -806,8 +808,9 @@ async function createOnlineRoom(roomName, options) {
   const generation = onlineGeneration;
   await onlineCleanup;
   onlineModuleLoad ||= import(new URL(`./online.mjs?v=${GAME_VERSION}`, location.href).href);
-  const [transport, helpers] = await Promise.all([loadTrystero(), onlineModuleLoad]);
-  turnProvider ||= helpers.createTurnProvider(window.FANGCUN_ONLINE_CONFIG || {}, { verify: verifyConnection });
+  const [transport, helpers] = await Promise.all([loadOnlineTransport(), onlineModuleLoad]);
+  onlineHelpers = helpers;
+  turnProvider ||= helpers.createTurnProvider({ transport: 'relay', ...(window.FANGCUN_ONLINE_CONFIG || {}) }, { verify: verifyConnection });
   return helpers.joinWithTurn({ joinRoom: transport.joinRoom, provider: turnProvider, roomName,
     options: { appId: ONLINE_APP_ID, ...options }, isCurrent: () => generation === onlineGeneration });
 }
@@ -878,6 +881,7 @@ function clearSavedSession() {
 }
 
 function acceptPublicState(state) {
+  if (!onlineHelpers?.validPublicState(state, Rules.CONFIG)) { onlineStatus('收到格式不符的對局資料，未更新棋盤。'); return false; }
   if (!state || state.rulesVersion !== RULES_VERSION || state.matchMode !== 'online') return false;
   if (net?.gameId && state.gameId !== net.gameId) return false;
   if (G?.gameId === state.gameId && Number(state.revision) < Number(G.revision)) return false;
@@ -1080,7 +1084,7 @@ async function connectMatchRoom(roomName, options) {
     pending.catch(() => { if (net === ctx && !ctx.failed) onlineStatus('對局訊息傳送失敗，請重新連線；尚未收到的動作不會算作已確認。'); });
     return pending;
   };
-  ctx.connectTimer = setTimeout(() => failMatchConnection(ctx, '等待資料連線逾時。尚未進入棋局，請確認對手仍在同一房間；免費中繼可能無法連通。可重新配對或建立新邀請房。'), 45000);
+  ctx.connectTimer = setTimeout(() => failMatchConnection(ctx, '等待對戰連線逾時。尚未進入棋局，請確認對手在同一房間且版本相同；也可能是資料中繼無法連通。可重新配對或建立新邀請房。'), 45000);
   onMessage((message, metadata) => {
     if (net !== ctx || ctx.failed) return;
     receiveOnlineMessage(message, metadata?.userId).catch(() => onlineStatus('對局訊息處理失敗，請保留本分頁並重新連線。'));
@@ -1166,7 +1170,12 @@ async function receiveOnlineMessage(message, sender) {
   if (message.type === 'state' && !net.host) {
     if (message.rulesVersion !== RULES_VERSION || message.gameId !== net.gameId) return;
     net.ready = true;
-    acceptPublicState(message.state);
+    if (!acceptPublicState(message.state)) {
+      net.ready = false;
+      onlineStatus('收到不符合本局格式的狀態，未更新棋盤。請重新連線。');
+      render();
+      return;
+    }
     if (G.phase === 'reveal' && net.secretTurn) onlineStatus('雙方已確認；等待主機請求技能揭露。', true);
     return;
   }
