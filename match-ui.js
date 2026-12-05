@@ -5,6 +5,27 @@ let matchFlow = null;
 let matchFlowLoad = null;
 let orderPreference = 'first';
 let chatOpener = null;
+let battleOpener = null;
+
+function openBattleDrawer(tab = 'preview') {
+  const dialog = $('#battleDrawer');
+  if (!dialog.open) {
+    const active = document.activeElement;
+    battleOpener = active?.id ? `#${active.id}` : active?.classList.contains('cell') ? `.cell[data-x="${active.dataset.x}"][data-y="${active.dataset.y}"]` : '#inspectTurn';
+  }
+  dialog.querySelectorAll('[data-battle-pane]').forEach(pane => { pane.hidden = pane.dataset.battlePane !== tab; });
+  dialog.querySelectorAll('[data-battle-tab]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.battleTab === tab)));
+  if (tab === 'preview') dialog.querySelectorAll('#publicRisk details').forEach(details => { details.open = true; });
+  if (tab === 'history') { $('#roundDetails').open = true; $('#battleDetails').open = true; }
+  if (!dialog.open) { dialog.showModal(); $('#battleDrawerTitle').focus({preventScroll:true}); }
+}
+
+function renderCompactInfo() {
+  const row = previewFocus(turnPreview), inspected = Rules.unitById(G, inspectedUnitId);
+  $('#compactRisk').textContent = row ? `${row.coord}${unitTypeName(row.type)}：依目前盤面預估剩 ${row.expectedHp} HP · ${row.liberties.length} 氣`
+    : Rules.onBoard(inspected) ? `${Rules.coord(inspected)}${unitTypeName(inspected.type)} · ${Rules.libertyPoints(G, Rules.group(G, inspected)).size} 氣；查看棋群`
+      : G.done ? '查看末盤棋群與條件' : '查看棋群、來傷與包圍條件';
+}
 async function ensureMatchFlow() {
   matchFlowLoad ||= import(new URL(`./match-flow.mjs?v=${GAME_VERSION}`, location.href).href);
   matchFlow = await matchFlowLoad;
@@ -44,6 +65,7 @@ function renderMatchExtras() {
   } else if ($('#openingDialog').open) $('#openingDialog').close();
   renderChat();
   renderPublicRisk();
+  renderCompactInfo();
 }
 
 function showPlayingStatus(ctx) {
