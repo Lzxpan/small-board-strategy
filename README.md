@@ -4,8 +4,9 @@
 
 ## 版本與遊戲
 
-- 版本：**v0.1.13／A-fix-D5**，規則協定 `fc-rules-6`、房間協定2；取消跨設備時間門檻與HTTP校時。公開中繼雙端驗收仍為NOT VERIFIED，部署結果以GitHub Pages工作流程為準。
-- 本輪修正與驗收：[不依賴跨設備時鐘的連線](docs/CLOCK_INDEPENDENT_QA_v0.1.13.md)。v0.1.12的歷史紀錄：[連線失敗復盤](docs/NETWORK_POSTMORTEM_v0.1.12.md)。
+- 版本：**v0.1.14／A-fix-D5**，規則協定 `fc-rules-6`、房間協定2；新增目前棋步的傷害來源與最後一氣說明，規則、數值及AI不變。
+- 本輪修正與驗收：[v0.1.14驗收報告](docs/RELEASE_QA_v0.1.14.md)。[下一批可讀性與再玩測試](docs/DECISION_PLAYTEST_v0.1.14.md)。公開站v0.1.13十局由使用者提供，本輪v0.1.14公開雙端仍待實測；部署結果以GitHub Pages工作流程為準。
+- 連線修正歷史：[v0.1.13取消校時門檻](docs/CLOCK_INDEPENDENT_QA_v0.1.13.md)、[v0.1.12失敗復盤](docs/NETWORK_POSTMORTEM_v0.1.12.md)。
 - 前一版的修正與重現紀錄：[v0.1.11邀請房握手驗收](docs/INVITE_HANDSHAKE_QA_v0.1.11.md)。該版公開雙端結果為NOT VERIFIED。
 - 公開測試網址：<https://lzxpan.github.io/small-board-strategy/>
 - 模式：**對戰電腦**、**網路雙人**。舊版儲存的本機雙人設定會自動轉為對戰電腦。
@@ -18,6 +19,8 @@
 每方每輪只確認一次：先預覽部署一枚棋、撤回將軍或略過佈陣，再暗選一項技能或不放。完成佈陣後預設為「本手不施放」，換棋步會重新檢查已選技能；唯一合格施放者可自動選定，救援目標由玩家點選。確認摘要會列出技能、座標與預計費用。對手先看到佈陣；雙方確認後才揭露技能並結算。新下或重派的棋本輪可連氣、攻擊和受攻擊，但不能施放技能或當技能目標。
 
 介面會自動選唯一合格施放者，**救援目標仍須明選**。手機選擇區可收合，確認列常駐；選施放者或目標時會帶回棋盤。棋上 HP 標籤顯示當前值，點棋或可讀棋格名稱提供完整 HP 上限。技能與撤回若使士氣跨過 75，確認前會說明全軍攻擊加成的變化。
+
+完成佈陣預覽後，即使不放技能，也能查看目前棋步的條件傷害。點棋選擇查看對象，青框標示預估對象、虛框標示攻擊來源；展開可見各來源分配、夾擊總加成及一次防禦扣除。同一區域列出氣位、可部署狀態及包圍計分條件，唯一氣位以「氣」標記。預估只依公開佈陣與你的技能，假設對手不放技能；後續佈陣／暗招仍可能改變死活與得分，不是最佳手推薦。
 
 結算先凍結合法技能、費用與戰力士氣，再同時治療、按治療後 HP 分配攻擊餘數，最後同時扣血。AI 使用共用實補量；同評分優先較低士氣支出，重派評估增加相鄰敵方部署壓力與下一輪支援。
 
@@ -65,6 +68,16 @@ npm test
 npm run replay:tactical
 npm run compare:morale
 ```
+
+v0.1.14新增驗收與私人素材：
+
+```sh
+npm run test:decision-browser -- /tmp/fangcun-v0114/browser
+node scripts/capture-decision-baseline.cjs /tmp/fangcun-v0114/before
+node scripts/make-decision-study.cjs /tmp/fangcun-v0114/private-study
+```
+
+私人素材只控制提示呈現，沒有公開快配A/B模式；生成截圖與測試題不代表已完成真人測試。環境預裝Playwright時沿用下方的`FANGCUN_TEST_NODE_MODULES`設定。
 
 v0.1.10可重跑的本地驗證：
 

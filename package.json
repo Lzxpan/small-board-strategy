@@ -1,6 +1,6 @@
 {
   "name": "small-board-strategy",
-  "version": "0.1.13",
+  "version": "0.1.14",
   "private": true,
   "scripts": {
     "test": "node --test test/*.test.cjs test/*.test.mjs",
@@ -15,7 +15,8 @@
     "test:v0110-browser": "node scripts/check-v0110-browser.cjs",
     "compare:opening": "node scripts/compare-opening-d5.cjs",
     "compare:initiative": "node scripts/compare-initiative.cjs",
-    "replay:opening": "node scripts/replay-opening-counterplay.cjs"
+    "replay:opening": "node scripts/replay-opening-counterplay.cjs",
+    "test:decision-browser": "node scripts/check-v0114-browser.cjs"
   },
   "devDependencies": {
     "esbuild": "0.28.2",

@@ -6,7 +6,7 @@
   if (root) root.FangcunRules = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   const CONFIG = freeze({
-    gameVersion: 'v0.1.13',
+    gameVersion: 'v0.1.14',
     networkVersion: 'fc-rules-6',
     profileId: 'A-fix-D5',
     boardSize: 7,
@@ -559,6 +559,75 @@
     const view = copyState(state), effects = prepareSkillEffects(view, intents);
     applyHealing(view, effects);
     return buildCombatSnapshot(view, effects);
+  }
+
+  // Explain only this public position and the acting player's selected intent.
+  // No opponent intent, secret draft or commitment is consulted or returned.
+  function analyzeTurnPreview(state, side, move, ownSkill = null) {
+    const base = publicSnapshot(state);
+    base.matchMode = normalizeMode(state.matchMode);
+    const view = projectMove(base, side, move);
+    if (!view) return null;
+    const intents = { [side]: ownSkill }, combat = combatSnapshot(view, intents);
+    const before = combatSnapshot(base, intents), chains = chainRecords(view);
+    const airById = new Map();
+    for (const chain of chains) {
+      const points = chain.libertyCoords.map(([x,y]) => ({ x,y,coord:pointLabel(x,y),legal:isLegalPlacement(view,chain.owner,x,y) }));
+      for (const id of chain.memberIds) airById.set(id,points);
+    }
+    const rows = view.units.filter(onBoard).map(unit => {
+      const healing = combat.healing.find(item=>item.targetId===unit.id)?.amount || 0;
+      const damage = combat.damage.get(unit.id) || 0;
+      const incoming = combat.incoming.get(unit.id) || 0;
+      const sources = [...(combat.attackShares.get(unit.id) || [])].map(([id,share])=>{
+        const source=unitById(view,id);
+        return {id,coord:coord(source),owner:source.owner,type:source.type,share};
+      }).sort((a,b)=>{const x=unitById(view,a.id),y=unitById(view,b.id);return x.y-y.y||x.x-y.x;});
+      return {id:unit.id,owner:unit.owner,type:unit.type,coord:coord(unit),x:unit.x,y:unit.y,
+        hp:unit.hp,maxHp:maxHp(unit),healing,damage,incoming,sources,
+        defense:defense(unit),skillDefense:combat.guards.get(unit.id)||0,
+        flankBonus:incoming>0?(combat.flankBonus.get(unit.id)||0):0,
+        damageBefore:before.damage.get(unit.id) ?? null,
+        expectedHp:Math.max(0,unit.hp+healing-damage),
+        liberties:airById.get(unit.id)||[],surroundScored:!!unit.scoredBy[other(unit.owner)],surround:null};
+    });
+    const rules=settingsFor(view),candidates=surroundCandidates(view),surroundIncome={white:0,black:0};
+    for (const player of SIDES) {
+      let remaining=rules.surroundMoraleCap;
+      const ordered=rules.surroundBeforeCombat?[...candidates[player]].sort((a,b)=>a.id-b.id):candidates[player];
+      for(const candidate of ordered){
+        const row=rows.find(item=>item.id===candidate.id);
+        if(!row)continue;
+        let reason='',award=0;
+        if(!rules.surroundBeforeCombat&&row.expectedHp===0)reason='predicted-death';
+        else if(candidate.scored)reason='already-scored';
+        else {award=Math.min(rules.surroundMoralePerUnit,remaining);remaining-=award;reason=award?'eligible':'cap';}
+        row.surround={side:player,award,reason,perUnit:rules.surroundMoralePerUnit,cap:rules.surroundMoraleCap};
+        surroundIncome[player]+=award;
+      }
+    }
+    const deployed=move.kind==='deploy'?boardUnitAt(view,Number(move.x),Number(move.y)):null;
+    return {side,units:rows,deployedId:deployed?.id||null,
+      opponentConfirmed:!!state.confirmations[other(side)],costs:{...combat.costs},moraleForAttack:{...combat.moraleForAttack},
+      surroundIncome,surroundBeforeCombat:rules.surroundBeforeCombat};
+  }
+
+  // A presentation is available only for a complete, internally consistent end.
+  // The existing victory functions supply the canonical winner and reason.
+  function resultPresentation(state) {
+    if(!state?.done||state.phase!=='done'||!state.result||typeof state.result.reason!=='string')return null;
+    if(!SIDES.every(side=>Number.isInteger(state.morale?.[side])&&state.morale[side]>=0&&state.morale[side]<=CONFIG.maxMorale))return null;
+    let expected=moraleWinner(state);
+    if(!expected.decided){
+      if(state.round!==CONFIG.roundLimit)return null;
+      const copy=copyState(state);finishAtRoundLimit(copy);expected=copy.result;
+    }
+    if(state.result.winner!==expected.winner||state.result.reason!==expected.reason)return null;
+    const settlement=state.lastSettlement;
+    if(!settlement||settlement.round!==state.round||!SIDES.every(side=>settlement.morale?.[side]?.final===state.morale[side]))return null;
+    return {gameId:state.gameId,revision:state.revision,round:state.round,winner:expected.winner,
+      title:expected.winner?(expected.winner==='white'?'白方獲勝':'黑方獲勝'):'平手',reason:expected.reason,
+      morale:{...state.morale}};
   }
 
   function buildCombatSnapshot(state, effects) {
@@ -1125,7 +1194,7 @@
     maxHp, attack, defense, configuredHeal, actualHealAmount, skillValue, levelStats,
     boardUnitAt, onBoard, neighbors, group, liberties, libertyPoints, isLegalPlacement,
     legalPlacements, listLegalMoves, validateMove, applyTurn, projectMove,
-    canUseSkill, listSkillChoices, combatSnapshot, resolveRound,
+    canUseSkill, listSkillChoices, combatSnapshot, resolveRound, analyzeTurnPreview, resultPresentation,
     publicSnapshot, totalLivingHp, moraleWinner, analyzeMovePreview, chooseAiTurn,
   };
 });

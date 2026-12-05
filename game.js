@@ -30,6 +30,7 @@ let onlineCleanup = Promise.resolve();
 let busy = false;
 let resolving = false;
 let inspectedUnitId = null;
+let turnPreview = null;
 let skillNotice = '';
 let roundFlow = [];
 let recentAiPlacement = null;
@@ -352,8 +353,11 @@ function renderBoard() {
   const inspectedMembers = Rules.onBoard(inspected) ? Rules.group(G, inspected) : [];
   const inspectedIds = new Set(inspectedMembers.map(unit => unit.id));
   const inspectedAir = inspectedMembers.length ? Rules.libertyPoints(G, inspectedMembers) : new Set();
-  const inspectedAirTags = new Map([...inspectedAir].map(point => [point, [...inspectedAir].indexOf(point) + 1]));
   const preview = visibleMove ? Rules.analyzeMovePreview(G, side, visibleMove) : null;
+  turnPreview = canSelect && visibleMove ? Rules.analyzeTurnPreview(G, side, visibleMove, draft.skillChosen ? draft.skill : null) : null;
+  const riskFocus = previewFocus(turnPreview);
+  const markedAir = riskFocus
+    ? new Set(riskFocus.liberties.map(point=>`${point.x},${point.y}`)) : inspectedAir;
   const previewAffectedIds = new Set(preview?.affectedUnitIds || []);
   const previewAffectedPoints = new Set(preview?.affectedPoints || []);
   const previewZeroIds = new Set(preview?.zeroAirUnitIds || []);
@@ -389,7 +393,9 @@ function renderBoard() {
       }
       if (unit && recentAiPlacement?.unitId === unit.id) cell.classList.add('ai-last-move');
       if (!unit && previewAffectedPoints.has(`${x},${y}`)) cell.classList.add('preview-affected-point');
-      if (!unit && inspectedAir.has(`${x},${y}`)) cell.classList.add('inspected-liberty');
+      if (!unit && !previewHere && markedAir.has(`${x},${y}`)) cell.classList.add('inspected-liberty');
+      if (riskFocus && (unit?.id===riskFocus.id || previewHere && turnPreview.deployedId===riskFocus.id)) cell.classList.add('damage-focus');
+      if (riskFocus?.sources.some(source=>source.id===unit?.id)) cell.classList.add('damage-source');
       if (unit) {
         const stone = document.createElement('span');
         stone.className = `stone ${unit.owner}${withdrawHere ? ' withdrawing' : ''}`;
@@ -425,12 +431,17 @@ function renderBoard() {
       if (unit) cell.setAttribute('aria-label', `${coord}，${sideName(unit.owner)}${unitTypeName(unit.type)}，HP ${unit.hp}/${Rules.maxHp(unit)}，${unit.enteredRound >= G.round ? '本輪新棋' : '舊棋'}${highlighted.has(unit.id) ? draft.skillStage === 'target' ? `，可救援，實補 ${Rules.actualHealAmount(Rules.unitById(projectedState(), draft.actorId), unit)}` : '，可施放' : ''}`);
       if (previewHere) cell.setAttribute('aria-label', `${coord}，預覽${unitTypeName(visibleMove.unitType)}，本輪新棋，尚未確認`);
       cell.setAttribute('aria-selected', String(!!previewHere || !!unit && (unit.id === draft.skill?.actorId || unit.id === draft.skill?.targetId || inspectedIds.has(unit.id))));
-      if (!unit && inspectedAir.has(`${x},${y}`)) {
+      if (!unit && !previewHere && markedAir.has(`${x},${y}`)) {
         const airTag = document.createElement('span');
         airTag.className = 'liberty-tag';
-        airTag.textContent = String(inspectedAirTags.get(`${x},${y}`));
+        airTag.textContent = markedAir.size===1 ? '氣' : String([...markedAir].indexOf(`${x},${y}`)+1);
+        if(markedAir.size===1)cell.classList.add('last-liberty');
+        cell.setAttribute('aria-label',cell.getAttribute('aria-label')+`，${turnPreview?'預覽':'目前'}${markedAir.size===1?'唯一氣位':'共用氣位'}`);
         cell.append(airTag);
       }
+      if(cell.classList.contains('damage-focus'))cell.setAttribute('aria-label',cell.getAttribute('aria-label')+`，本手預估來傷 ${riskFocus.damage}，HP ${riskFocus.expectedHp}，不含對手暗招`);
+      const source=riskFocus?.sources.find(item=>item.id===unit?.id);
+      if(source)cell.setAttribute('aria-label',cell.getAttribute('aria-label')+`，預估攻擊來源，分配 ${source.share}`);
       if (unit && recentAiPlacement?.unitId === unit.id) cell.setAttribute('aria-label', cell.getAttribute('aria-label') + `，電腦第 ${recentAiPlacement.round} 輪新落子`);
       else if (unit && previewAffectedIds.has(unit.id)) cell.setAttribute('aria-label', cell.getAttribute('aria-label') + '，佈陣預覽受影響棋子');
       cell.disabled = false;
@@ -450,7 +461,7 @@ function renderBoardInsights(side, inspected, members, liberties, preview) {
       return `${String.fromCharCode(65 + x)}${y + 1}`;
     });
     const ownerLabel = sideName(inspected.owner);
-    sections.push(`<section class="insight-block"><div><b>棋群檢視</b><button id="clearInspection" class="inline-button">關閉</button></div><p>${ownerLabel}${Rules.unitName(inspected)} ${Rules.coord(inspected)}：HP ${inspected.hp}/${Rules.maxHp(inspected)}，基礎攻 ${Rules.attack(inspected)}／防 ${Rules.defense(inspected)}；${inspected.enteredRound >= G.round ? '本輪新棋' : '舊棋'}。</p><p>${members.length} 枚正交相連棋，共用 ${liberties.size} 氣${liberties.size === 1 ? '（只剩 1 氣）' : ''}。</p><small>共用氣位置：${airNames.length ? airNames.join('、') : '無；棋群已無氣'}。對角不相連，棋盤外不計氣。</small></section>`);
+    sections.push(`<section class="insight-block"><div><b>棋群檢視${preview?'（佈陣前）':''}</b><button id="clearInspection" class="inline-button">關閉</button></div><p>${ownerLabel}${Rules.unitName(inspected)} ${Rules.coord(inspected)}：HP ${inspected.hp}/${Rules.maxHp(inspected)}，基礎攻 ${Rules.attack(inspected)}／防 ${Rules.defense(inspected)}；${inspected.enteredRound >= G.round ? '本輪新棋' : '舊棋'}。</p><p>${members.length} 枚正交相連棋，共用 ${liberties.size} 氣${liberties.size === 1 ? '（只剩 1 氣）' : ''}。</p><small>共用氣位置：${airNames.length ? airNames.join('、') : '無；棋群已無氣'}。對角不相連，棋盤外不計氣。</small></section>`);
   } else if (inspectedUnitId !== null && (!inspected || !Rules.onBoard(inspected))) {
     inspectedUnitId = null;
   }
@@ -778,13 +789,20 @@ function render() {
 }
 
 function showResult() {
-  if (!G.done || $('#result').open) return;
-  $('#resultTitle').textContent = G.result.winner ? `${sideName(G.result.winner)}獲勝` : '平手';
-  renderTurningPoints();
-  $('#resultText').textContent = G.result.reason;
-  $('#resultText').textContent += ` 第 ${G.round} 輪，白方 ${G.morale.white}／黑方 ${G.morale.black} 士氣。`;
+  if (!G.done) return;
+  const presentation=Rules.resultPresentation(G);
+  $('#resultTitle').textContent = presentation?.title || '結果核對中';
+  const resultKey=presentation?JSON.stringify(presentation):'pending';
+  if(presentation){
+    if(!$('#result').open||$('#result').dataset.resultKey!==resultKey)renderTurningPoints();
+  }else $('#resultTurningPoints').replaceChildren();
+  $('#result').dataset.resultKey=resultKey;
+  $('#resultText').textContent = presentation
+    ? `${presentation.reason} 第 ${presentation.round} 輪，白方 ${presentation.morale.white}／黑方 ${presentation.morale.black} 士氣。`
+    : '終局資料尚未一致，暫不宣布勝方。請保留本頁並重新連線核對；目前棋盤與戰報仍可檢視。';
   $('#resultRestart').textContent = isOnline() ? '重新快速配對' : '再與電腦對戰';
-  $('#result').showModal();
+  $('#resultRestart').disabled=!presentation;
+  if(!$('#result').open)$('#result').showModal();
 }
 
 function resetDraft() { draft = emptyDraft(); skillNotice = ''; }
@@ -1040,6 +1058,13 @@ function acceptPublicState(state) {
   if (!state || state.rulesVersion !== RULES_VERSION || state.profile !== NETWORK_PROFILE || state.matchMode !== 'online') return false;
   if (net?.gameId && state.gameId !== net.gameId) return false;
   if (G?.gameId === state.gameId && Number(state.revision) < Number(G.revision)) return false;
+  if(state.done&&!Rules.resultPresentation(state)){
+    onlineStatus('收到不一致的終局資料，未更新棋盤或宣布勝方；請保留本頁重新連線核對。',false,'verifying');return false;
+  }
+  if(G?.gameId===state.gameId&&Rules.resultPresentation(G)
+    &&JSON.stringify(Rules.publicSnapshot(G))!==JSON.stringify(Rules.publicSnapshot(state))){
+    onlineStatus('已確認的終局已保留，忽略衝突或晚到的對局資料。',false,'verifying');return false;
+  }
   const previousDraft = draft;
   const previousRound = G?.round;
   const previousMorale = G?.morale ? { ...G.morale } : null;

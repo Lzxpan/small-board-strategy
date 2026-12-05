@@ -357,6 +357,18 @@ button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visi
 .cell-coordinate{position:absolute;left:1px;top:0;z-index:6;font:700 11px/1.2 ui-monospace,monospace;color:#17251c;background:#e2ce9dd9;border-radius:2px;padding:1px;pointer-events:none}
 .cell.has-unit .cell-coordinate{display:none}.cell.has-unit:is(:hover,:focus-visible,.caster-eligible,.skill-target,.caster-selected,.target-selected,.chain-inspected) .cell-coordinate{display:block}
 .public-risk{padding:10px;border:1px solid #9ba876;border-radius:8px;color:#edf4d7;background:#27352c;font-size:14px;line-height:1.6}
+.public-risk h3{font-size:16px;margin:0 0 6px;color:#e7ffd0}
+.public-risk p{margin:7px 0;font-size:14px;line-height:1.6;overflow-wrap:anywhere}
+.public-risk small{display:block;font-size:13px;line-height:1.6;color:#d1ddd3;margin-top:9px}
+.public-risk details{border-top:1px solid #81906b;margin-top:8px}
+.public-risk summary{min-height:44px;display:flex;align-items:center;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.public-risk ul{padding-left:20px;margin:4px 0}
+.public-risk .risk-danger{border-left:3px solid #ffb592;padding-left:8px;color:#ffe0ca}
+.public-risk .risk-change,.public-risk .risk-liberties{color:#e1f5c3}
+.cell.damage-source .stone{outline:2px dashed #ffdf98;outline-offset:3px}
+.cell.damage-focus .stone{outline:3px solid #82e5e4;outline-offset:3px}
+.cell.last-liberty{box-shadow:inset 0 0 0 3px #f9df77}
+.cell.last-liberty .liberty-tag{width:22px;height:22px;font-size:13px;background:#283c26;color:#fff2a6;border-color:#fff2a6}
 #openingDialog{width:min(520px,calc(100vw - 24px));max-width:520px;max-height:calc(100dvh - 24px);overflow:auto}
 #openingDialog .online-actions{flex-wrap:wrap;gap:8px}
 [data-order-preference][aria-pressed="true"]{outline:2px solid var(--lime);background:#314631;color:#f4ffdf}
