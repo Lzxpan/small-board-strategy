@@ -13,6 +13,7 @@ export async function createLocalRelay(transform = event => [event], { requireAu
   await new Promise(resolve => server.once('listening', resolve));
   const clients = new Map(), published = [], acceptedIds = new Set();
   let duplicateCount = 0;
+  let mutedPresencePub = null;
   let authCount = 0, rejectRemaining = 0, closeRemaining = 0, closedSubscriptions = 0, dropDataRemaining=0, droppedDataCount=0, closeReason = 'rate-limited: retry subscription';
   const url = `ws://127.0.0.1:${server.address().port}`;
   const broadcast = event => {
@@ -52,11 +53,14 @@ export async function createLocalRelay(transform = event => [event], { requireAu
         published.push(id);
         socket.send(JSON.stringify(['OK', id.id, true, '']));
         if(id.kind===20015&&dropDataRemaining>0){dropDataRemaining--;droppedDataCount++;return;}
+        // Isolated heartbeat-loss test: still deliver the later signed leave.
+        if(id.kind===20014&&id.pubkey===mutedPresencePub&&!JSON.parse(JSON.parse(id.content).body).leaving)return;
         transform(id).forEach(broadcast);
       }
     });
   });
-  return { url, published, broadcast, get authCount() { return authCount; },get duplicateCount(){return duplicateCount;},
+  return { url, published, broadcast, disconnectClients(){ for (const socket of clients.keys()) socket.terminate(); }, get authCount() { return authCount; },get duplicateCount(){return duplicateCount;},
+    mutePresenceFrom(pub){mutedPresencePub=pub;},
     dropNextData(count=1){dropDataRemaining=count;},get droppedDataCount(){return droppedDataCount;},
     get closedSubscriptions() { return closedSubscriptions; },
     closeNextSubscription(count = 1, reason = 'rate-limited: retry subscription') { closeRemaining = count; closeReason = reason; },

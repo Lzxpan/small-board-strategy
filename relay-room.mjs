@@ -97,14 +97,20 @@ export function joinRoom(options, roomName) {
     if (!state) return;
     state.listeners.forEach(fn => fn());
   }
-  function removePeer(pub) {
+  function removePeer(pub, reason = 'heartbeat-expired') {
     const peer = peers.get(pub);
-    if (!peer?.connected) return;
+    if (!peer) return;
+    // A verified leave can arrive after heartbeat expiry. Upgrade the evidence
+    // once, without making that peer connected again or resetting sequences.
+    if (!peer.connected && (reason !== 'room-left' || peer.departureReason === 'room-left')) return;
     // Retain sequence counters and the last signed presence revision. Delayed
     // relay events must not resurrect a departed peer or replay old messages.
     peer.connected = false;
+    peer.departureReason = reason;
     states.forEach((state, name) => { if (state.records[pub]) { delete state.records[pub]; fireState(name); } });
-    leaveListeners.forEach(fn => fn({ userId: pub }));
+    // This is local metadata, not a wire/protocol change. Only a verified,
+    // increasing presence revision may supply the explicit room-left reason.
+    leaveListeners.forEach(fn => fn({ userId: pub, reason }));
   }
   async function requestLiveProof(pub, candidateNonce) {
     const now=performance.now();let proof=proofs.get(pub);
@@ -135,7 +141,7 @@ export function joinRoom(options, roomName) {
     if (typeof body.nonce !== 'string' || !body.nonce || body.nonce.length > 64
       || !Number.isSafeInteger(body.revision) || body.revision<1 || !body.states || typeof body.states !== 'object') return;
     if(retiredNonces.get(value.pubkey)?.has(body.nonce))return;
-    if (body.leaving) { if (old?.nonce === body.nonce && body.revision>old.revision) { old.revision = body.revision; removePeer(value.pubkey); } return; }
+    if (body.leaving) { if (old?.nonce === body.nonce && body.revision>old.revision) { old.revision = body.revision; removePeer(value.pubkey, 'room-left'); } return; }
     if(body.probe?.target===self.pub&&body.probe.epoch===nonce&&typeof body.probe.token==='string'&&body.probe.token.length<=64){
       const key=value.pubkey+':'+body.probe.token,at=proofReplies.get(key),now=performance.now();
       if(at==null||now-at>=300){
@@ -163,7 +169,7 @@ export function joinRoom(options, roomName) {
     if (old && freshEpoch) for (const [id, message] of pending) if (message.pub === value.pubkey) {
       pending.delete(id); message.reject(new Error('對手已重建連線。'));
     }
-    peer.lastSeen = performance.now(); peer.revision = body.revision; peer.states = body.states; peer.connected = true;
+    peer.lastSeen = performance.now(); peer.revision = body.revision; peer.states = body.states; peer.connected = true; peer.departureReason = null;
     peers.set(value.pubkey, peer);
     if (peers.size > 256) {
       const oldest = [...peers].filter(([, item]) => !item.connected).sort((a, b) => a[1].lastSeen - b[1].lastSeen)[0];

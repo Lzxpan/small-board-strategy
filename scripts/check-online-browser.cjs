@@ -159,7 +159,7 @@ async function main() {
     assert.equal(values[0], values[1]);
   };
   const confirmSkip = async p => {
-    await p.locator('[data-move-selection="skip"]').click();
+    if(!await p.locator('[data-choice-panel="move"]').evaluate(el=>el.open))await p.locator('[data-choice-panel="move"] > summary').click(); await p.locator('[data-move-selection="skip"]').click();
     await p.locator('#confirmTurn').dblclick();
   };
   try {
@@ -188,7 +188,7 @@ async function main() {
     await sameState(a, b);
     console.error('PASS: baseline combat synchronized');
     // Black's committed skill survives a refresh without being revealed to white.
-    await b.locator('[data-move-selection="skip"]').click();
+    if(!await b.locator('[data-choice-panel="move"]').evaluate(el=>el.open))await b.locator('[data-choice-panel="move"] > summary').click(); await b.locator('[data-move-selection="skip"]').click();
     await b.locator('[data-skill-choice="guard"]').click();
     await b.locator('#confirmTurn').click();
     await a.waitForFunction(() => !!G.confirmations.black, null, { timeout });
@@ -196,7 +196,7 @@ async function main() {
     await b.reload();
     await Promise.all([ready(a), ready(b)]);
     assert.equal(await b.evaluate(() => net.secretTurn?.skill?.skill), 'guard');
-    await a.locator('[data-move-selection="skip"]').click();
+    if(!await a.locator('[data-choice-panel="move"]').evaluate(el=>el.open))await a.locator('[data-choice-panel="move"] > summary').click(); await a.locator('[data-move-selection="skip"]').click();
     await a.locator('[data-skill-choice="charge"]').click();
     await a.locator('#confirmTurn').click();
     await Promise.all([a, b].map(p => p.waitForFunction(() => G.round === 3, null, { timeout })));
@@ -218,6 +218,12 @@ async function main() {
     assert.equal(final.actions, turns);
     reports.push({ scenario: 'same-profile-invite-full-game', passed: true, baselineHp: hp, turns, final });
     console.error('PASS: complete invitation game');
+    const previousGameId=await a.evaluate(()=>G.gameId);
+    await Promise.all([a.locator('#resultRestart').click(),b.locator('#resultRestart').click()]);
+    await Promise.all([ready(a),ready(b)]);await sameState(a,b);
+    const restart=await a.evaluate(()=>({gameId:G.gameId,round:G.round,morale:G.morale,units:G.units.length,mode:G.matchMode}));
+    assert.notEqual(restart.gameId,previousGameId);assert.deepEqual({round:restart.round,morale:restart.morale,units:restart.units,mode:restart.mode},{round:1,morale:{white:50,black:50},units:0,mode:'online'});
+    reports.push({scenario:'terminal-rematch-new-game-empty-50-online',passed:true,restart});
     await shared.close();
 
     // Independent contexts use the same queue, then must both reach one private game.

@@ -121,3 +121,27 @@ test('leaving the discovery queue removes its public slot without any action cha
   await departed;
   assert.equal(rightState.getAll()[setup.ids[0].userId], undefined);
 });
+
+test('authenticated room leave carries a distinct local reason; stale leave cannot impersonate an exit', async t => {
+  const setup = await pair(t);
+  const departure = timeout(new Promise(resolve => setup.right.onUserLeave(resolve)));
+  await setup.left.leave();
+  assert.deepEqual(await departure, {userId:setup.ids[0].userId,reason:'room-left'});
+});
+
+test('lost presence uses neutral heartbeat-expired, not an asserted active departure', async t => {
+  let muted;
+  const setup = await pair(t,event => event.pubkey===muted ? [] : [event]);
+  muted=setup.ids[0].userId;
+  const departure = new Promise((resolve,reject)=>{
+    const timer=setTimeout(()=>reject(new Error('heartbeat did not expire')),21000);
+    setup.right.onUserLeave(value=>{clearTimeout(timer);resolve(value)});
+  });
+  assert.deepEqual(await departure,{userId:muted,reason:'heartbeat-expired'});
+  // A later signed leave is stronger evidence, even after the peer was marked
+  // disconnected. It must neither resurrect the peer nor replay old DATA.
+  muted=null;
+  const lateLeave=timeout(new Promise(resolve=>setup.right.onUserLeave(resolve)));
+  await setup.left.leave();
+  assert.deepEqual(await lateLeave,{userId:setup.ids[0].userId,reason:'room-left'});
+});

@@ -8,7 +8,7 @@ const cell=(p,c)=>p.locator('.cell[aria-label^="'+c+'"]').first();
 async function fixture(p,{units=[],morale=50,round=6,blackConfirmed=false}={}){
   await p.evaluate(options=>{
     if(aiTimer)clearTimeout(aiTimer);aiTimer=null;aiTimerKey=null;aiRunKeys=new Set();
-    busy=false;net=null;startGame('vs-ai');
+    for(const dialog of document.querySelectorAll('dialog[open]'))dialog.close();busy=false;net=null;startGame('vs-ai');
     G=Rules.createState({round:options.round,first:options.blackConfirmed?'black':'white',morale:{white:options.morale,black:50}});
     for(const u of options.units)Rules.addUnit(G,u.owner,u.type,u.cell.charCodeAt(0)-65,Number(u.cell.slice(1))-1,{...u,enteredRound:u.enteredRound??options.round-1});
     if(options.blackConfirmed){Rules.applyTurn(G,'black',{kind:'skip'},{actionId:'fixture-black'});roundSecrets.black={skill:null};}
@@ -32,7 +32,7 @@ async function main(){
     actionTop:document.querySelector('.action-box').getBoundingClientRect().y,boardTop:document.querySelector('.board-panel').getBoundingClientRect().y,
     minCell:Math.min(...[...document.querySelectorAll('.cell')].map(el=>el.getBoundingClientRect().width))}));
    layout.push({...measure,height});assert.ok(measure.scroll<=width+1,'no horizontal overflow at '+width);
-   assert.ok(measure.dock.y>=0&&measure.dock.bottom<=height,'confirmation always visible');
+   await p.locator('#confirmTurn').scrollIntoViewIfNeeded();const reachable=await p.locator('#confirmTurn').boundingBox();assert.ok(reachable.y>=0&&reachable.y+reachable.height<=height,'confirmation reachable without covering board');await p.evaluate(()=>scrollTo(0,0));
    assert.ok(measure.minCell>=43.9,'44px board targets at '+width);
    if(width>900){assert.ok(Math.abs(measure.actionTop-measure.boardTop)<2,'desktop top alignment');assert.ok(measure.board.y+measure.board.height<=height,'full desktop board in initial viewport');}
    assert.equal(await p.locator('#confirmTurn').isDisabled(),true);
@@ -53,7 +53,7 @@ async function main(){
    const units=[u('white','shield','A1',14),u('black','shield','C1',14),u('black','shield','B2',14)];
    if(withSkill)units.push(u('white','shield','D4',14),u('black','shield','D5',14));
    await fixture(p,{round:3,units});await cell(p,'A1').click();
-   assert.match(await p.locator('#boardInsights').innerText(),/2 氣/);
+   await p.locator('#inspectTurn').click();assert.match(await p.locator('#boardInsights').innerText(),/2 氣/);await p.locator('#closeBattleDrawer').click();
    await cell(p,'B1').click();
    if(withSkill){await p.locator('[data-skill-choice="guard"]').click();await cell(p,'D4').click();}
    await p.locator('#confirmTurn').dblclick();
@@ -67,10 +67,10 @@ async function main(){
   for(const hp of [14,1]){
    await fixture(p,{units:[u('black','shield','A1',hp),u('white','shield','A2',14)]});
    const before=await p.evaluate(()=>JSON.stringify(G));await cell(p,'B1').click();
-   assert.match(await p.locator('#boardInsights').innerText(),/1→0 氣/);
+   await p.locator('#inspectTurn').click();assert.match(await p.locator('#boardInsights').innerText(),/1→0 氣/);
    assert.match(await p.locator('#boardInsights').innerText(),/可能 \+5/);
    assert.equal(await p.evaluate(()=>JSON.stringify(G)),before);
-   await p.locator('#cancelMovePreview').click();assert.equal(await p.evaluate(()=>JSON.stringify(G)),before);
+   await p.locator('#cancelMovePreview').click();assert.equal(await p.evaluate(()=>JSON.stringify(G)),before);await p.locator('#closeBattleDrawer').click();
    await cell(p,'B1').click();await p.locator('#confirmTurn').dblclick();
    await p.waitForFunction(()=>G.round>=7||G.done,null,{timeout});
    assert.equal(await p.evaluate(()=>G.lastSettlement.morale.white.surround),hp===14?5:0);
@@ -100,7 +100,7 @@ async function main(){
   assert.match(await p.locator('#actionContent').innerText(),/尚未完成的技能選擇已取消/);
   await p.locator('[data-skill-choice="heal"]').click();
   await cell(p,'C4').click();
-  await p.locator('#cancelMovePreview').click();assert.equal(await p.evaluate(()=>draft.skill),null);assert.equal(await p.locator('#confirmTurn').isDisabled(),true);
+  await p.locator('#inspectTurn').click();await p.locator('#cancelMovePreview').click();await p.locator('#closeBattleDrawer').click();assert.equal(await p.evaluate(()=>draft.skill),null);assert.equal(await p.locator('#confirmTurn').isDisabled(),true);
   assert.match(await p.locator('#boardTask').innerText(),/相關技能選擇一併取消/);
   checks.push({case:'all casters highlight, new entrants rejected, unique caster auto-select, healing targets always explicit, change/cancel',passed:true});
   for(const morale of [75,79]){

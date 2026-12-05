@@ -6,7 +6,7 @@
   if (root) root.FangcunRules = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   const CONFIG = freeze({
-    gameVersion: 'v0.1.14',
+    gameVersion: 'v0.1.15',
     networkVersion: 'fc-rules-6',
     profileId: 'A-fix-D5',
     boardSize: 7,

@@ -32,11 +32,12 @@ let resolving = false;
 let inspectedUnitId = null;
 let turnPreview = null;
 let skillNotice = '';
+let placementFeedback = null;
 let roundFlow = [];
 let recentAiPlacement = null;
 let lastSubmitted = null;
 let resultDismissed = false;
-let choicePanels = { move: true, skill: false };
+let choicePanels = { move: false, skill: false };
 let boardFocus = { x: 3, y: 3 };
 let connectionPhase = 'idle';
 let connectionMessage = '選擇配對方式。';
@@ -96,12 +97,13 @@ function startGame(mode = 'vs-ai', gameId = null) {
   G = Rules.createState({ mode: matchMode, gameId });
   inspectedUnitId = null;
   skillNotice = '';
+  placementFeedback = null;
   roundFlow = [];
   recentAiPlacement = null;
   resolving = false;
   lastSubmitted = null;
   resultDismissed = false;
-  choicePanels = { move: true, skill: false };
+  choicePanels = { move: false, skill: false };
   G.log.unshift(`第 01 輪 · 對局開始，白方先手。`);
   draft = emptyDraft();
   roundSecrets = { white: null, black: null };
@@ -274,6 +276,7 @@ function focusSkillChoices() {
 function setDraftMove(move) {
   const preview = Rules.projectMove(G, currentSide(), move);
   if (!preview) return;
+  placementFeedback = null;
   const interruptedSkill = !!draft.skillStage && !draft.skillChosen;
   draft.move = move;
   if (!draft.skill) draft.skillChosen = true;
@@ -332,7 +335,11 @@ function handleCellClick(x, y) {
     return;
   }
   if (draft.selection !== 'deploy' || unit) return;
-  if (!Rules.isLegalPlacement(G, side, x, y)) { skillNotice = '這裡不能部署：新棋所屬棋群至少需要一氣。'; render(); return; }
+  if (!Rules.isLegalPlacement(G, side, x, y)) {
+    placementFeedback = {x,y,gameId:G.gameId,round:G.round,revision:G.revision,text:`${String.fromCharCode(65+x)}${y+1} 無氣，請選有氣的格。${draft.move ? '原本的佈陣預覽保留，尚未送出。' : ''}`};
+    render();
+    return;
+  }
   const move = { kind: 'deploy', unitType: draft.unitType, x, y };
   if (draft.unitId !== null) move.unitId = draft.unitId;
   setDraftMove(move);
@@ -346,6 +353,9 @@ function eligibleSkillTargets(side = currentSide()) {
 }
 
 function renderBoard() {
+  if (placementFeedback && (placementFeedback.gameId !== G.gameId || placementFeedback.round !== G.round || placementFeedback.revision !== G.revision || !canAct() || draft.selection !== 'deploy' || draft.skillStage)) placementFeedback = null;
+  $('#placementFeedback').hidden = !placementFeedback;
+  $('#placementFeedback').textContent = placementFeedback?.text || '';
   boardEl.replaceChildren();
   const side = currentSide(), canSelect = canAct(side), highlighted = eligibleSkillTargets(side);
   const visibleMove = draft.move;
@@ -368,6 +378,14 @@ function renderBoard() {
       cell.setAttribute('role', 'gridcell');
       const coord = `${String.fromCharCode(65 + x)}${y + 1}`;
       cell.setAttribute('aria-label', coord);
+      if (placementFeedback?.x === x && placementFeedback?.y === y) {
+        cell.classList.add('placement-blocked');
+        cell.setAttribute('aria-describedby', 'placementFeedback');
+        cell.setAttribute('aria-invalid', 'true');
+        const mark = document.createElement('span');
+        mark.className = 'blocked-tag'; mark.textContent = '禁'; mark.setAttribute('aria-hidden', 'true');
+        cell.append(mark);
+      }
       cell.dataset.x = x;
       cell.dataset.y = y;
       cell.tabIndex = x === boardFocus.x && y === boardFocus.y ? 0 : -1;
@@ -583,13 +601,14 @@ function actionContent(side) {
       : draft.skillChosen ? `已選：${skillText}。確認前仍可修改。` : '選技能後直接選施放者；只有一枚合格舊棋時會自動選中。';
   const awaitingSkill = !moveValid ? '<p class="action-help">先選擇一項佈陣，技能選項會依預覽盤面更新。</p>' : '';
   return `<div class="turn-choice">
-    <details class="turn-block" data-choice-panel="move" ${choicePanels.move ? 'open' : ''}><summary class="turn-block-head"><b>1. 佈陣</b><span>${selectedMoveSummary()}</span></summary>
+    <div class="deployment-controls"><div class="unit-options">${typeOptions}</div>
+    <details class="turn-block more-move" data-choice-panel="move" ${choicePanels.move ? 'open' : ''}><summary class="turn-block-head"><b>其他佈陣</b><span class="sr-only">${selectedMoveSummary()}</span></summary>
       <div class="action-grid move-options">
         ${moveOptionButton('deploy', '部署棋子', '新募或重派一枚')}
         ${moveOptionButton('withdraw', '撤回將軍', canWithdraw ? `己方士氣 −${gameRules.withdrawalCost}` : `需要在場且士氣 ≥${gameRules.withdrawalCost + gameRules.minimumMorale}`, !canWithdraw)}
         ${moveOptionButton('skip', '略過佈陣', '技能預設不施放')}
-      </div>${typeOptions}
-    </details>
+      </div>
+    </details></div>
     <details class="turn-block" data-choice-panel="skill" ${choicePanels.skill ? 'open' : ''}><summary class="turn-block-head"><b>2. 暗選技能</b><span>${skillText}</span></summary>${awaitingSkill}
       <div class="skill-picks">
         ${skillButton('charge', `破陣突刺 · ${gameRules.skills.charge.cost}`, '槍兵攻擊 +3；未接敵可預選')}
@@ -614,6 +633,20 @@ function turnSummary(move, skill, state = G, side = isOnline() ? net?.color : 'w
   const config = Rules.settingsFor(state).skills[skill.skill];
   if (!config) return action;
   return `${action}；${coordForId(state, skill.actorId)} ${config.name}${skill.targetId ? ` → ${coordForId(state, skill.targetId)}` : ''}；預計 −${config.cost}${skill.skill === 'heal' ? '' : '，結算無接敵則不收費'}；費後士氣 ${state.morale[Rules.unitById(state,skill.actorId)?.owner || currentSide(state)]-config.cost}${skill.skill==='heal' ? `；實補 ${Rules.actualHealAmount(Rules.unitById(state,skill.actorId),Rules.unitById(state,skill.targetId))} HP` : '（若發動）'}`;
+}
+
+function matchWaitingPresentation() {
+  if (!isOnline() || !net || G.done) return null;
+  if (net.peerDeparture === 'room-left') return { stage:'left', label:'對手已離開', text:'對手已離開房間；已確認棋步保留，不會自動判負。可等待恢復或離開本局／回大廳。' };
+  if (net.restoring && !net.ready) return { stage:'recovering', label:'正在恢復連線', text:'正在恢復連線，核對原局與已確認棋步；草稿及技能承諾保留，暫不需重新送出。可離開本局／回大廳。' };
+  if (['retrying','disconnected'].includes(connectionPhase)) return { stage:'recovering', label:'正在恢復連線', text:connectionPhase === 'disconnected'
+    ? `正在恢復連線：暫時收不到對手，${net.recoveryWindowElapsed ? '已等待 30 秒，本局仍保留' : '保留已確認棋步，等待 30 秒恢復'}；不會自動判負，可離開本局／回大廳。`
+    : '正在恢復連線；已確認棋步保留，訊息繼續重試，暫不需操作。可離開本局／回大廳。' };
+  if (net.outbox) return { stage:'acknowledging', label:'等待確認', text:'本手已送出，等待確認；不可更改，技能仍未公開。' };
+  if (!net.ready || openingPending()) return { stage:'connecting', label:'核對連線中', text:connectionMessage };
+  if (G.phase === 'reveal') return { stage:'revealing', label:'核對技能中', text:'雙方已確認／核對技能；本手不可更改。' };
+  if (G.confirmations[net.color]) return { stage:'confirmed', label:'等待對手', text:'本手已確認，等待對手。' };
+  return null;
 }
 
 function renderTurnDock() {
@@ -643,6 +676,14 @@ function renderTurnDock() {
           : !draft.skillChosen ? '請完成技能選擇，或選「不放技能」。' : '選擇完成；確認前可修改。';
     enabled = moveValid && draft.skillChosen && (!draft.skill || Rules.canUseSkill(view, currentSide(), draft.skill));
   }
+  const waiting = matchWaitingPresentation();
+  if (waiting && !resolving) {
+    reason = waiting.text;
+    if (!active || busy) label = waiting.label;
+    // A recovery notice does not change readiness, confirmed actions, or drafts.
+    // Disable only through the existing canAct/outbox rules above.
+  }
+  $('#turnDock').dataset.waitingStage = waiting?.stage || (G.done ? 'done' : busy ? 'sending' : resolving ? 'resolving' : 'choosing');
   $('#turnSummary').textContent = summary;
   $('#confirmReason').textContent = reason;
   $('#confirmTurn').disabled = !enabled;
@@ -656,7 +697,7 @@ function renderTurnDock() {
       return `${Rules.coord(target)} ${target.hp}/${Rules.maxHp(target)}，可補 ${Rules.actualHealAmount(actor, target)}`;
     }).join('；');
   }
-  $('#boardTask').textContent = skillNotice || task;
+  $('#boardTask').textContent = waiting ? reason : skillNotice || task;
   const rules = Rules.settingsFor(G), warning = $('#moraleWarning');
   const withdrawal = moveValid && draft.move.kind === 'withdraw' ? rules.withdrawalCost : 0;
   const fee = moveValid && draft.skill ? rules.skills[draft.skill.skill].cost : 0;
@@ -778,13 +819,15 @@ function render() {
           : '每輪完成佈陣 A 與技能 B，再按一次「確認本手」。';
   renderBattleLog();
   renderMatchExtras();
-  if (isOnline() && (!net?.ready || openingPending() || net?.outbox)) $('#instructionLine').textContent = net?.outbox ? '本手已送出，等待確認；技能仍未公開。' : connectionMessage;
+  const waiting = matchWaitingPresentation();
+  if (waiting) $('#instructionLine').textContent = waiting.text;
   if ($('#result').open && !G.done) $('#result').close();
   if (G.done && !resultDismissed) showResult();
   if (focusCell && !document.querySelector('dialog[open]')) boardEl.querySelector(`[data-x="${focusCell.x}"][data-y="${focusCell.y}"]`)?.focus({ preventScroll: true });
   else if (focusSelector && !document.querySelector('dialog[open]')) {
     const restored = $(focusSelector); if (restored && !restored.disabled) restored.focus({ preventScroll:true });
   }
+  else if ($('#battleDrawer').open && focused && !focused.isConnected) $('#battleDrawerTitle').focus({preventScroll:true});
   persistSession();
 }
 
@@ -1121,6 +1164,8 @@ function handleHandshake(message, sender) {
   recordHandshake(net,'receive','hello','accepted','identity-and-game-verified',sender);
   net.failed = false;
   net.disconnectedAt = null;
+    net.peerDeparture = null;
+    net.recoveryWindowElapsed = false;
   if (net.disconnectTimer) clearTimeout(net.disconnectTimer);
   net.expectedPartner = null;
   matchConnected(net);
@@ -1277,6 +1322,8 @@ function onlineStatus(message, connected = false, phase = null) {
     if (index === at) item.setAttribute('aria-current', 'step'); else item.removeAttribute('aria-current');
   });
   updateConnectionDiagnostics();
+  // No board packet is needed to update a recovery notice in the battlefield.
+  if (G && isOnline()) renderTurnDock();
 }
 
 function resumeSession(session) {
@@ -1303,7 +1350,7 @@ async function connectMatchRoom(roomName, options) {
     gameId: options.gameId || G?.gameId || null, peerToken: options.peerToken || (options.host ? null : randomId()),
     expectedPartner: options.expectedPartner || null, ready: false, secretTurn: options.secretTurn || null,
     outbox: options.outbox || null, reveals: options.reveals || {}, revealRequestedRound: null,
-    disconnectedAt: null, disconnectTimer: null, aiHistory: [], waitingFor:'presence',
+    disconnectedAt: null, disconnectTimer: null, restoring:!!options.resume, aiHistory: [], waitingFor:'presence',
     lobby: options.lobby || null, failed: false, connectTimer: null, handshakeTimer: null, generation,
   };
   net = ctx;
@@ -1360,14 +1407,18 @@ async function connectMatchRoom(roomName, options) {
       persistSession();
     }
   }, { replay: true });
-  room.onUserLeave(({ userId }) => {
+  room.onUserLeave(({ userId, reason }) => {
     if (net !== ctx || ctx.failed) return;
     if (userId !== ctx.partnerId) return;
-    ctx.disconnectedAt = Date.now();
+    const alreadyDisconnected = !!ctx.disconnectedAt;
+    if (!alreadyDisconnected) ctx.disconnectedAt = Date.now();
+    ctx.peerDeparture = reason === 'room-left' ? 'room-left' : 'unavailable';
+    if (!alreadyDisconnected) ctx.recoveryWindowElapsed = false;
     ctx.ready = false;
-    onlineStatus('對手斷線，保留已確認棋步，等待 30 秒恢復；可選「離開本局／回大廳」。不會自動判負。', false, 'disconnected');
-    ctx.disconnectTimer = setTimeout(() => {
-      if (net === ctx && ctx.disconnectedAt) onlineStatus('已等待 30 秒，本局仍保留且不判負。可等待恢復，或選「離開本局／回大廳」。', false, 'disconnected');
+    recordConnectionEvent(ctx, {layer:'game',direction:'receive',type:'peer-departure',decision:'accepted',reason:ctx.peerDeparture});
+    onlineStatus(ctx.peerDeparture === 'room-left' ? '對手已離開房間；本局保留，不會自動判負。' : '暫時收不到對手，正在恢復連線；保留已確認棋步。', false, 'disconnected');
+    if (!alreadyDisconnected) ctx.disconnectTimer = setTimeout(() => {
+      if (net === ctx && ctx.disconnectedAt) { ctx.recoveryWindowElapsed = true; onlineStatus('已等待 30 秒，本局仍保留且不判負。可等待恢復，或選「離開本局／回大廳」。', false, 'disconnected'); }
     }, 30000);
     persistSession();
     render();
@@ -1426,7 +1477,7 @@ async function receiveOnlineMessage(message, sender) {
       if (!result || message.color !== (result.whiteSeat === 'guest' ? 'white' : 'black')) return;
       ctx.opening.result = result; ctx.color = message.color; ctx.matchPhase = 'playing';
     }
-    ctx.ready = true; ctx.failed = false; ctx.disconnectedAt = null;
+    ctx.ready = true; ctx.failed = false; ctx.disconnectedAt = null; ctx.peerDeparture = null; ctx.recoveryWindowElapsed = false;
     ctx.waitingFor = null;
     clearTimeout(ctx.disconnectTimer); matchConnected(ctx);
     if (!acceptPublicState(message.state)) { recordHandshake(ctx,'receive','welcome','rejected','public-state-rejected',sender); return; }
@@ -1450,6 +1501,8 @@ async function receiveOnlineMessage(message, sender) {
       return;
     }
     net.disconnectedAt = null;
+    net.peerDeparture = null;
+    net.recoveryWindowElapsed = false;
     clearTimeout(net.disconnectTimer);
     onlineStatus('連線正常，對局狀態已同步。', true);
     if (G.phase === 'reveal' && net.secretTurn) onlineStatus('雙方已確認；等待主機請求技能揭露。', true);
@@ -1464,7 +1517,8 @@ async function receiveOnlineMessage(message, sender) {
     if (net.outbox?.actionId === message.actionId) {
       net.outbox = null;
       net.secretTurn = null;
-      onlineStatus(`本手被主機拒絕：${message.reason || '規則不符'}。請重新選擇。`);
+      skillNotice = `本手被主機拒絕：${message.reason || '規則不符'}。請重新選擇。`;
+      onlineStatus(skillNotice);
       draft = net.rejectedDraft || emptyDraft();
       net.rejectedDraft = null;
       render();
@@ -1650,11 +1704,14 @@ function handleActionClick(event) {
     return;
   }
   if (button.dataset.close === 'rules') { $('#rules').close(); return; }
+  if (button.dataset.battleTab) { openBattleDrawer(button.dataset.battleTab); return; }
+  if (button.id === 'closeBattleDrawer') { $('#battleDrawer').close(); return; }
+  if (button.id === 'drawerRules') { $('#rules').showModal(); return; }
   if (button.dataset.close === 'onlineLobby') { leaveOnline(); return; }
   if (button.id === 'leaveOpening') { openOnlineLobby(); return; }
   if (button.id === 'leaveMatch') { openOnlineLobby(); return; }
   if (button.id === 'resultLobby') { openOnlineLobby(false); return; }
-  if (button.id === 'resultInspect') { resultDismissed = true; $('#result').close(); $('#roundDetails').open = true; return; }
+  if (button.id === 'resultInspect') { resultDismissed = true; $('#result').close(); openBattleDrawer('history'); return; }
   if (button.id === 'rulesBtn') { $('#rules').showModal(); return; }
   if (button.id === 'newGame') {
     if (isOnline()) { openOnlineLobby(); return; }
@@ -1693,9 +1750,13 @@ function handleActionClick(event) {
 async function copySkillCommitmentForTests() { return skillCommitment; }
 
 document.addEventListener('click', handleActionClick);
-if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => {
-  document.documentElement.style.setProperty('--turn-dock-space', `${$('#turnDock').offsetHeight + 24}px`);
-}).observe($('#turnDock'));
+// Move the existing status nodes, rather than cloning or creating another source
+// of game state. They continue to receive the normal render() updates.
+$('#currentForces').append($('#whiteNote'), $('#blackNote'));
+$('#battleDrawer').addEventListener('close', () => {
+  const opener = battleOpener ? $(battleOpener) : null;
+  (opener && !opener.disabled ? opener : $('#inspectTurn')).focus({preventScroll:true});
+});
 document.addEventListener('toggle', event => {
   if (event.target.isConnected && event.target.dataset?.choicePanel) choicePanels[event.target.dataset.choicePanel] = event.target.open;
 }, true);
@@ -1716,7 +1777,7 @@ $('#onlineLobby').addEventListener('cancel', () => leaveOnline(false));
 $('#connectionCheck').addEventListener('cancel', event => { event.preventDefault(); cancelConnectionCheck?.(); });
 $('#result').addEventListener('cancel', () => { resultDismissed = true; });
 for (const dialog of document.querySelectorAll('dialog')) dialog.addEventListener('close', () => {
-  const opener = dialog.id === 'rules' ? $('#rulesBtn') : dialog.id === 'onlineLobby' ? $('#leaveMatch').hidden ? $('#matchMode') : $('#leaveMatch') : null;
+  const opener = dialog.id === 'rules' ? $('#battleDrawer').open ? $('#drawerRules') : $('#rulesBtn') : dialog.id === 'onlineLobby' ? $('#leaveMatch').hidden ? $('#matchMode') : $('#leaveMatch') : null;
   opener?.focus({ preventScroll:true });
 });
 

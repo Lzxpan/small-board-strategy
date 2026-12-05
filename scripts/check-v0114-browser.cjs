@@ -14,7 +14,7 @@ async function fixture(p,state,{render=true}={}){
  await p.evaluate(({state,paint})=>{
   cleanupOnline();if(aiTimer)clearTimeout(aiTimer);
   for(const dialog of document.querySelectorAll('dialog[open]'))dialog.close();
-  G=Rules.copyState(state);draft=emptyDraft();inspectedUnitId=null;busy=false;resolving=false;lastSubmitted=null;roundFlow=[];resultDismissed=false;choicePanels={move:true,skill:false};
+  G=Rules.copyState(state);draft=emptyDraft();inspectedUnitId=null;if(typeof placementFeedback!=='undefined')placementFeedback=null;skillNotice='';busy=false;resolving=false;lastSubmitted=null;roundFlow=[];resultDismissed=false;choicePanels={move:false,skill:false};
   net={stage:'match',host:true,color:'white',ready:true,partnerId:'qa-peer',userId:'qa-self',gameId:G.gameId,matchPhase:'playing',chat:{messages:[],unread:0},send:async()=>{}};
   document.querySelector('#matchMode').value='online';if(paint)window.render();
  },{state,paint:render});
@@ -89,9 +89,10 @@ async function main(){
     const expected=R.analyzeTurnPreview(f.state,f.side,f.move,f.skill||null);
     assert.deepEqual(await p.evaluate(()=>turnPreview),expected);
     assert.equal(await p.evaluate(()=>JSON.stringify(Rules.publicSnapshot(G))),before);
+    await p.locator('#inspectTurn').click();
     assert.equal(await p.locator('#publicRisk').isVisible(),true);
     assert.match(await p.locator('#publicRisk').innerText(),/假設對手不放技能/);
-    await p.locator('#publicRisk summary').click();
+    await p.locator('#publicRisk details').evaluate(el=>el.open=true);
     if(name==='split')assert.match(await p.locator('#publicRisk').innerText(),/佈陣前來傷 3 → 本手預估 1/);
     if(name==='focus'){
      const text=await p.locator('#publicRisk').innerText();assert.match(text,/C4/);assert.match(text,/D5/);assert.match(text,/夾擊合計 2/);assert.match(text,/預估陣亡/);
@@ -107,7 +108,8 @@ async function main(){
     }
     if(name==='corner-dead')assert.match(await p.locator('#publicRisk').innerText(),/只計擊殺/);
     if(name==='corner-scored')assert.match(await p.locator('#publicRisk').innerText(),/已計過包圍分/);
-    const dock=await p.locator('#confirmTurn').boundingBox();assert.ok(dock.y>=0&&dock.y+dock.height<=height+1,'confirmation remains in viewport');
+    await p.locator('#closeBattleDrawer').click();
+    await p.locator('#confirmTurn').scrollIntoViewIfNeeded();const dock=await p.locator('#confirmTurn').boundingBox();assert.ok(dock.y>=0&&dock.y+dock.height<=height+1,'confirmation remains reachable outside board');
     assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'no horizontal overflow');
     reports.push({case:active,passed:true});
    }
