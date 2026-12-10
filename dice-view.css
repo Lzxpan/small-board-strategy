@@ -1,0 +1,61 @@
+/* The dice are six-faced CSS solids. Results remain semantic text, with no
+   canvas, asset download, physics simulation, audio, or rule-side animation. */
+.fc-dice-weather{--die-size:36px;--die-half:18px;position:relative;box-sizing:border-box;container-type:inline-size;border:1px solid #647454;border-radius:9px;background:linear-gradient(135deg,#243429,#18251d);color:#edf3ed;margin:7px 0;padding:4px 8px;font-size:14px;line-height:1.4;min-width:0}
+.fc-dice-weather [hidden]{display:none!important}
+.fc-dice-header{display:flex;align-items:center;gap:8px;min-height:44px}
+.fc-dice-title{font-size:14px;line-height:1.25;margin:0;color:#d8e8b5;font-weight:700;flex-shrink:0}
+.fc-dice-summary{display:flex;gap:8px;align-items:center;flex:1;min-width:0;flex-wrap:wrap}
+.fc-dice-result{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.fc-dice-result>b{display:inline-grid;place-items:center;width:23px;height:23px;border-radius:50%;background:#f2eddc;color:#1e3025;font-size:13px}
+.fc-dice-result.fc-dice-black>b{background:#19251d;color:#f3ecda;border:1px solid #9cab8d}
+.fc-dice-result>strong{font-size:14px;font-weight:700}
+.fc-dice-positive>strong{color:#e5ff9f}.fc-dice-negative>strong{color:#ffd1ac}.fc-dice-neutral>strong{color:#c6d3c7}
+.fc-dice-controls{display:flex;align-items:center;gap:4px;margin-left:auto;flex-shrink:0}
+.fc-dice-weather .fc-dice-toggle,.fc-dice-weather .fc-dice-skip{font:inherit;font-size:14px;background:#2d3f2d;color:#f4f8e9;border:1px solid #8a9c72;border-radius:6px;padding:6px 9px;min-height:44px;min-width:44px;cursor:pointer;touch-action:manipulation}
+.fc-dice-weather button:focus-visible{outline:3px solid #efffbd;outline-offset:2px}
+.fc-dice-pending{color:#d2ddc9}
+.fc-dice-stage{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;padding:3px 0 6px;min-width:0}
+.fc-dice-player{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;padding:8px 12px;border:1px solid #506149;border-radius:8px;background:#17231bb3;min-width:0}
+.fc-dice-player-label,.fc-dice-equation{font-size:14px;line-height:1.4;margin:0}
+.fc-dice-player-label{font-weight:700;color:#e9eedb}.fc-dice-equation{color:#d7e2cb;font-variant-numeric:tabular-nums}
+.fc-dice-tray{display:flex;justify-content:center;align-items:center;gap:26px;min-height:58px;padding:7px 4px;perspective:500px;perspective-origin:50% 36%;min-width:0}
+.fc-die{display:block;position:relative;width:var(--die-size);height:var(--die-size);flex-shrink:0;transform-style:preserve-3d}
+.fc-die::after{content:'';position:absolute;inset:auto -7px -14px;height:8px;border-radius:50%;background:#0008;filter:blur(3px);transform:rotateX(25deg);pointer-events:none}
+.fc-die-camera,.fc-die-cube{display:block;position:absolute;width:100%;height:100%;transform-style:preserve-3d}
+.fc-die-camera{transform:rotateX(-14deg) rotateY(20deg)}
+.fc-die-cube{transform:rotateX(var(--face-x)) rotateY(var(--face-y))}
+.fc-die-face{box-sizing:border-box;position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:3px;padding:6px;border:1px solid #f6f0d9;border-radius:5px;background:linear-gradient(135deg,#fff9e8,#dfcfa5);box-shadow:inset 0 0 5px #fff9e8cc,0 0 1px #57482b;backface-visibility:hidden}
+.fc-die-face-1{transform:translateZ(var(--die-half))}.fc-die-face-6{transform:rotateY(180deg) translateZ(var(--die-half))}.fc-die-face-3{transform:rotateY(90deg) translateZ(var(--die-half))}.fc-die-face-4{transform:rotateY(-90deg) translateZ(var(--die-half))}.fc-die-face-2{transform:rotateX(90deg) translateZ(var(--die-half))}.fc-die-face-5{transform:rotateX(-90deg) translateZ(var(--die-half))}
+.fc-die-pip{display:block;align-self:center;justify-self:center;width:5px;height:5px;border-radius:50%;background:#24372b;box-shadow:inset 0 1px 1px #0008}
+.fc-die-face-1 .fc-die-pip{width:7px;height:7px;background:#a7442e}
+.fc-dice-black .fc-die-face{background:linear-gradient(135deg,#42594a,#18271e);border-color:#91a57d;box-shadow:inset 0 0 5px #9cab8d30,0 0 1px #020905}
+.fc-dice-black .fc-die-pip{background:#fcf3db;box-shadow:0 0 1px #fff8}.fc-dice-black .fc-die-face-1 .fc-die-pip{background:#ffd69e}
+.fc-die-flat{width:100%;height:100%;border:2px solid #b7c198;border-radius:6px;background:#eee5c9;color:#233428;font-size:22px;font-weight:800;display:grid;place-items:center}
+.fc-dice-black .fc-die-flat{background:#243d2b;color:#fff5da}
+.fc-dice-explanation{grid-column:1/-1;font-size:13px;color:#c7d4be;line-height:1.5;margin:4px 0 0}
+.fc-dice-status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;padding:0;border:0;margin:-1px}
+/* Automatic motion stays inside the existing summary row, so the board never
+   jumps when it starts or finishes. Only an explicit details click expands it. */
+.fc-dice-rolling .fc-dice-summary{visibility:hidden}
+.fc-dice-rolling .fc-dice-stage{position:absolute;inset:4px 102px 4px 82px;display:flex;align-items:center;justify-content:center;gap:28px;padding:0;pointer-events:none}
+.fc-dice-rolling .fc-dice-player{display:flex;align-items:center;gap:10px;border:0;background:none;padding:0;min-width:0}
+.fc-dice-rolling .fc-dice-player-label{font-size:0;flex:0 0 20px;display:grid;place-items:center}
+.fc-dice-rolling .fc-dice-player-label::before{content:'白';font-size:12px;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#f2eddc;color:#1e3025;font-weight:700}
+.fc-dice-rolling .fc-dice-black .fc-dice-player-label::before{content:'黑';background:#19251d;color:#f3ecda;border:1px solid #9cab8d}
+.fc-dice-rolling .fc-dice-tray{min-height:0;height:44px;padding:0;gap:20px;overflow:visible}
+.fc-dice-rolling .fc-dice-equation,.fc-dice-rolling .fc-dice-explanation{display:none}
+.fc-dice-rolling .fc-die{animation:fc-die-hop 900ms var(--die-delay) cubic-bezier(.18,.65,.35,1) both}
+.fc-dice-rolling .fc-die-cube{animation:fc-die-spin 900ms var(--die-delay) cubic-bezier(.13,.65,.35,1) both}
+@keyframes fc-die-hop{0%{transform:translate3d(0,-5px,0)}28%{transform:translate3d(3px,-10px,0)}55%{transform:translate3d(0,0,0)}70%{transform:translate3d(-2px,-4px,0)}85%{transform:translate3d(1px,0,0)}100%{transform:translate3d(0,0,0)}}
+@keyframes fc-die-spin{0%{transform:rotateX(calc(var(--face-x) - 720deg)) rotateY(calc(var(--face-y) + 1080deg)) rotateZ(-28deg)}65%{transform:rotateX(calc(var(--face-x) + 14deg)) rotateY(calc(var(--face-y) - 18deg)) rotateZ(6deg)}100%{transform:rotateX(var(--face-x)) rotateY(var(--face-y)) rotateZ(0deg)}}
+@media(max-width:900px){.fc-dice-player{grid-template-columns:auto 1fr;gap:5px;padding:6px 8px}.fc-dice-equation{grid-column:1/-1;text-align:center}.fc-dice-tray{gap:23px}}
+@media(max-width:600px){
+ .fc-dice-weather{padding:3px 6px}.fc-dice-header{gap:6px}.fc-dice-title{font-size:13px;max-width:42px}.fc-dice-summary{gap:4px;justify-content:space-evenly}.fc-dice-result{gap:3px;font-size:14px}.fc-dice-result>b{width:20px;height:20px;font-size:12px}.fc-dice-result>strong{font-size:14px}.fc-dice-weather .fc-dice-toggle,.fc-dice-weather .fc-dice-skip{padding:5px 6px}.fc-dice-weather .fc-dice-skip{max-width:56px;font-size:13px;line-height:1.2}
+ .fc-dice-stage{gap:5px}.fc-dice-player{grid-template-columns:1fr;gap:2px;padding:5px 3px}.fc-dice-player-label{text-align:center;font-size:13px}.fc-dice-tray{min-height:54px;gap:20px}.fc-dice-equation{font-size:13px}.fc-dice-explanation{font-size:13px}
+ .fc-dice-rolling{--die-size:26px;--die-half:13px}.fc-dice-rolling .fc-dice-stage{inset:3px 64px 3px 56px;gap:10px}.fc-dice-rolling .fc-dice-player{gap:10px}.fc-dice-rolling .fc-dice-tray{gap:14px}.fc-dice-rolling .fc-die-face{padding:4px;gap:2px}.fc-dice-rolling .fc-die-pip{width:3px;height:3px}.fc-dice-rolling .fc-die-face-1 .fc-die-pip{width:5px;height:5px}
+}
+@media(max-width:340px){.fc-dice-rolling{--die-size:24px;--die-half:12px}.fc-dice-rolling .fc-dice-stage{gap:6px}.fc-dice-rolling .fc-dice-player{gap:6px}.fc-dice-rolling .fc-dice-player-label{font-size:0}.fc-dice-rolling .fc-dice-tray{gap:13px}}
+@media(min-width:650px) and (max-height:500px){.fc-dice-weather{--die-size:30px;--die-half:15px;width:calc(100% - 380px)}.fc-dice-player{padding:4px 6px;gap:4px}.fc-dice-tray{min-height:46px;gap:17px}.fc-die-face{padding:4px;gap:2px}.fc-dice-equation,.fc-dice-explanation{font-size:13px}.fc-die-pip{width:4px;height:4px}}
+@container(max-width:320px){.fc-dice-rolling .fc-dice-title{visibility:hidden}.fc-dice-rolling .fc-dice-stage{inset:3px 64px 3px 8px;gap:6px}.fc-dice-rolling .fc-dice-player{gap:4px}.fc-dice-rolling .fc-dice-player-label{flex-basis:18px}.fc-dice-rolling .fc-dice-player-label::before{width:18px;height:18px}.fc-dice-rolling .fc-dice-tray{gap:13px}.fc-dice-rolling .fc-die{--die-size:24px;--die-half:12px}.fc-dice-rolling .fc-die-face{padding:4px;gap:2px}.fc-dice-rolling .fc-die-pip{width:3px;height:3px}}
+@media(prefers-reduced-motion:reduce){.fc-dice-weather *, .fc-dice-weather *::before,.fc-dice-weather *::after{animation:none!important;transition:none!important}}
+@supports not (transform-style:preserve-3d){.fc-die-camera{display:none!important}.fc-die-flat{display:grid!important}.fc-die::after{display:none}}

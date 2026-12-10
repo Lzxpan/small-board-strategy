@@ -29,8 +29,9 @@ exports.startHarness=async function(output){
   const base='http://127.0.0.1:'+server.address().port;
   const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',args:['--no-sandbox']});
   const errors=[],warnings=[],contexts=[],network=[];
-  async function context(viewport={width:1366,height:768}){
+  async function context(viewport={width:1366,height:768},{profile='A-fix-D5'}={}){
     const c=await browser.newContext({viewport});contexts.push(c);
+    await c.addInitScript(p=>{try{if(!localStorage.getItem('fangcun.rulesProfile'))localStorage.setItem('fangcun.rulesProfile',p);}catch{}},profile);
     await c.route('**/*',route=>{
       const url=route.request().url();
       if(url.startsWith(base+'/')||url.startsWith('data:'))return route.continue();

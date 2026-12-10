@@ -117,6 +117,7 @@ async function main() {
   const context = async width => {
     const result = await browser.newContext({ viewport: { width: width || 1365, height: 900 } });
     contexts.push(result);
+    await result.addInitScript(()=>{try{localStorage.setItem('fangcun.rulesProfile','A-fix-D5')}catch{}});
     // Replace only external network settings in the test, retaining the real library.
     const networkConfig = encryptedRelay ? { transport: 'relay', relayUrls: [relayUrl] } : { transport: 'webrtc' };
     await result.route('**/online-config.js*', route => route.fulfill({ contentType: 'text/javascript', body: `window.FANGCUN_ONLINE_CONFIG = ${JSON.stringify(networkConfig)};` }));

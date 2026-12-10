@@ -1,0 +1,2142 @@
+{
+  "rulesVersion": "fc-rules-7",
+  "profile": "TianShi-D5",
+  "kind": "Isolated public positions from actual browser autoplay, history omitted; fixed-intent engine counterfactual branches, not human or played alternatives",
+  "cases": [
+    {
+      "pair": 1,
+      "round": 9,
+      "publicStart": {
+        "rulesVersion": "fc-rules-7",
+        "profile": "TianShi-D5",
+        "gameId": "3a949183-b69c-42e8-afec-35fbe914fe79",
+        "matchMode": "vs-ai",
+        "weather": {
+          "round": 9,
+          "status": "ready",
+          "rolls": {
+            "white": {
+              "faces": [
+                6,
+                6
+              ],
+              "total": 12,
+              "modifier": 4,
+              "id": "3a949183-b69c-42e8-afec-35fbe914fe79:r9:white"
+            },
+            "black": {
+              "faces": [
+                4,
+                4
+              ],
+              "total": 8,
+              "modifier": 0,
+              "id": "3a949183-b69c-42e8-afec-35fbe914fe79:r9:black"
+            }
+          },
+          "proof": {
+            "commits": {
+              "white": "a7882fbe028a515f0fa2916f3026ad5de0945558d904323b612aba8646a726f9",
+              "black": "29db3c7b248954f6286e75bec3917f621824d2cb699a8738846493ff4b009ffa"
+            },
+            "reveals": {
+              "white": "0fbff1e7a29af3d8eb3752c121fba358d5af34435b7e566bcda4024fc3451953",
+              "black": "84c366471a77a723f5bdcd30143255d336b599af3efc9ea0fb16a93016302a6a"
+            }
+          }
+        },
+        "lastSettlement": null,
+        "roundHistory": [],
+        "units": [
+          {
+            "id": 1,
+            "owner": "white",
+            "type": "spear",
+            "x": 3,
+            "y": 3,
+            "level": 0,
+            "hp": 10,
+            "alive": true,
+            "inReserve": false,
+            "enteredRound": 1,
+            "experience": 0,
+            "killIds": [],
+            "scoredBy": {
+              "white": false,
+              "black": false
+            }
+          },
+          {
+            "id": 2,
+            "owner": "black",
+            "type": "general",
+            "x": 6,
+            "y": 6,
+            "level": 0,
+            "hp": 16,
+            "alive": true,
+            "inReserve": false,
+            "enteredRound": 1,
+            "experience": 0,
+            "killIds": [],
+            "scoredBy": {
+              "white": false,
+              "black": false
+            }
+          },
+          {
+            "id": 3,
+            "owner": "black",
+            "type": "shield",
+            "x": 6,
+            "y": 5,
+            "level": 0,
+            "hp": 14,
+            "alive": true,
+            "inReserve": false,
+            "enteredRound": 2,
+            "experience": 0,
+            "killIds": [],
+            "scoredBy": {
+              "white": false,
+              "black": false
+            }
+          },
+          {
+            "id": 4,
+            "owner": "white",
+            "type": "general",
+            "x": 4,
+            "y": 3,
+            "level": 0,
+            "hp": 16,
+            "alive": true,
+            "inReserve": false,
+            "enteredRound": 2,
+            "experience": 0,
+            "killIds": [],
+            "scoredBy": {
+              "white": false,
+              "black": false
+            }
+          },
+          {
+            "id": 5,
+            "owner": "white",
+            "type": "shield",
+            "x": 2,
+            "y": 3,
+            "level": 0,
+            "hp": 14,
+            "alive": true,
+            "inReserve": false,
+            "enteredRound": 3,
+            "experience": 0,
+            "killIds": [],
+            "scoredBy": {
+              "white": false,
+              "black": false
+            }
+          },
+          {
+            "id": 6,
+            "owner": "black",
+            "type": "shield",
+            "x": 5,
+            "y": 6,
+            "level": 0,
+            "hp": 14,
+            "alive": true,
+            "inReserve": false,
+            "enteredRound": 3,
+            "experience": 0,
+            "killIds": [],
+            "scoredBy": {
+              "white": false,
+              "black": false
+            }
+          },
+          {
+            "id": 7,
+            "owner": "black",
+            "type": "shield",
+            "x": 5,
+            "y": 5,
+            "level": 0,
+            "hp": 14,
+            "alive": true,
+            "inReserve": false,
+            "enteredRound": 4,
+            "experience": 0,
+            "killIds": [],
+            "scoredBy": {
+              "white": false,
+              "black": false
+            }
+          },
+          {
+            "id": 8,
+            "owner": "white",
+            "type": "shield",
+            "x": 1,
+            "y": 3,
+            "level": 0,
+            "hp": 7,
+            "alive": true,
+            "inReserve": false,
+            "enteredRound": 4,
+            "experience": 0,
+            "killIds": [],
+            "scoredBy": {
+              "white": false,
+              "black": false
+            }
+          },
+          {
+            "id": 9,
+            "owner": "white",
+            "type": "shield",
+            "x": 5,
+            "y": 3,
+            "level": 0,
+            "hp": 14,
+            "alive": true,
+            "inReserve": false,
+            "enteredRound": 5,
+            "experience": 0,
+            "killIds": [],
+            "scoredBy": {
+              "white": false,
+              "black": false
+            }
+          },
+          {
+            "id": 10,
+            "owner": "black",
+            "type": "shield",
+            "x": 1,
+            "y": 2,
+            "level": 0,
+            "hp": 0,
+            "alive": false,
+            "inReserve": false,
+            "enteredRound": 5,
+            "experience": 0,
+            "killIds": [],
+            "scoredBy": {
+              "white": false,
+              "black": false
+            }
+          },
+          {
+            "id": 11,
+            "owner": "black",
+            "type": "shield",
+            "x": 0,
+            "y": 3,
+            "level": 0,
+            "hp": 3,
+            "alive": true,
+            "inReserve": false,
+            "enteredRound": 6,
+            "experience": 0,
+            "killIds": [],
+            "scoredBy": {
+              "white": false,
+              "black": false
+            }
+          },
+          {
+            "id": 12,
+            "owner": "white",
+            "type": "spear",
+            "x": 2,
+            "y": 2,
+            "level": 0,
+            "hp": 0,
+            "alive": false,
+            "inReserve": false,
+            "enteredRound": 6,
+            "experience": 0,
+            "killIds": [],
+            "scoredBy": {
+              "white": false,
+              "black": false
+            }
+          },
+          {
+            "id": 13,
+            "owner": "white",
+            "type": "shield",
+            "x": 0,
+            "y": 4,
+            "level": 0,
+            "hp": 12,
+            "alive": true,
+            "inReserve": false,
+            "enteredRound": 7,
+            "experience": 0,
+            "killIds": [],
+            "scoredBy": {
+              "white": false,
+              "black": false
+            }
+          },
+          {
+            "id": 14,
+            "owner": "black",
+            "type": "spear",
+            "x": 2,
+            "y": 1,
+            "level": 0,
+            "hp": 7,
+            "alive": true,
+            "inReserve": false,
+            "enteredRound": 7,
+            "experience": 0,
+            "killIds": [],
+            "scoredBy": {
+              "white": false,
+              "black": false
+            }
+          },
+          {
+            "id": 15,
+            "owner": "black",
+            "type": "shield",
+            "x": 0,
+            "y": 2,
+            "level": 0,
+            "hp": 14,
+            "alive": true,
+            "inReserve": false,
+            "enteredRound": 8,
+            "experience": 0,
+            "killIds": [],
+            "scoredBy": {
+              "white": false,
+              "black": false
+            }
+          },
+          {
+            "id": 16,
+            "owner": "white",
+            "type": "shield",
+            "x": 1,
+            "y": 4,
+            "level": 0,
+            "hp": 14,
+            "alive": true,
+            "inReserve": false,
+            "enteredRound": 8,
+            "experience": 0,
+            "killIds": [],
+            "scoredBy": {
+              "white": false,
+              "black": false
+            }
+          }
+        ],
+        "morale": {
+          "white": 48,
+          "black": 44
+        },
+        "reserve": {
+          "white": [],
+          "black": []
+        },
+        "generalUsed": {
+          "white": true,
+          "black": true
+        },
+        "round": 9,
+        "first": "white",
+        "order": [
+          "white",
+          "black"
+        ],
+        "turnIndex": 0,
+        "phase": "turn",
+        "revision": 33,
+        "actionIds": [
+          "a8c5c23b-dab1-4662-912a-a633a5df23f3",
+          "ai-299d5679-c2a4-45d4-b03c-2b901565c514",
+          "ai-3569332a-0a21-473e-a2f6-5588e3667c98",
+          "7015a9d1-2e97-46c1-ab3a-fa655c2cae9e",
+          "9ea9e593-8b39-46ee-b4ea-b891d7408362",
+          "ai-8688de40-5e47-4f7c-a5fa-3aadf1b03e08",
+          "ai-9628f59c-3bb0-4a78-8653-d33108c60fe6",
+          "3dee1c02-af74-4e67-856e-9e0e2ee9d5f4",
+          "5ae35e0a-4b11-4792-b41d-da3e2ae6be29",
+          "ai-17ab5b45-cd3c-48ef-87fc-dac14474ed4f",
+          "ai-6bd63403-5b58-4bad-972e-9c54a7b0bec2",
+          "1dd6ff2f-05bf-494d-b919-61b2b9a11e7e",
+          "988a81ee-d8f5-4606-9d71-862f06f466ca",
+          "ai-1b830ca8-1b08-48bd-afac-4cf7f50c24eb",
+          "ai-8ad749cc-1c00-406b-95c9-c52d94e6918f",
+          "31513971-64ec-4c2f-bcc9-af09d6fe7bfa"
+        ],
+        "confirmations": {
+          "white": null,
+          "black": null
+        },
+        "log": [],
+        "done": false,
+        "result": null,
+        "nextId": 17
+      },
+      "actualChoice": {
+        "move": {
+          "kind": "deploy",
+          "unitType": "shield",
+          "x": 2,
+          "y": 2
+        },
+        "skill": null,
+        "value": 67.05000000000001,
+        "rationale": "以公開棋面比較候選佈陣、技能與對手合理回應。"
+      },
+      "neutralCounterfactual": {
+        "move": {
+          "kind": "deploy",
+          "unitType": "shield",
+          "x": 1,
+          "y": 2
+        },
+        "skill": null,
+        "value": 63.8,
+        "rationale": "以公開棋面比較候選佈陣、技能與對手合理回應。"
+      },
+      "branches": [
+        {
+          "name": "actual-choice-under-actual-dice",
+          "intent": {
+            "move": {
+              "kind": "deploy",
+              "unitType": "shield",
+              "x": 2,
+              "y": 2
+            },
+            "skill": null,
+            "value": 67.05000000000001,
+            "rationale": "以公開棋面比較候選佈陣、技能與對手合理回應。"
+          },
+          "outcome": {
+            "morale": {
+              "white": 54,
+              "black": 34
+            },
+            "result": null,
+            "units": [
+              {
+                "id": 1,
+                "owner": "white",
+                "type": "spear",
+                "x": 3,
+                "y": 3,
+                "hp": 10,
+                "alive": true
+              },
+              {
+                "id": 2,
+                "owner": "black",
+                "type": "general",
+                "x": 6,
+                "y": 6,
+                "hp": 16,
+                "alive": true
+              },
+              {
+                "id": 3,
+                "owner": "black",
+                "type": "shield",
+                "x": 6,
+                "y": 5,
+                "hp": 14,
+                "alive": true
+              },
+              {
+                "id": 4,
+                "owner": "white",
+                "type": "general",
+                "x": 4,
+                "y": 3,
+                "hp": 16,
+                "alive": true
+              },
+              {
+                "id": 5,
+                "owner": "white",
+                "type": "shield",
+                "x": 2,
+                "y": 3,
+                "hp": 14,
+                "alive": true
+              },
+              {
+                "id": 6,
+                "owner": "black",
+                "type": "shield",
+                "x": 5,
+                "y": 6,
+                "hp": 14,
+                "alive": true
+              },
+              {
+                "id": 7,
+                "owner": "black",
+                "type": "shield",
+                "x": 5,
+                "y": 5,
+                "hp": 14,
+                "alive": true
+              },
+              {
+                "id": 8,
+                "owner": "white",
+                "type": "shield",
+                "x": 1,
+                "y": 3,
+                "hp": 6,
+                "alive": true
+              },
+              {
+                "id": 9,
+                "owner": "white",
+                "type": "shield",
+                "x": 5,
+                "y": 3,
+                "hp": 14,
+                "alive": true
+              },
+              {
+                "id": 10,
+                "owner": "black",
+                "type": "shield",
+                "x": 1,
+                "y": 2,
+                "hp": 0,
+                "alive": false
+              },
+              {
+                "id": 11,
+                "owner": "black",
+                "type": "shield",
+                "x": 0,
+                "y": 3,
+                "hp": 0,
+                "alive": false
+              },
+              {
+                "id": 12,
+                "owner": "white",
+                "type": "spear",
+                "x": 2,
+                "y": 2,
+                "hp": 0,
+                "alive": false
+              },
+              {
+                "id": 13,
+                "owner": "white",
+                "type": "shield",
+                "x": 0,
+                "y": 4,
+                "hp": 11,
+                "alive": true
+              },
+              {
+                "id": 14,
+                "owner": "black",
+                "type": "spear",
+                "x": 2,
+                "y": 1,
+                "hp": 0,
+                "alive": false
+              },
+              {
+                "id": 15,
+                "owner": "black",
+                "type": "shield",
+                "x": 0,
+                "y": 2,
+                "hp": 14,
+                "alive": true
+              },
+              {
+                "id": 16,
+                "owner": "white",
+                "type": "shield",
+                "x": 1,
+                "y": 4,
+                "hp": 14,
+                "alive": true
+              },
+              {
+                "id": 17,
+                "owner": "white",
+                "type": "shield",
+                "x": 2,
+                "y": 2,
+                "hp": 11,
+                "alive": true
+              }
+            ],
+            "settlement": {
+              "round": 9,
+              "profile": "TianShi-D5",
+              "skills": [],
+              "deaths": [
+                {
+                  "id": 11,
+                  "owner": "black",
+                  "type": "shield",
+                  "coord": "A4"
+                },
+                {
+                  "id": 14,
+                  "owner": "black",
+                  "type": "spear",
+                  "coord": "C2"
+                }
+              ],
+              "promotions": [],
+              "surrounds": [],
+              "weather": {
+                "round": 9,
+                "status": "ready",
+                "rolls": {
+                  "white": {
+                    "faces": [
+                      6,
+                      6
+                    ],
+                    "total": 12,
+                    "modifier": 4,
+                    "id": "3a949183-b69c-42e8-afec-35fbe914fe79:r9:white"
+                  },
+                  "black": {
+                    "faces": [
+                      4,
+                      4
+                    ],
+                    "total": 8,
+                    "modifier": 0,
+                    "id": "3a949183-b69c-42e8-afec-35fbe914fe79:r9:black"
+                  }
+                },
+                "proof": {
+                  "commits": {
+                    "white": "a7882fbe028a515f0fa2916f3026ad5de0945558d904323b612aba8646a726f9",
+                    "black": "29db3c7b248954f6286e75bec3917f621824d2cb699a8738846493ff4b009ffa"
+                  },
+                  "reveals": {
+                    "white": "0fbff1e7a29af3d8eb3752c121fba358d5af34435b7e566bcda4024fc3451953",
+                    "black": "84c366471a77a723f5bdcd30143255d336b599af3efc9ea0fb16a93016302a6a"
+                  }
+                }
+              },
+              "morale": {
+                "white": {
+                  "start": 48,
+                  "withdrawal": 0,
+                  "skill": 0,
+                  "battle": 6,
+                  "surround": 0,
+                  "kills": 6,
+                  "losses": 0,
+                  "net": 6,
+                  "unclamped": 54,
+                  "final": 54
+                },
+                "black": {
+                  "start": 44,
+                  "withdrawal": 0,
+                  "skill": 0,
+                  "battle": -10,
+                  "surround": 0,
+                  "kills": 0,
+                  "losses": -10,
+                  "net": -10,
+                  "unclamped": 34,
+                  "final": 34
+                }
+              },
+              "moves": {
+                "white": {
+                  "kind": "deploy",
+                  "unitType": "shield",
+                  "x": 2,
+                  "y": 2
+                },
+                "black": {
+                  "kind": "skip"
+                }
+              },
+              "hp": [
+                {
+                  "id": 1,
+                  "owner": "white",
+                  "type": "spear",
+                  "coord": "D4",
+                  "before": 10,
+                  "healed": 10,
+                  "after": 10
+                },
+                {
+                  "id": 2,
+                  "owner": "black",
+                  "type": "general",
+                  "coord": "G7",
+                  "before": 16,
+                  "healed": 16,
+                  "after": 16
+                },
+                {
+                  "id": 3,
+                  "owner": "black",
+                  "type": "shield",
+                  "coord": "G6",
+                  "before": 14,
+                  "healed": 14,
+                  "after": 14
+                },
+                {
+                  "id": 4,
+                  "owner": "white",
+                  "type": "general",
+                  "coord": "E4",
+                  "before": 16,
+                  "healed": 16,
+                  "after": 16
+                },
+                {
+                  "id": 5,
+                  "owner": "white",
+                  "type": "shield",
+                  "coord": "C4",
+                  "before": 14,
+                  "healed": 14,
+                  "after": 14
+                },
+                {
+                  "id": 6,
+                  "owner": "black",
+                  "type": "shield",
+                  "coord": "F7",
+                  "before": 14,
+                  "healed": 14,
+                  "after": 14
+                },
+                {
+                  "id": 7,
+                  "owner": "black",
+                  "type": "shield",
+                  "coord": "F6",
+                  "before": 14,
+                  "healed": 14,
+                  "after": 14
+                },
+                {
+                  "id": 8,
+                  "owner": "white",
+                  "type": "shield",
+                  "coord": "B4",
+                  "before": 7,
+                  "healed": 7,
+                  "after": 6
+                },
+                {
+                  "id": 9,
+                  "owner": "white",
+                  "type": "shield",
+                  "coord": "F4",
+                  "before": 14,
+                  "healed": 14,
+                  "after": 14
+                },
+                {
+                  "id": 11,
+                  "owner": "black",
+                  "type": "shield",
+                  "coord": "A4",
+                  "before": 3,
+                  "healed": 3,
+                  "after": 0
+                },
+                {
+                  "id": 13,
+                  "owner": "white",
+                  "type": "shield",
+                  "coord": "A5",
+                  "before": 12,
+                  "healed": 12,
+                  "after": 11
+                },
+                {
+                  "id": 14,
+                  "owner": "black",
+                  "type": "spear",
+                  "coord": "C2",
+                  "before": 7,
+                  "healed": 7,
+                  "after": 0
+                },
+                {
+                  "id": 15,
+                  "owner": "black",
+                  "type": "shield",
+                  "coord": "A3",
+                  "before": 14,
+                  "healed": 14,
+                  "after": 14
+                },
+                {
+                  "id": 16,
+                  "owner": "white",
+                  "type": "shield",
+                  "coord": "B5",
+                  "before": 14,
+                  "healed": 14,
+                  "after": 14
+                },
+                {
+                  "id": 17,
+                  "owner": "white",
+                  "type": "shield",
+                  "coord": "C3",
+                  "before": 14,
+                  "healed": 14,
+                  "after": 11
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "neutral-policy-choice-under-actual-dice",
+          "intent": {
+            "move": {
+              "kind": "deploy",
+              "unitType": "shield",
+              "x": 1,
+              "y": 2
+            },
+            "skill": null,
+            "value": 63.8,
+            "rationale": "以公開棋面比較候選佈陣、技能與對手合理回應。"
+          },
+          "outcome": {
+            "morale": {
+              "white": 51,
+              "black": 39
+            },
+            "result": null,
+            "units": [
+              {
+                "id": 1,
+                "owner": "white",
+                "type": "spear",
+                "x": 3,
+                "y": 3,
+                "hp": 10,
+                "alive": true
+              },
+              {
+                "id": 2,
+                "owner": "black",
+                "type": "general",
+                "x": 6,
+                "y": 6,
+                "hp": 16,
+                "alive": true
+              },
+              {
+                "id": 3,
+                "owner": "black",
+                "type": "shield",
+                "x": 6,
+                "y": 5,
+                "hp": 14,
+                "alive": true
+              },
+              {
+                "id": 4,
+                "owner": "white",
+                "type": "general",
+                "x": 4,
+                "y": 3,
+                "hp": 16,
+                "alive": true
+              },
+              {
+                "id": 5,
+                "owner": "white",
+                "type": "shield",
+                "x": 2,
+                "y": 3,
+                "hp": 14,
+                "alive": true
+              },
+              {
+                "id": 6,
+                "owner": "black",
+                "type": "shield",
+                "x": 5,
+                "y": 6,
+                "hp": 14,
+                "alive": true
+              },
+              {
+                "id": 7,
+                "owner": "black",
+                "type": "shield",
+                "x": 5,
+                "y": 5,
+                "hp": 14,
+                "alive": true
+              },
+              {
+                "id": 8,
+                "owner": "white",
+                "type": "shield",
+                "x": 1,
+                "y": 3,
+                "hp": 6,
+                "alive": true
+              },
+              {
+                "id": 9,
+                "owner": "white",
+                "type": "shield",
+                "x": 5,
+                "y": 3,
+                "hp": 14,
+                "alive": true
+              },
+              {
+                "id": 10,
+                "owner": "black",
+                "type": "shield",
+                "x": 1,
+                "y": 2,
+                "hp": 0,
+                "alive": false
+              },
+              {
+                "id": 11,
+                "owner": "black",
+                "type": "shield",
+                "x": 0,
+                "y": 3,
+                "hp": 0,
+                "alive": false
+              },
+              {
+                "id": 12,
+                "owner": "white",
+                "type": "spear",
+                "x": 2,
+                "y": 2,
+                "hp": 0,
+                "alive": false
+              },
+              {
+                "id": 13,
+                "owner": "white",
+                "type": "shield",
+                "x": 0,
+                "y": 4,
+                "hp": 11,
+                "alive": true
+              },
+              {
+                "id": 14,
+                "owner": "black",
+                "type": "spear",
+                "x": 2,
+                "y": 1,
+                "hp": 7,
+                "alive": true
+              },
+              {
+                "id": 15,
+                "owner": "black",
+                "type": "shield",
+                "x": 0,
+                "y": 2,
+                "hp": 9,
+                "alive": true
+              },
+              {
+                "id": 16,
+                "owner": "white",
+                "type": "shield",
+                "x": 1,
+                "y": 4,
+                "hp": 14,
+                "alive": true
+              },
+              {
+                "id": 17,
+                "owner": "white",
+                "type": "shield",
+                "x": 1,
+                "y": 2,
+                "hp": 13,
+                "alive": true
+              }
+            ],
+            "settlement": {
+              "round": 9,
+              "profile": "TianShi-D5",
+              "skills": [],
+              "deaths": [
+                {
+                  "id": 11,
+                  "owner": "black",
+                  "type": "shield",
+                  "coord": "A4"
+                }
+              ],
+              "promotions": [],
+              "surrounds": [],
+              "weather": {
+                "round": 9,
+                "status": "ready",
+                "rolls": {
+                  "white": {
+                    "faces": [
+                      6,
+                      6
+                    ],
+                    "total": 12,
+                    "modifier": 4,
+                    "id": "3a949183-b69c-42e8-afec-35fbe914fe79:r9:white"
+                  },
+                  "black": {
+                    "faces": [
+                      4,
+                      4
+                    ],
+                    "total": 8,
+                    "modifier": 0,
+                    "id": "3a949183-b69c-42e8-afec-35fbe914fe79:r9:black"
+                  }
+                },
+                "proof": {
+                  "commits": {
+                    "white": "a7882fbe028a515f0fa2916f3026ad5de0945558d904323b612aba8646a726f9",
+                    "black": "29db3c7b248954f6286e75bec3917f621824d2cb699a8738846493ff4b009ffa"
+                  },
+                  "reveals": {
+                    "white": "0fbff1e7a29af3d8eb3752c121fba358d5af34435b7e566bcda4024fc3451953",
+                    "black": "84c366471a77a723f5bdcd30143255d336b599af3efc9ea0fb16a93016302a6a"
+                  }
+                }
+              },
+              "morale": {
+                "white": {
+                  "start": 48,
+                  "withdrawal": 0,
+                  "skill": 0,
+                  "battle": 3,
+                  "surround": 0,
+                  "kills": 3,
+                  "losses": 0,
+                  "net": 3,
+                  "unclamped": 51,
+                  "final": 51
+                },
+                "black": {
+                  "start": 44,
+                  "withdrawal": 0,
+                  "skill": 0,
+                  "battle": -5,
+                  "surround": 0,
+                  "kills": 0,
+                  "losses": -5,
+                  "net": -5,
+                  "unclamped": 39,
+                  "final": 39
+                }
+              },
+              "moves": {
+                "white": {
+                  "kind": "deploy",
+                  "unitType": "shield",
+                  "x": 1,
+                  "y": 2
+                },
+                "black": {
+                  "kind": "skip"
+                }
+              },
+              "hp": [
+                {
+                  "id": 1,
+                  "owner": "white",
+                  "type": "spear",
+                  "coord": "D4",
+                  "before": 10,
+                  "healed": 10,
+                  "after": 10
+                },
+                {
+                  "id": 2,
+                  "owner": "black",
+                  "type": "general",
+                  "coord": "G7",
+                  "before": 16,
+                  "healed": 16,
+                  "after": 16
+                },
+                {
+                  "id": 3,
+                  "owner": "black",
+                  "type": "shield",
+                  "coord": "G6",
+                  "before": 14,
+                  "healed": 14,
+                  "after": 14
+                },
+                {
+                  "id": 4,
+                  "owner": "white",
+                  "type": "general",
+                  "coord": "E4",
+                  "before": 16,
+                  "healed": 16,
+                  "after": 16
+                },
+                {
+                  "id": 5,
+                  "owner": "white",
+                  "type": "shield",
+                  "coord": "C4",
+                  "before": 14,
+                  "healed": 14,
+                  "after": 14
+                },
+                {
+                  "id": 6,
+                  "owner": "black",
+                  "type": "shield",
+                  "coord": "F7",
+                  "before": 14,
+                  "healed": 14,
+                  "after": 14
+                },
+                {
+                  "id": 7,
+                  "owner": "black",
+                  "type": "shield",
+                  "coord": "F6",
+                  "before": 14,
+                  "healed": 14,
+                  "after": 14
+                },
+                {
+                  "id": 8,
+                  "owner": "white",
+                  "type": "shield",
+                  "coord": "B4",
+                  "before": 7,
+                  "healed": 7,
+                  "after": 6
+                },
+                {
+                  "id": 9,
+                  "owner": "white",
+                  "type": "shield",
+                  "coord": "F4",
+                  "before": 14,
+                  "healed": 14,
+                  "after": 14
+                },
+                {
+                  "id": 11,
+                  "owner": "black",
+                  "type": "shield",
+                  "coord": "A4",
+                  "before": 3,
+                  "healed": 3,
+                  "after": 0
+                },
+                {
+                  "id": 13,
+                  "owner": "white",
+                  "type": "shield",
+                  "coord": "A5",
+                  "before": 12,
+                  "healed": 12,
+                  "after": 11
+                },
+                {
+                  "id": 14,
+                  "owner": "black",
+                  "type": "spear",
+                  "coord": "C2",
+                  "before": 7,
+                  "healed": 7,
+                  "after": 7
+                },
+                {
+                  "id": 15,
+                  "owner": "black",
+                  "type": "shield",
+                  "coord": "A3",
+                  "before": 14,
+                  "healed": 14,
+                  "after": 9
+                },
+                {
+                  "id": 16,
+                  "owner": "white",
+                  "type": "shield",
+                  "coord": "B5",
+                  "before": 14,
+                  "healed": 14,
+                  "after": 14
+                },
+                {
+                  "id": 17,
+                  "owner": "white",
+                  "type": "shield",
+                  "coord": "B3",
+                  "before": 14,
+                  "healed": 14,
+                  "after": 13
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "assumption": "Same actual dice and public opponent move; unknown opponent skill=null; if opponent has not placed, fixed skip. Engine counterfactual, not played branch."
+    },
+    {
+      "pair": 8,
+      "round": 6,
+      "publicStart": {
+        "rulesVersion": "fc-rules-7",
+        "profile": "TianShi-D5",
+        "gameId": "eadb7a2f-bfc6-4e5b-8011-e2ccd6d04de4",
+        "matchMode": "vs-ai",
+        "weather": {
+          "round": 6,
+          "status": "ready",
+          "rolls": {
+            "white": {
+              "faces": [
+                1,
+                3
+              ],
+              "total": 4,
+              "modifier": -1,
+              "id": "eadb7a2f-bfc6-4e5b-8011-e2ccd6d04de4:r6:white"
+            },
+            "black": {
+              "faces": [
+                6,
+                5
+              ],
+              "total": 11,
+              "modifier": 3,
+              "id": "eadb7a2f-bfc6-4e5b-8011-e2ccd6d04de4:r6:black"
+            }
+          },
+          "proof": {
+            "commits": {
+              "white": "39b89aaed8882f1603fa4248f517c85756a7ceeeb07df05fda36f67c51094d62",
+              "black": "2e3992ea663bef74a8a2c0920084db9eabc921a9cd926b06f3e70475afca1b20"
+            },
+            "reveals": {
+              "white": "9cb16adbf5d5af8f19e82a10cca822f67bf960714fc0cddd92e784ac15dcf33f",
+              "black": "92e0bd20a46f86744bb89235ea46f8a557f79d52660b8ab8af51a94a3793f730"
+            }
+          }
+        },
+        "lastSettlement": null,
+        "roundHistory": [],
+        "units": [
+          {
+            "id": 1,
+            "owner": "white",
+            "type": "shield",
+            "x": 6,
+            "y": 6,
+            "level": 0,
+            "hp": 1,
+            "alive": true,
+            "inReserve": false,
+            "enteredRound": 1,
+            "experience": 0,
+            "killIds": [],
+            "scoredBy": {
+              "white": false,
+              "black": true
+            }
+          },
+          {
+            "id": 2,
+            "owner": "black",
+            "type": "general",
+            "x": 3,
+            "y": 5,
+            "level": 0,
+            "hp": 5,
+            "alive": true,
+            "inReserve": false,
+            "enteredRound": 6,
+            "experience": 0,
+            "killIds": [],
+            "scoredBy": {
+              "white": true,
+              "black": false
+            }
+          },
+          {
+            "id": 3,
+            "owner": "black",
+            "type": "shield",
+            "x": 6,
+            "y": 5,
+            "level": 0,
+            "hp": 1,
+            "alive": true,
+            "inReserve": false,
+            "enteredRound": 2,
+            "experience": 0,
+            "killIds": [],
+            "scoredBy": {
+              "white": true,
+              "black": false
+            }
+          },
+          {
+            "id": 4,
+            "owner": "white",
+            "type": "general",
+            "x": 4,
+            "y": 6,
+            "level": 0,
+            "hp": 8,
+            "alive": true,
+            "inReserve": false,
+            "enteredRound": 2,
+            "experience": 0,
+            "killIds": [],
+            "scoredBy": {
+              "white": false,
+              "black": false
+            }
+          },
+          {
+            "id": 5,
+            "owner": "white",
+            "type": "shield",
+            "x": 5,
+            "y": 5,
+            "level": 0,
+            "hp": 7,
+            "alive": true,
+            "inReserve": false,
+            "enteredRound": 3,
+            "experience": 0,
+            "killIds": [],
+            "scoredBy": {
+              "white": false,
+              "black": false
+            }
+          },
+          {
+            "id": 6,
+            "owner": "black",
+            "type": "shield",
+            "x": 4,
+            "y": 5,
+            "level": 0,
+            "hp": 3,
+            "alive": true,
+            "inReserve": false,
+            "enteredRound": 3,
+            "experience": 0,
+            "killIds": [],
+            "scoredBy": {
+              "white": false,
+              "black": false
+            }
+          },
+          {
+            "id": 7,
+            "owner": "white",
+            "type": "shield",
+            "x": 6,
+            "y": 4,
+            "level": 0,
+            "hp": 14,
+            "alive": true,
+            "inReserve": false,
+            "enteredRound": 4,
+            "experience": 0,
+            "killIds": [],
+            "scoredBy": {
+              "white": false,
+              "black": false
+            }
+          },
+          {
+            "id": 8,
+            "owner": "white",
+            "type": "shield",
+            "x": 4,
+            "y": 4,
+            "level": 0,
+            "hp": 14,
+            "alive": true,
+            "inReserve": false,
+            "enteredRound": 5,
+            "experience": 0,
+            "killIds": [],
+            "scoredBy": {
+              "white": false,
+              "black": false
+            }
+          },
+          {
+            "id": 9,
+            "owner": "black",
+            "type": "shield",
+            "x": 3,
+            "y": 6,
+            "level": 0,
+            "hp": 13,
+            "alive": true,
+            "inReserve": false,
+            "enteredRound": 5,
+            "experience": 0,
+            "killIds": [],
+            "scoredBy": {
+              "white": false,
+              "black": false
+            }
+          }
+        ],
+        "morale": {
+          "white": 60,
+          "black": 50
+        },
+        "reserve": {
+          "white": [],
+          "black": []
+        },
+        "generalUsed": {
+          "white": true,
+          "black": true
+        },
+        "round": 6,
+        "first": "black",
+        "order": [
+          "black",
+          "white"
+        ],
+        "turnIndex": 1,
+        "phase": "turn",
+        "revision": 22,
+        "actionIds": [
+          "f1395b7b-7b8e-47d4-89e4-c7b8ef3c0bd2",
+          "ai-9f284693-7b8d-4196-aade-f668762d0f19",
+          "ai-d828d2d6-7403-45e3-8751-afcd1ad9326e",
+          "8afac6b1-48e2-4356-bf51-3efd55cb3638",
+          "f8819311-98b8-42ba-9f15-b368fd8a34e3",
+          "ai-0965f455-fbc2-4bad-9803-5c5f1e5c05b3",
+          "ai-e479afb2-b727-4604-963d-ecb16ded6f7c",
+          "23e420a2-9b72-4688-87b6-83381ca81054",
+          "c3da3732-5799-4b60-bdf8-f61e1df964f7",
+          "ai-c46980f4-365f-43e4-bb90-2635d7d4b93b",
+          "ai-3bb7b5f8-babf-4b0b-a2fb-a38d6ad0d148"
+        ],
+        "confirmations": {
+          "white": null,
+          "black": {
+            "actionId": "ai-3bb7b5f8-babf-4b0b-a2fb-a38d6ad0d148",
+            "move": {
+              "kind": "deploy",
+              "unitType": "general",
+              "x": 3,
+              "y": 5,
+              "unitId": 2
+            },
+            "commitment": null
+          }
+        },
+        "log": [],
+        "done": false,
+        "result": null,
+        "nextId": 10
+      },
+      "actualChoice": {
+        "move": {
+          "kind": "deploy",
+          "unitType": "shield",
+          "x": 2,
+          "y": 6
+        },
+        "skill": null,
+        "value": 110.75,
+        "rationale": "以公開棋面比較候選佈陣、技能與對手合理回應。"
+      },
+      "neutralCounterfactual": {
+        "move": {
+          "kind": "deploy",
+          "unitType": "spear",
+          "x": 3,
+          "y": 4
+        },
+        "skill": null,
+        "value": 237.69999999999996,
+        "rationale": "以公開棋面比較候選佈陣、技能與對手合理回應。"
+      },
+      "branches": [
+        {
+          "name": "actual-choice-under-actual-dice",
+          "intent": {
+            "move": {
+              "kind": "deploy",
+              "unitType": "shield",
+              "x": 2,
+              "y": 6
+            },
+            "skill": null,
+            "value": 110.75,
+            "rationale": "以公開棋面比較候選佈陣、技能與對手合理回應。"
+          },
+          "outcome": {
+            "morale": {
+              "white": 61,
+              "black": 43
+            },
+            "result": null,
+            "units": [
+              {
+                "id": 1,
+                "owner": "white",
+                "type": "shield",
+                "x": 6,
+                "y": 6,
+                "hp": 0,
+                "alive": false
+              },
+              {
+                "id": 2,
+                "owner": "black",
+                "type": "general",
+                "x": 3,
+                "y": 5,
+                "hp": 5,
+                "alive": true
+              },
+              {
+                "id": 3,
+                "owner": "black",
+                "type": "shield",
+                "x": 6,
+                "y": 5,
+                "hp": 0,
+                "alive": false
+              },
+              {
+                "id": 4,
+                "owner": "white",
+                "type": "general",
+                "x": 4,
+                "y": 6,
+                "hp": 2,
+                "alive": true
+              },
+              {
+                "id": 5,
+                "owner": "white",
+                "type": "shield",
+                "x": 5,
+                "y": 5,
+                "hp": 4,
+                "alive": true
+              },
+              {
+                "id": 6,
+                "owner": "black",
+                "type": "shield",
+                "x": 4,
+                "y": 5,
+                "hp": 0,
+                "alive": false
+              },
+              {
+                "id": 7,
+                "owner": "white",
+                "type": "shield",
+                "x": 6,
+                "y": 4,
+                "hp": 13,
+                "alive": true
+              },
+              {
+                "id": 8,
+                "owner": "white",
+                "type": "shield",
+                "x": 4,
+                "y": 4,
+                "hp": 13,
+                "alive": true
+              },
+              {
+                "id": 9,
+                "owner": "black",
+                "type": "shield",
+                "x": 3,
+                "y": 6,
+                "hp": 11,
+                "alive": true
+              },
+              {
+                "id": 10,
+                "owner": "white",
+                "type": "shield",
+                "x": 2,
+                "y": 6,
+                "hp": 13,
+                "alive": true
+              }
+            ],
+            "settlement": {
+              "round": 6,
+              "profile": "TianShi-D5",
+              "skills": [],
+              "deaths": [
+                {
+                  "id": 1,
+                  "owner": "white",
+                  "type": "shield",
+                  "coord": "G7"
+                },
+                {
+                  "id": 3,
+                  "owner": "black",
+                  "type": "shield",
+                  "coord": "G6"
+                },
+                {
+                  "id": 6,
+                  "owner": "black",
+                  "type": "shield",
+                  "coord": "E6"
+                }
+              ],
+              "promotions": [],
+              "surrounds": [
+                {
+                  "side": "white",
+                  "id": 3,
+                  "coord": "G6",
+                  "award": 0,
+                  "reason": "本輪陣亡：只計擊殺"
+                }
+              ],
+              "weather": {
+                "round": 6,
+                "status": "ready",
+                "rolls": {
+                  "white": {
+                    "faces": [
+                      1,
+                      3
+                    ],
+                    "total": 4,
+                    "modifier": -1,
+                    "id": "eadb7a2f-bfc6-4e5b-8011-e2ccd6d04de4:r6:white"
+                  },
+                  "black": {
+                    "faces": [
+                      6,
+                      5
+                    ],
+                    "total": 11,
+                    "modifier": 3,
+                    "id": "eadb7a2f-bfc6-4e5b-8011-e2ccd6d04de4:r6:black"
+                  }
+                },
+                "proof": {
+                  "commits": {
+                    "white": "39b89aaed8882f1603fa4248f517c85756a7ceeeb07df05fda36f67c51094d62",
+                    "black": "2e3992ea663bef74a8a2c0920084db9eabc921a9cd926b06f3e70475afca1b20"
+                  },
+                  "reveals": {
+                    "white": "9cb16adbf5d5af8f19e82a10cca822f67bf960714fc0cddd92e784ac15dcf33f",
+                    "black": "92e0bd20a46f86744bb89235ea46f8a557f79d52660b8ab8af51a94a3793f730"
+                  }
+                }
+              },
+              "morale": {
+                "white": {
+                  "start": 60,
+                  "withdrawal": 0,
+                  "skill": 0,
+                  "battle": 1,
+                  "surround": 0,
+                  "kills": 6,
+                  "losses": -5,
+                  "net": 1,
+                  "unclamped": 61,
+                  "final": 61
+                },
+                "black": {
+                  "start": 50,
+                  "withdrawal": 0,
+                  "skill": 0,
+                  "battle": -7,
+                  "surround": 0,
+                  "kills": 3,
+                  "losses": -10,
+                  "net": -7,
+                  "unclamped": 43,
+                  "final": 43
+                }
+              },
+              "moves": {
+                "white": {
+                  "kind": "deploy",
+                  "unitType": "shield",
+                  "x": 2,
+                  "y": 6
+                },
+                "black": {
+                  "kind": "deploy",
+                  "unitType": "general",
+                  "x": 3,
+                  "y": 5,
+                  "unitId": 2
+                }
+              },
+              "hp": [
+                {
+                  "id": 1,
+                  "owner": "white",
+                  "type": "shield",
+                  "coord": "G7",
+                  "before": 1,
+                  "healed": 1,
+                  "after": 0
+                },
+                {
+                  "id": 2,
+                  "owner": "black",
+                  "type": "general",
+                  "coord": "D6",
+                  "before": 5,
+                  "healed": 5,
+                  "after": 5
+                },
+                {
+                  "id": 3,
+                  "owner": "black",
+                  "type": "shield",
+                  "coord": "G6",
+                  "before": 1,
+                  "healed": 1,
+                  "after": 0
+                },
+                {
+                  "id": 4,
+                  "owner": "white",
+                  "type": "general",
+                  "coord": "E7",
+                  "before": 8,
+                  "healed": 8,
+                  "after": 2
+                },
+                {
+                  "id": 5,
+                  "owner": "white",
+                  "type": "shield",
+                  "coord": "F6",
+                  "before": 7,
+                  "healed": 7,
+                  "after": 4
+                },
+                {
+                  "id": 6,
+                  "owner": "black",
+                  "type": "shield",
+                  "coord": "E6",
+                  "before": 3,
+                  "healed": 3,
+                  "after": 0
+                },
+                {
+                  "id": 7,
+                  "owner": "white",
+                  "type": "shield",
+                  "coord": "G5",
+                  "before": 14,
+                  "healed": 14,
+                  "after": 13
+                },
+                {
+                  "id": 8,
+                  "owner": "white",
+                  "type": "shield",
+                  "coord": "E5",
+                  "before": 14,
+                  "healed": 14,
+                  "after": 13
+                },
+                {
+                  "id": 9,
+                  "owner": "black",
+                  "type": "shield",
+                  "coord": "D7",
+                  "before": 13,
+                  "healed": 13,
+                  "after": 11
+                },
+                {
+                  "id": 10,
+                  "owner": "white",
+                  "type": "shield",
+                  "coord": "C7",
+                  "before": 14,
+                  "healed": 14,
+                  "after": 13
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "neutral-policy-choice-under-actual-dice",
+          "intent": {
+            "move": {
+              "kind": "deploy",
+              "unitType": "spear",
+              "x": 3,
+              "y": 4
+            },
+            "skill": null,
+            "value": 237.69999999999996,
+            "rationale": "以公開棋面比較候選佈陣、技能與對手合理回應。"
+          },
+          "outcome": {
+            "morale": {
+              "white": 47,
+              "black": 51
+            },
+            "result": null,
+            "units": [
+              {
+                "id": 1,
+                "owner": "white",
+                "type": "shield",
+                "x": 6,
+                "y": 6,
+                "hp": 0,
+                "alive": false
+              },
+              {
+                "id": 2,
+                "owner": "black",
+                "type": "general",
+                "x": 3,
+                "y": 5,
+                "hp": 1,
+                "alive": true
+              },
+              {
+                "id": 3,
+                "owner": "black",
+                "type": "shield",
+                "x": 6,
+                "y": 5,
+                "hp": 0,
+                "alive": false
+              },
+              {
+                "id": 4,
+                "owner": "white",
+                "type": "general",
+                "x": 4,
+                "y": 6,
+                "hp": 0,
+                "alive": false
+              },
+              {
+                "id": 5,
+                "owner": "white",
+                "type": "shield",
+                "x": 5,
+                "y": 5,
+                "hp": 4,
+                "alive": true
+              },
+              {
+                "id": 6,
+                "owner": "black",
+                "type": "shield",
+                "x": 4,
+                "y": 5,
+                "hp": 0,
+                "alive": false
+              },
+              {
+                "id": 7,
+                "owner": "white",
+                "type": "shield",
+                "x": 6,
+                "y": 4,
+                "hp": 13,
+                "alive": true
+              },
+              {
+                "id": 8,
+                "owner": "white",
+                "type": "shield",
+                "x": 4,
+                "y": 4,
+                "hp": 13,
+                "alive": true
+              },
+              {
+                "id": 9,
+                "owner": "black",
+                "type": "shield",
+                "x": 3,
+                "y": 6,
+                "hp": 12,
+                "alive": true
+              },
+              {
+                "id": 10,
+                "owner": "white",
+                "type": "spear",
+                "x": 3,
+                "y": 4,
+                "hp": 1,
+                "alive": true
+              }
+            ],
+            "settlement": {
+              "round": 6,
+              "profile": "TianShi-D5",
+              "skills": [],
+              "deaths": [
+                {
+                  "id": 1,
+                  "owner": "white",
+                  "type": "shield",
+                  "coord": "G7"
+                },
+                {
+                  "id": 3,
+                  "owner": "black",
+                  "type": "shield",
+                  "coord": "G6"
+                },
+                {
+                  "id": 4,
+                  "owner": "white",
+                  "type": "general",
+                  "coord": "E7"
+                },
+                {
+                  "id": 6,
+                  "owner": "black",
+                  "type": "shield",
+                  "coord": "E6"
+                }
+              ],
+              "promotions": [],
+              "surrounds": [
+                {
+                  "side": "white",
+                  "id": 3,
+                  "coord": "G6",
+                  "award": 0,
+                  "reason": "本輪陣亡：只計擊殺"
+                }
+              ],
+              "weather": {
+                "round": 6,
+                "status": "ready",
+                "rolls": {
+                  "white": {
+                    "faces": [
+                      1,
+                      3
+                    ],
+                    "total": 4,
+                    "modifier": -1,
+                    "id": "eadb7a2f-bfc6-4e5b-8011-e2ccd6d04de4:r6:white"
+                  },
+                  "black": {
+                    "faces": [
+                      6,
+                      5
+                    ],
+                    "total": 11,
+                    "modifier": 3,
+                    "id": "eadb7a2f-bfc6-4e5b-8011-e2ccd6d04de4:r6:black"
+                  }
+                },
+                "proof": {
+                  "commits": {
+                    "white": "39b89aaed8882f1603fa4248f517c85756a7ceeeb07df05fda36f67c51094d62",
+                    "black": "2e3992ea663bef74a8a2c0920084db9eabc921a9cd926b06f3e70475afca1b20"
+                  },
+                  "reveals": {
+                    "white": "9cb16adbf5d5af8f19e82a10cca822f67bf960714fc0cddd92e784ac15dcf33f",
+                    "black": "92e0bd20a46f86744bb89235ea46f8a557f79d52660b8ab8af51a94a3793f730"
+                  }
+                }
+              },
+              "morale": {
+                "white": {
+                  "start": 60,
+                  "withdrawal": 0,
+                  "skill": 0,
+                  "battle": -13,
+                  "surround": 0,
+                  "kills": 6,
+                  "losses": -19,
+                  "net": -13,
+                  "unclamped": 47,
+                  "final": 47
+                },
+                "black": {
+                  "start": 50,
+                  "withdrawal": 0,
+                  "skill": 0,
+                  "battle": 1,
+                  "surround": 0,
+                  "kills": 11,
+                  "losses": -10,
+                  "net": 1,
+                  "unclamped": 51,
+                  "final": 51
+                }
+              },
+              "moves": {
+                "white": {
+                  "kind": "deploy",
+                  "unitType": "spear",
+                  "x": 3,
+                  "y": 4
+                },
+                "black": {
+                  "kind": "deploy",
+                  "unitType": "general",
+                  "x": 3,
+                  "y": 5,
+                  "unitId": 2
+                }
+              },
+              "hp": [
+                {
+                  "id": 1,
+                  "owner": "white",
+                  "type": "shield",
+                  "coord": "G7",
+                  "before": 1,
+                  "healed": 1,
+                  "after": 0
+                },
+                {
+                  "id": 2,
+                  "owner": "black",
+                  "type": "general",
+                  "coord": "D6",
+                  "before": 5,
+                  "healed": 5,
+                  "after": 1
+                },
+                {
+                  "id": 3,
+                  "owner": "black",
+                  "type": "shield",
+                  "coord": "G6",
+                  "before": 1,
+                  "healed": 1,
+                  "after": 0
+                },
+                {
+                  "id": 4,
+                  "owner": "white",
+                  "type": "general",
+                  "coord": "E7",
+                  "before": 8,
+                  "healed": 8,
+                  "after": 0
+                },
+                {
+                  "id": 5,
+                  "owner": "white",
+                  "type": "shield",
+                  "coord": "F6",
+                  "before": 7,
+                  "healed": 7,
+                  "after": 4
+                },
+                {
+                  "id": 6,
+                  "owner": "black",
+                  "type": "shield",
+                  "coord": "E6",
+                  "before": 3,
+                  "healed": 3,
+                  "after": 0
+                },
+                {
+                  "id": 7,
+                  "owner": "white",
+                  "type": "shield",
+                  "coord": "G5",
+                  "before": 14,
+                  "healed": 14,
+                  "after": 13
+                },
+                {
+                  "id": 8,
+                  "owner": "white",
+                  "type": "shield",
+                  "coord": "E5",
+                  "before": 14,
+                  "healed": 14,
+                  "after": 13
+                },
+                {
+                  "id": 9,
+                  "owner": "black",
+                  "type": "shield",
+                  "coord": "D7",
+                  "before": 13,
+                  "healed": 13,
+                  "after": 12
+                },
+                {
+                  "id": 10,
+                  "owner": "white",
+                  "type": "spear",
+                  "coord": "D5",
+                  "before": 10,
+                  "healed": 10,
+                  "after": 1
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "assumption": "Same actual dice and public opponent move; unknown opponent skill=null; if opponent has not placed, fixed skip. Engine counterfactual, not played branch."
+    }
+  ]
+}
