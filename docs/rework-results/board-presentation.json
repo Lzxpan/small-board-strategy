@@ -1,0 +1,764 @@
+{
+  "status": "LOCAL ONLY / NOT COMMITTED / NOT DEPLOYED",
+  "dateTaipei": "2026-12-10",
+  "baseline": {
+    "head": "04ce7c82b98aeeab4beee154bad5bded8ebdcfe5",
+    "branch": "fix/board-dice-battle-window",
+    "protected": {
+      "docs/RULES_REVIEW_HANDOFF_2026-12-04.md": "279360da8a5565fc73a7aeec5a4420b8f0ebcc490453ef911a9a9b5c36f6e9e2",
+      "scripts/check-turn-rejection-browser.cjs": "f2ae09ec1cf5372bc4cb12d9598e429fa488fe6480bbf2449559614a4a183a94"
+    },
+    "unchangedRuleNetworkAI": {
+      "rules.js": "e3ca11fd1102c2600039ac4189bca8f3634b76df2a6ffb42f30cd501b9a44983",
+      "online.mjs": "f6090719e997122a9adb15a6cc5683d74bbc8b64495cf7bc76fb027062733062",
+      "dice-round.mjs": "6fd262c745dfe401acd565f548ec999a98aa17d823b1ebd53dc0bb8d6730bd94",
+      "weather-flow.js": "f25a2d84dc3e6d0290389f3da6eab5e2c4ad5a22501ad31564abbea3ff732fde",
+      "ai-ui.js": "0710bbdad2aa4bddec3720ccca4ea4fabc64da2a33726ddfa6e905fa09cf82c6",
+      "ai-worker.js": "72e79a92c01bb85f22c64e8ae832ace7453d4bff1d6757c20235c478733f086b",
+      "game.js": "f7e342af29e57d1793aa348ba1544d57fcd28b91154372e4de24fb8e7afc07a6",
+      "index.html": "3929f79d68d6d69dd784151e1451b493da8a671feebd49564ec2701cdebc720d"
+    }
+  },
+  "checks": [
+    {
+      "name": "unit",
+      "command": [
+        "npm",
+        "test"
+      ],
+      "exitCode": 0,
+      "seconds": 38.69
+    },
+    {
+      "name": "board",
+      "command": [
+        "npm",
+        "run",
+        "test:board-cinematics",
+        "--",
+        "/workspace/fangcun-board-presentation-qa/final-board"
+      ],
+      "exitCode": 0,
+      "seconds": 12.7
+    },
+    {
+      "name": "exact-green",
+      "command": [
+        "node",
+        "scripts/check-board-cinematics.cjs",
+        "/workspace/fangcun-board-presentation-qa/exact-after",
+        "--flank-only"
+      ],
+      "exitCode": 0,
+      "seconds": 1.28
+    },
+    {
+      "name": "battle",
+      "command": [
+        "npm",
+        "run",
+        "test:battle-view",
+        "--",
+        "/workspace/fangcun-board-presentation-qa/final-battle"
+      ],
+      "exitCode": 0,
+      "seconds": 16.58
+    },
+    {
+      "name": "turn-dice",
+      "command": [
+        "npm",
+        "run",
+        "test:turn-dice",
+        "--",
+        "/workspace/fangcun-board-presentation-qa/final-turn-dice"
+      ],
+      "exitCode": 0,
+      "seconds": 16.08
+    },
+    {
+      "name": "compact-dice",
+      "command": [
+        "npm",
+        "run",
+        "test:weather-view",
+        "--",
+        "/workspace/fangcun-board-presentation-qa/final-compact-dice"
+      ],
+      "exitCode": 0,
+      "seconds": 11.82
+    },
+    {
+      "name": "cinematic",
+      "command": [
+        "npm",
+        "run",
+        "test:cinematic",
+        "--",
+        "/workspace/fangcun-board-presentation-qa/final-cinematic"
+      ],
+      "exitCode": 0,
+      "seconds": 17.63
+    },
+    {
+      "name": "dual-speed",
+      "command": [
+        "npm",
+        "run",
+        "test:battle-window-network",
+        "--",
+        "/workspace/fangcun-board-presentation-qa/final-dual-speed"
+      ],
+      "exitCode": 0,
+      "seconds": 8.58
+    },
+    {
+      "name": "weather-network",
+      "command": [
+        "npm",
+        "run",
+        "test:weather-network",
+        "--",
+        "/workspace/fangcun-board-presentation-qa/final-weather-network"
+      ],
+      "exitCode": 0,
+      "seconds": 21.59
+    },
+    {
+      "name": "rework",
+      "command": [
+        "npm",
+        "run",
+        "test:rework-browser",
+        "--",
+        "/workspace/fangcun-board-presentation-qa/final-rework"
+      ],
+      "exitCode": 0,
+      "seconds": 21.49
+    },
+    {
+      "name": "decision",
+      "command": [
+        "npm",
+        "run",
+        "test:decision-browser",
+        "--",
+        "/workspace/fangcun-board-presentation-qa/final-decision"
+      ],
+      "exitCode": 0,
+      "seconds": 16.99
+    },
+    {
+      "name": "compact",
+      "command": [
+        "npm",
+        "run",
+        "test:compact-browser",
+        "--",
+        "/workspace/fangcun-board-presentation-qa/final-compact"
+      ],
+      "exitCode": 0,
+      "seconds": 15.32
+    },
+    {
+      "name": "waiting",
+      "command": [
+        "npm",
+        "run",
+        "test:waiting-browser",
+        "--",
+        "/workspace/fangcun-board-presentation-qa/final-waiting"
+      ],
+      "exitCode": 0,
+      "seconds": 31.32
+    },
+    {
+      "name": "tactical",
+      "command": [
+        "npm",
+        "run",
+        "replay:tactical"
+      ],
+      "exitCode": 0,
+      "seconds": 0.28
+    },
+    {
+      "name": "dice-replay",
+      "command": [
+        "npm",
+        "run",
+        "replay:dice"
+      ],
+      "exitCode": 0,
+      "seconds": 0.51
+    },
+    {
+      "name": "v16-replay",
+      "command": [
+        "npm",
+        "run",
+        "replay:v0116"
+      ],
+      "exitCode": 0,
+      "seconds": 0.8
+    }
+  ],
+  "additionalChecks": [
+    {
+      "command": [
+        "node",
+        "scripts/check-battle-window-network.cjs",
+        "/workspace/fangcun-board-presentation-qa/final-two-browsers"
+      ],
+      "exitCode": 0,
+      "browserProcesses": 2,
+      "seconds": null,
+      "note": "repeated only network suite after strengthening it from separate contexts to two Chromium processes"
+    }
+  ],
+  "initialTestSourceSha256": {
+    "battle-view.js": "f3dfcf17594f3d561ae979c092b4d4ed1995f606f13aa4b5550d64f45a2737fd",
+    "battle-view.css": "1c92f712f2b4dacda6542ec7cec0b011a1543166f2cd17e24ffad98c6571bf19",
+    "dice-view.js": "ff3edd49124b6bac49ead6c1af6b340f44723321a437182bf08c8bbfa409b256",
+    "dice-view.css": "6d6da9aaaff263ae046c0400aee27061f51b9c693ca605cba012f78812a2aaba",
+    "presentation-flow.js": "45467f6f59baed4348ef49c43a3b5b35c6d73813647903b82372b3dfe99bc359",
+    "package.json": "e462c0a55852c6451f3d532521da64c9038b0aef882a416ae015bc5a6f1b39e1",
+    "scripts/check-battle-view.cjs": "63c75dec92b759a9d2f9ed2b3897fba5e36cc2ece711bc2f48ebc1d787f0adbd",
+    "scripts/check-cinematic-integration.cjs": "80f515125fb9cf6d2ae8c4a6c5aceb5de55ef4a15acf76e58e888eb11149f18e",
+    "scripts/check-turn-dice-view.cjs": "d151b6718428a7e1bd7372e6a73a7333deb5a7e41ca29d676bf3eb1af42d72e7",
+    "scripts/check-board-cinematics.cjs": "618f826fcfda3a6d6c09391f7b700c1c5ecfd998f5cd691d872045c4ff2f8a18",
+    "scripts/check-battle-window-network.cjs": "4180fe8a9edc0998f25f0cebdddc4c334e484db7b99163afef2038bb07c74aee"
+  },
+  "finalSourceSha256": {
+    "battle-view.js": "f3dfcf17594f3d561ae979c092b4d4ed1995f606f13aa4b5550d64f45a2737fd",
+    "battle-view.css": "1c92f712f2b4dacda6542ec7cec0b011a1543166f2cd17e24ffad98c6571bf19",
+    "dice-view.js": "ff3edd49124b6bac49ead6c1af6b340f44723321a437182bf08c8bbfa409b256",
+    "dice-view.css": "6d6da9aaaff263ae046c0400aee27061f51b9c693ca605cba012f78812a2aaba",
+    "presentation-flow.js": "45467f6f59baed4348ef49c43a3b5b35c6d73813647903b82372b3dfe99bc359",
+    "package.json": "e462c0a55852c6451f3d532521da64c9038b0aef882a416ae015bc5a6f1b39e1",
+    "scripts/check-battle-view.cjs": "63c75dec92b759a9d2f9ed2b3897fba5e36cc2ece711bc2f48ebc1d787f0adbd",
+    "scripts/check-cinematic-integration.cjs": "80f515125fb9cf6d2ae8c4a6c5aceb5de55ef4a15acf76e58e888eb11149f18e",
+    "scripts/check-turn-dice-view.cjs": "d151b6718428a7e1bd7372e6a73a7333deb5a7e41ca29d676bf3eb1af42d72e7",
+    "scripts/check-board-cinematics.cjs": "618f826fcfda3a6d6c09391f7b700c1c5ecfd998f5cd691d872045c4ff2f8a18",
+    "scripts/check-battle-window-network.cjs": "8b0452e119ab6c259da998bf375aa32fb2741bd127df974e2c2e2448fdb0a5fd"
+  },
+  "exactRegression": {
+    "beforePassed": false,
+    "beforeError": "AssertionError [ERR_ASSERTION]: zero share must not draw a C3→C4 attack even when flank=1\n\ntrue !== false\n\n    at main (/workspace/small-board-strategy/scripts/check-board-cinematics.cjs:19:86)\n    at runNextTicks (node:internal/process/task_queues:65:5)\n    at process.processImmediate (node:internal/timers:541:9)",
+    "beforeFixture": {
+      "id": 4,
+      "owner": "white",
+      "type": "shield",
+      "coord": "C4",
+      "before": 14,
+      "healed": 14,
+      "after": 12
+    },
+    "beforeTargetShares": [
+      [
+        1,
+        4,
+        0,
+        1
+      ],
+      [
+        2,
+        4,
+        3,
+        1
+      ]
+    ],
+    "afterPassed": true,
+    "afterFixture": {
+      "id": 4,
+      "owner": "white",
+      "type": "shield",
+      "coord": "C4",
+      "before": 14,
+      "healed": 14,
+      "after": 12
+    }
+  },
+  "browserGroups": {
+    "board": 6,
+    "battle": 13,
+    "turnDice": 10
+  },
+  "diceTiming": [
+    {
+      "case": "board-anchored-owner-timing-skip-untrapped-keyboard-no-game-side-effects",
+      "viewport": {
+        "width": 375,
+        "height": 844
+      },
+      "actual": {
+        "width": 375,
+        "height": 844
+      },
+      "normalElapsedMs": 2732
+    },
+    {
+      "case": "board-anchored-owner-timing-skip-untrapped-keyboard-no-game-side-effects",
+      "viewport": {
+        "width": 540,
+        "height": 900
+      },
+      "actual": {
+        "width": 540,
+        "height": 900
+      },
+      "normalElapsedMs": 2724
+    },
+    {
+      "case": "board-anchored-owner-timing-skip-untrapped-keyboard-no-game-side-effects",
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "actual": {
+        "width": 1366,
+        "height": 768
+      },
+      "normalElapsedMs": 2720
+    }
+  ],
+  "battleTiming": [
+    {
+      "case": "simultaneous-casualties-and-nonmodal-keyboard",
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "timing": {
+        "key": "[\"battle-view-qa\",\"TianShi-D5\",1]",
+        "mode": "3d",
+        "requestedMs": 2600,
+        "startedAt": 117.69999999925494,
+        "completedAt": 2720.199999999255,
+        "elapsedMs": 2602.5,
+        "frames": 156,
+        "frameGapTotalMs": 2583.136,
+        "maxFrameGapMs": 16.80000000000001,
+        "meanFrameGapMs": 16.5585641025641,
+        "reason": "finished",
+        "playing": false
+      }
+    },
+    {
+      "case": "simultaneous-casualties-and-nonmodal-keyboard",
+      "viewport": {
+        "width": 540,
+        "height": 850
+      },
+      "timing": {
+        "key": "[\"battle-view-qa\",\"TianShi-D5\",1]",
+        "mode": "3d",
+        "requestedMs": 2600,
+        "startedAt": 70.30000000074506,
+        "completedAt": 2687.2000000029802,
+        "elapsedMs": 2616.900000002235,
+        "frames": 157,
+        "frameGapTotalMs": 2599.836,
+        "maxFrameGapMs": 16.800000000000068,
+        "meanFrameGapMs": 16.559464968152867,
+        "reason": "finished",
+        "playing": false
+      }
+    },
+    {
+      "case": "simultaneous-casualties-and-nonmodal-keyboard",
+      "viewport": {
+        "width": 375,
+        "height": 844
+      },
+      "timing": {
+        "key": "[\"battle-view-qa\",\"TianShi-D5\",1]",
+        "mode": "3d",
+        "requestedMs": 2600,
+        "startedAt": 97.69999999925494,
+        "completedAt": 2708.60000000149,
+        "elapsedMs": 2610.900000002235,
+        "frames": 157,
+        "frameGapTotalMs": 2616.568,
+        "maxFrameGapMs": 16.800000000000182,
+        "meanFrameGapMs": 16.666038216560512,
+        "reason": "finished",
+        "playing": false
+      }
+    },
+    {
+      "case": "49-cell-168-share-synthetic-presentation-stress",
+      "viewport": null,
+      "timing": {
+        "key": "[\"battle-view-qa\",\"TianShi-D5\",3]",
+        "mode": "3d",
+        "requestedMs": 2600,
+        "startedAt": 2438.7000000029802,
+        "completedAt": 5047.10000000149,
+        "elapsedMs": 2608.39999999851,
+        "frames": 150,
+        "frameGapTotalMs": 2583.302,
+        "maxFrameGapMs": 33.402000000000044,
+        "meanFrameGapMs": 17.222013333333333,
+        "reason": "finished",
+        "playing": false
+      }
+    }
+  ],
+  "twoBrowsers": {
+    "gameId": "e83e01d1-572a-4c53-aab6-73cf19d4a4ae",
+    "browserProcesses": 2,
+    "independent": {
+      "playing": true,
+      "round": 2,
+      "blackConfirmed": true,
+      "actions": 3
+    },
+    "modes": [
+      {
+        "key": "[\"e83e01d1-572a-4c53-aab6-73cf19d4a4ae\",\"TianShi-D5\",1]",
+        "mode": "3d",
+        "requestedMs": 2600,
+        "startedAt": 3566.199999999255,
+        "completedAt": null,
+        "elapsedMs": 0,
+        "frames": 8,
+        "frameGapTotalMs": 133.19999999999982,
+        "maxFrameGapMs": 16.700000000000273,
+        "meanFrameGapMs": 0,
+        "playing": true
+      },
+      {
+        "key": "[\"e83e01d1-572a-4c53-aab6-73cf19d4a4ae\",\"TianShi-D5\",1]",
+        "mode": "2d",
+        "requestedMs": 1000,
+        "startedAt": 3156.800000000745,
+        "completedAt": null,
+        "elapsedMs": 0,
+        "frames": 6,
+        "frameGapTotalMs": 116.70000000000027,
+        "maxFrameGapMs": 33.40000000000009,
+        "meanFrameGapMs": 0,
+        "playing": true
+      }
+    ],
+    "round1": [
+      {
+        "gameId": "e83e01d1-572a-4c53-aab6-73cf19d4a4ae",
+        "round": 2,
+        "morale": {
+          "white": 50,
+          "black": 50
+        },
+        "weather": {
+          "round": 2,
+          "status": "ready",
+          "rolls": {
+            "white": {
+              "faces": [
+                6,
+                5
+              ],
+              "total": 11,
+              "modifier": 3,
+              "id": "e83e01d1-572a-4c53-aab6-73cf19d4a4ae:r2:white"
+            },
+            "black": {
+              "faces": [
+                5,
+                5
+              ],
+              "total": 10,
+              "modifier": 2,
+              "id": "e83e01d1-572a-4c53-aab6-73cf19d4a4ae:r2:black"
+            }
+          },
+          "proof": {
+            "commits": {
+              "white": "ca6840feb24d3f5809f7ee78787cc782574643291654485471e507216274b566",
+              "black": "46c1a3f607cf0821c4fabb3b702a702b4483fcc1bda3b3af46aa88df29765955"
+            },
+            "reveals": {
+              "white": "29f1e09654768fad404d2107c5c7923e8865ca8ecee03aeba0703ce8102837a2",
+              "black": "db3aea7d3b6ee577b31a93353272f098069e2b94de38766171a63687544841f0"
+            }
+          }
+        },
+        "units": [
+          {
+            "id": 1,
+            "owner": "white",
+            "type": "spear",
+            "x": 3,
+            "y": 3,
+            "hp": 8,
+            "alive": true,
+            "level": 0
+          },
+          {
+            "id": 2,
+            "owner": "black",
+            "type": "shield",
+            "x": 3,
+            "y": 4,
+            "hp": 11,
+            "alive": true,
+            "level": 0
+          }
+        ],
+        "actionCount": 2,
+        "settlementCount": 1,
+        "publicSha256": "6d72eddec07db37f57fa01bb34d7fca634085d3d8827997f5df8e6dc3d64c977"
+      },
+      {
+        "gameId": "e83e01d1-572a-4c53-aab6-73cf19d4a4ae",
+        "round": 2,
+        "morale": {
+          "white": 50,
+          "black": 50
+        },
+        "weather": {
+          "round": 2,
+          "status": "ready",
+          "rolls": {
+            "white": {
+              "faces": [
+                6,
+                5
+              ],
+              "total": 11,
+              "modifier": 3,
+              "id": "e83e01d1-572a-4c53-aab6-73cf19d4a4ae:r2:white"
+            },
+            "black": {
+              "faces": [
+                5,
+                5
+              ],
+              "total": 10,
+              "modifier": 2,
+              "id": "e83e01d1-572a-4c53-aab6-73cf19d4a4ae:r2:black"
+            }
+          },
+          "proof": {
+            "commits": {
+              "white": "ca6840feb24d3f5809f7ee78787cc782574643291654485471e507216274b566",
+              "black": "46c1a3f607cf0821c4fabb3b702a702b4483fcc1bda3b3af46aa88df29765955"
+            },
+            "reveals": {
+              "white": "29f1e09654768fad404d2107c5c7923e8865ca8ecee03aeba0703ce8102837a2",
+              "black": "db3aea7d3b6ee577b31a93353272f098069e2b94de38766171a63687544841f0"
+            }
+          }
+        },
+        "units": [
+          {
+            "id": 1,
+            "owner": "white",
+            "type": "spear",
+            "x": 3,
+            "y": 3,
+            "hp": 8,
+            "alive": true,
+            "level": 0
+          },
+          {
+            "id": 2,
+            "owner": "black",
+            "type": "shield",
+            "x": 3,
+            "y": 4,
+            "hp": 11,
+            "alive": true,
+            "level": 0
+          }
+        ],
+        "actionCount": 2,
+        "settlementCount": 1,
+        "publicSha256": "6d72eddec07db37f57fa01bb34d7fca634085d3d8827997f5df8e6dc3d64c977"
+      }
+    ],
+    "round2": [
+      {
+        "gameId": "e83e01d1-572a-4c53-aab6-73cf19d4a4ae",
+        "round": 3,
+        "morale": {
+          "white": 53,
+          "black": 45
+        },
+        "weather": {
+          "round": 3,
+          "status": "ready",
+          "rolls": {
+            "white": {
+              "faces": [
+                6,
+                2
+              ],
+              "total": 8,
+              "modifier": 0,
+              "id": "e83e01d1-572a-4c53-aab6-73cf19d4a4ae:r3:white"
+            },
+            "black": {
+              "faces": [
+                4,
+                5
+              ],
+              "total": 9,
+              "modifier": 1,
+              "id": "e83e01d1-572a-4c53-aab6-73cf19d4a4ae:r3:black"
+            }
+          },
+          "proof": {
+            "commits": {
+              "white": "45bfcdc5699a81e303e3719f3dc1dbaeea07f405853c1ab93ceb81d510f8382b",
+              "black": "2434d050c9ad06d600f9e96c8b668c1465089742c25f56529a29f8667f499999"
+            },
+            "reveals": {
+              "white": "1c4b93cf8e1243e13e117bd0435bca2b5903c76b14b6f1a15249a14857415426",
+              "black": "aca9de3703fab1725e6823442af3737b411becee483167a8322cc501ddd57aae"
+            }
+          }
+        },
+        "units": [
+          {
+            "id": 1,
+            "owner": "white",
+            "type": "spear",
+            "x": 3,
+            "y": 3,
+            "hp": 6,
+            "alive": true,
+            "level": 0
+          },
+          {
+            "id": 2,
+            "owner": "black",
+            "type": "shield",
+            "x": 3,
+            "y": 4,
+            "hp": 0,
+            "alive": false,
+            "level": 0
+          },
+          {
+            "id": 3,
+            "owner": "black",
+            "type": "shield",
+            "x": 2,
+            "y": 4,
+            "hp": 14,
+            "alive": true,
+            "level": 0
+          },
+          {
+            "id": 4,
+            "owner": "white",
+            "type": "spear",
+            "x": 3,
+            "y": 5,
+            "hp": 8,
+            "alive": true,
+            "level": 0
+          }
+        ],
+        "actionCount": 4,
+        "settlementCount": 2,
+        "publicSha256": "9af069f30c87eb0c11635d20956e75ec1f4d448493e6d42c2984b876dec92bbd"
+      },
+      {
+        "gameId": "e83e01d1-572a-4c53-aab6-73cf19d4a4ae",
+        "round": 3,
+        "morale": {
+          "white": 53,
+          "black": 45
+        },
+        "weather": {
+          "round": 3,
+          "status": "ready",
+          "rolls": {
+            "white": {
+              "faces": [
+                6,
+                2
+              ],
+              "total": 8,
+              "modifier": 0,
+              "id": "e83e01d1-572a-4c53-aab6-73cf19d4a4ae:r3:white"
+            },
+            "black": {
+              "faces": [
+                4,
+                5
+              ],
+              "total": 9,
+              "modifier": 1,
+              "id": "e83e01d1-572a-4c53-aab6-73cf19d4a4ae:r3:black"
+            }
+          },
+          "proof": {
+            "commits": {
+              "white": "45bfcdc5699a81e303e3719f3dc1dbaeea07f405853c1ab93ceb81d510f8382b",
+              "black": "2434d050c9ad06d600f9e96c8b668c1465089742c25f56529a29f8667f499999"
+            },
+            "reveals": {
+              "white": "1c4b93cf8e1243e13e117bd0435bca2b5903c76b14b6f1a15249a14857415426",
+              "black": "aca9de3703fab1725e6823442af3737b411becee483167a8322cc501ddd57aae"
+            }
+          }
+        },
+        "units": [
+          {
+            "id": 1,
+            "owner": "white",
+            "type": "spear",
+            "x": 3,
+            "y": 3,
+            "hp": 6,
+            "alive": true,
+            "level": 0
+          },
+          {
+            "id": 2,
+            "owner": "black",
+            "type": "shield",
+            "x": 3,
+            "y": 4,
+            "hp": 0,
+            "alive": false,
+            "level": 0
+          },
+          {
+            "id": 3,
+            "owner": "black",
+            "type": "shield",
+            "x": 2,
+            "y": 4,
+            "hp": 14,
+            "alive": true,
+            "level": 0
+          },
+          {
+            "id": 4,
+            "owner": "white",
+            "type": "spear",
+            "x": 3,
+            "y": 5,
+            "hp": 8,
+            "alive": true,
+            "level": 0
+          }
+        ],
+        "actionCount": 4,
+        "settlementCount": 2,
+        "publicSha256": "9af069f30c87eb0c11635d20956e75ec1f4d448493e6d42c2984b876dec92bbd"
+      }
+    ]
+  },
+  "notVerified": [
+    "physical mobile or touch",
+    "public network relays / cross-device",
+    "physical GPU FPS",
+    "human understanding / voluntary replay"
+  ]
+}

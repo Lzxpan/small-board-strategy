@@ -6,9 +6,9 @@
 <meta name="theme-color" content="#111816">
 <title>方寸兵略</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css?v=0.1.17">
-<link rel="stylesheet" href="dice-view.css?v=0.1.17">
-<link rel="stylesheet" href="battle-view.css?v=0.1.17">
+<link rel="stylesheet" href="style.css?v=0.1.18">
+<link rel="stylesheet" href="dice-view.css?v=0.1.18">
+<link rel="stylesheet" href="battle-view.css?v=0.1.18">
 </head>
 <body>
 <div class="app-shell">
@@ -41,7 +41,7 @@
   </section>
 
 </main>
-<footer>方寸棋盤，兩軍交鋒 <span>對戰電腦 · 網路雙人 · <b id="appVersion">v0.1.17</b> · <b id="variantLabel">A-fix-D5</b></span></footer>
+<footer>方寸棋盤，兩軍交鋒 <span>對戰電腦 · 網路雙人 · <b id="appVersion">v0.1.18</b> · <b id="variantLabel">A-fix-D5</b></span></footer>
 </div>
 
 <dialog id="battleDrawer" aria-labelledby="battleDrawerTitle">
@@ -77,15 +77,15 @@
 <dialog id="result" aria-labelledby="resultTitle"><p class="eyebrow">MATCH RESULT</p><h2 id="resultTitle">對局結束</h2><p id="resultText"></p><div id="resultTurningPoints" class="turning-points"></div><label id="nextAiDifficultyLabel" class="difficulty-picker">下一局難度<select id="nextAiDifficulty" aria-label="下一局電腦難度"></select></label><button id="resultRestart" class="primary-button">再與電腦對戰</button><button id="resultLobby" class="secondary-button">回網路大廳</button><button id="resultChat" class="secondary-button" data-open-chat hidden>聊天</button><button id="resultInspect" class="secondary-button">檢視末盤與戰報</button></dialog>
 <dialog id="openingDialog" aria-labelledby="openingTitle"><p class="eyebrow">OPENING ORDER</p><h2 id="openingTitle">決定誰先佈陣</h2><p>先手拿白棋；後手拿黑棋。兩方選擇相同時，由雙方隨機值共同抽籤。每輪傷害仍同時結算。</p><div class="online-actions"><button class="secondary-button" data-order-preference="first" aria-pressed="true">我要先手</button><button class="secondary-button" data-order-preference="second" aria-pressed="false">我要後手</button></div><p id="openingStatus" role="status">等待對手連線。</p><div class="online-actions"><button id="openingConfirm" class="primary-button">確認選序</button><button id="openingChat" class="secondary-button" data-open-chat>聊天</button><button class="text-button" id="leaveOpening">離開／回大廳</button></div></dialog>
 <dialog id="chatDialog" aria-labelledby="chatTitle"><div class="chat-heading"><h2 id="chatTitle">與對手聊天</h2><button id="closeChat" class="secondary-button">關閉聊天</button></div><p>只傳給本局對手，不會自動分享暗選技能。每則最多300字。</p><ol id="chatMessages" aria-label="本局聊天紀錄" role="log" aria-live="polite"></ol><form id="chatForm"><label for="chatInput">訊息</label><textarea id="chatInput" rows="2" maxlength="600" placeholder="可先溝通誰先手，或討論下一局想換的打法。"></textarea><button id="chatSend" class="primary-button" type="submit">送出訊息</button><p id="chatStatus" role="status"></p></form></dialog>
-<script src="rules.js?v=0.1.17"></script>
-<script src="online-config.js?v=0.1.17"></script>
-<script src="dice-view.js?v=0.1.17"></script>
-<script src="battle-view.js?v=0.1.17"></script>
-<script src="weather-flow.js?v=0.1.17"></script>
-<script src="match-ui.js?v=0.1.17"></script>
-<script src="decision-ui.js?v=0.1.17"></script>
-<script src="ai-ui.js?v=0.1.17"></script>
-<script src="presentation-flow.js?v=0.1.17"></script>
-<script src="game.js?v=0.1.17"></script>
+<script src="rules.js?v=0.1.18"></script>
+<script src="online-config.js?v=0.1.18"></script>
+<script src="dice-view.js?v=0.1.18"></script>
+<script src="battle-view.js?v=0.1.18"></script>
+<script src="weather-flow.js?v=0.1.18"></script>
+<script src="match-ui.js?v=0.1.18"></script>
+<script src="decision-ui.js?v=0.1.18"></script>
+<script src="ai-ui.js?v=0.1.18"></script>
+<script src="presentation-flow.js?v=0.1.18"></script>
+<script src="game.js?v=0.1.18"></script>
 </body>
 </html>

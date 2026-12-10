@@ -1,125 +1,149 @@
 'use strict';
 
-// Presentation of an already resolved round. Nothing here rolls dice, resolves
-// combat, mutates authoritative state, or signals that a player may act.
+// Read-only cinema for an already resolved round. Animation never resolves a
+// round, allocates damage, changes HP, or gates a remote player's actions.
 (function (global) {
-  const states = new WeakMap(), active = new Set();
-  const storageKey = 'fangcun.battle-view.shown.v1';
-  const preferenceKey = 'fangcun.battle-view.preference.v1';
-  const glyphs = { general:'將', shield:'盾', spear:'槍' };
-  const names = { white:'白方', black:'黑方' };
-  const motion = global.matchMedia?.('(prefers-reduced-motion: reduce)');
-  const ns = 'http://www.w3.org/2000/svg';
-  let shown = [], preference = 'normal', sequence=0;
-  try { const saved=JSON.parse(global.sessionStorage.getItem(storageKey)||'[]');if(Array.isArray(saved))shown=saved.filter(k=>typeof k==='string').slice(-128); } catch { /* Document-level dedup remains available. */ }
-  try { const saved=global.localStorage.getItem(preferenceKey);if(['normal','fast','static'].includes(saved))preference=saved; } catch { /* Preference is optional. */ }
-
-  function el(document,tag,className,text) { const node=document.createElement(tag);if(className)node.className=className;if(text!==undefined)node.textContent=text;return node; }
-  function svg(document,tag,attributes) { const node=document.createElementNS(ns,tag);for(const [key,value]of Object.entries(attributes))node.setAttribute(key,String(value));return node; }
-  function remember(key) { if(shown.includes(key))return;shown.push(key);shown=shown.slice(-128);try{global.sessionStorage.setItem(storageKey,JSON.stringify(shown));}catch{} }
-  function validCoord(value) { return typeof value==='string'&&/^[A-G][1-7]$/.test(value); }
-  function hpRows(settlement) { return (settlement?.hp||[]).filter(row=>Number.isInteger(row.id)&&validCoord(row.coord)&&glyphs[row.type]&&names[row.owner]&&['before','healed','after'].every(k=>Number.isInteger(row[k])&&row[k]>=0)); }
-  function point(board,coord) {
-    if(!validCoord(coord))return null;const cell=board.querySelector(`.cell[data-x="${coord.charCodeAt(0)-65}"][data-y="${Number(coord[1])-1}"]`);if(!cell)return null;
-    const b=board.getBoundingClientRect(),r=cell.getBoundingClientRect();return{cell,x:r.x+r.width/2-b.x-board.clientLeft,y:r.y+r.height/2-b.y-board.clientTop,size:Math.min(r.width,r.height)};
+  const states=new WeakMap(),active=new Set();
+  const storageKey='fangcun.battle-view.shown.v1',preferenceKey='fangcun.battle-view.preference.v1';
+  const glyphs={general:'將',shield:'盾',spear:'槍'},names={white:'白方',black:'黑方'};
+  const motion=global.matchMedia?.('(prefers-reduced-motion: reduce)');
+  let shown=[],preference='normal',sequence=0;
+  try{const saved=JSON.parse(global.sessionStorage.getItem(storageKey)||'[]');if(Array.isArray(saved))shown=saved.filter(k=>typeof k==='string').slice(-128);}catch{}
+  try{const saved=global.localStorage.getItem(preferenceKey);if(['normal','fast','static'].includes(saved))preference=saved;}catch{}
+  function el(doc,tag,cls,text){const n=doc.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;}
+  function svg(doc,tag,attrs){const n=doc.createElementNS('http://www.w3.org/2000/svg',tag);for(const[k,v]of Object.entries(attrs))n.setAttribute(k,String(v));return n;}
+  function coord(c){return typeof c==='string'&&/^[A-G][1-7]$/.test(c);}
+  function xy(c){return{x:c.charCodeAt(0)-65,y:Number(c[1])-1};}
+  function rowsOf(s){return(s?.hp||[]).filter(r=>Number.isInteger(r.id)&&coord(r.coord)&&glyphs[r.type]&&names[r.owner]&&['before','healed','after'].every(k=>Number.isInteger(r[k])&&r[k]>=0));}
+  function attacksOf(s,rows){
+    // A flank bit is target metadata, never an attack share. A zero-share
+    // source must not lunge, draw an arrow, or be announced as an attacker.
+    return(s.attackEvents||[]).filter(e=>Number.isFinite(e.share)&&e.share>0&&coord(e.from)&&coord(e.to)
+      &&rows.some(r=>r.id===e.sourceId&&r.coord===e.from&&r.owner===e.side)
+      &&rows.some(r=>r.id===e.targetId&&r.coord===e.to&&r.owner!==e.side));
   }
-  function threeD() { return !!global.CSS?.supports?.('transform-style','preserve-3d')&&!!global.CSS?.supports?.('perspective','500px'); }
-  function modeFor(data) { return data.flat||preference==='static'||motion?.matches||!threeD()||global.navigator?.deviceMemory<=2?'2d':'3d'; }
-  function clearMarks(state) {
-    for(const cell of state.marked){cell.classList.remove('fc-battle-affected','fc-battle-source','fc-battle-heal','fc-battle-guard','fc-battle-charge');for(const bar of cell.querySelectorAll('.unit-hp-bar'))bar.style.removeProperty('--display-hp-percent');}
-    state.marked.clear();
+  function remember(key){if(shown.includes(key))return;shown.push(key);shown=shown.slice(-128);try{global.sessionStorage.setItem(storageKey,JSON.stringify(shown));}catch{}}
+  function threeD(){return!!global.CSS?.supports?.('transform-style','preserve-3d')&&!!global.CSS?.supports?.('perspective','500px');}
+  function modeFor(data){return data.flat||preference==='static'||motion?.matches||!threeD()||global.navigator?.deviceMemory<=2?'2d':'3d';}
+  function finish(s,reason='finished'){
+    const owned=s.overlay?.contains(s.doc.activeElement)||s.doc.activeElement===s.skip;
+    if(s.raf)global.cancelAnimationFrame(s.raf);s.raf=null;s.playing=false;active.delete(s);s.resize?.disconnect();s.resize=null;
+    s.overlay?.remove();s.overlay=null;s.skip.hidden=true;s.board.classList.remove('fc-battle-playing');s.board.dataset.battleState='settled';
+    if(s.timing&&!s.timing.completedAt){s.timing.completedAt=global.performance.now();s.timing.elapsedMs=s.timing.completedAt-s.timing.startedAt;s.timing.reason=reason;s.timing.meanFrameGapMs=s.timing.frames?s.timing.frameGapTotalMs/s.timing.frames:0;}
+    for(const resolve of s.waiters)resolve();s.waiters.clear();
+    if(owned){const target=s.opener?.isConnected&&s.opener!==s.doc.body&&s.opener!==s.doc.documentElement&&!s.opener.disabled&&!s.opener.closest('[hidden],[inert]')&&s.opener.getClientRects().length?s.opener:s.options.querySelector('summary');target?.focus({preventScroll:true});}
   }
-  function finish(state,reason='finished') {
-    const ownedFocus=state.document.activeElement===state.skip;
-    if(state.raf)global.cancelAnimationFrame(state.raf);state.raf=null;state.playing=false;active.delete(state);if(state.waiters){for(const resolve of state.waiters)resolve();state.waiters.clear();}
-    state.board.classList.remove('fc-battle-playing');state.board.dataset.battleState='settled';state.skip.hidden=true;
-    state.overlay?.remove();state.overlay=null;clearMarks(state);
-    if(state.timing&&!state.timing.completedAt){state.timing.completedAt=global.performance.now();state.timing.elapsedMs=state.timing.completedAt-state.timing.startedAt;state.timing.reason=reason;state.timing.meanFrameGapMs=state.timing.frames?state.timing.frameGapTotalMs/state.timing.frames:0;}
-    if(ownedFocus)state.options.querySelector('summary').focus({preventScroll:true});
+  function setPreference(s,value){
+    const now=global.performance.now(),progress=s.playing?Math.min(1,(now-s.clockStart)/s.duration):0;
+    preference=value;try{global.localStorage.setItem(preferenceKey,value);}catch{}s.select.value=value;
+    if(s.playing){s.mode=modeFor(s.data);s.duration=s.mode==='2d'?1000:value==='fast'?600:2600;s.clockStart=now-s.duration*progress;s.phase=s.mode==='2d'?'accounts':phaseAt(s.duration*progress,s.duration);s.timing.mode=s.mode;s.timing.requestedMs=s.duration;update(s);}
   }
-  function create(board) {
-    const document=board.ownerDocument,controls=el(document,'div','fc-battle-controls'),options=el(document,'details','fc-battle-options');
-    const summary=el(document,'summary','', '交戰演出'),label=el(document,'label','', '演出方式 '),select=el(document,'select','fc-battle-speed');
-    select.setAttribute('aria-label','交戰演出方式');for(const [value,text]of [['normal','正常3D'],['fast','快速3D'],['static','2D靜態']]){const option=el(document,'option','',text);option.value=value;select.append(option);}select.value=preference;label.append(select);options.append(summary,label);
-    const skip=el(document,'button','fc-battle-skip','略過交戰動畫');skip.type='button';skip.hidden=true;
-    const status=el(document,'p','fc-battle-live');status.setAttribute('role','status');status.setAttribute('aria-live','polite');status.setAttribute('aria-atomic','true');
+  function create(board){
+    const doc=board.ownerDocument,controls=el(doc,'div','fc-battle-controls'),options=el(doc,'details','fc-battle-options');
+    const summary=el(doc,'summary','','交戰演出'),label=el(doc,'label','','演出方式 '),select=el(doc,'select','fc-battle-speed');select.setAttribute('aria-label','交戰演出方式');
+    for(const[value,text]of[['normal','正常3D'],['fast','快速演出'],['static','2D簡化']]){const o=el(doc,'option','',text);o.value=value;select.append(o);}select.value=preference;label.append(select);options.append(summary,label);
+    const skip=el(doc,'button','fc-battle-skip','略過動畫');skip.type='button';skip.hidden=true;
+    const status=el(doc,'p','fc-battle-live');status.setAttribute('role','status');status.setAttribute('aria-live','polite');status.setAttribute('aria-atomic','true');
     controls.append(options,skip,status);board.insertAdjacentElement('afterend',controls);
-    const state={board,document,controls,options,select,skip,status,overlay:null,key:null,rows:[],data:null,marked:new Set(),playing:false,raf:null,phase:null,timing:null,lastFrame:null,sequence:++sequence};
-    skip.addEventListener('click',()=>finish(state,'skipped'));
-    select.addEventListener('change',()=>{preference=select.value;try{global.localStorage.setItem(preferenceKey,preference);}catch{}if(state.playing)finish(state,'preference-changed');});
-    state.resize=typeof global.ResizeObserver==='function'?new global.ResizeObserver(()=>{if(state.playing)draw(state);}):null;state.resize?.observe(board);
-    board.classList.add('fc-battle-board');states.set(board,state);return state;
+    const s={board,doc,controls,options,select,skip,status,overlay:null,key:null,playing:false,raf:null,waiters:new Set(),sequence:++sequence};
+    skip.addEventListener('click',()=>finish(s,'skipped'));select.addEventListener('change',()=>setPreference(s,select.value));
+    board.classList.add('fc-battle-board');states.set(board,s);return s;
   }
-  function labelFor(row) { return `${row.coord}${glyphs[row.type]} HP ${row.before}→${row.healed}→${row.after}${row.after===0?'，陣亡':''}`; }
-  function announce(state) {
-    const s=state.data.settlement,parts=state.rows.filter(r=>r.before!==r.healed||r.healed!==r.after).map(labelFor);
-    const attacks=(s.attackEvents||[]).filter(event=>validCoord(event.from)&&validCoord(event.to)&&Number.isFinite(event.share));
-    if(attacks.length<=12)for(const event of attacks)parts.push(`${event.from}→${event.to}攻擊份額${event.share}${event.flank?`、夾擊${event.flank}`:''}，實扣HP見目標`);else parts.push(`${attacks.length}個攻擊方向同時交戰，實扣HP依各目標顯示`);
-    for(const skill of s.skills||[])parts.push(`${skill.actor||names[skill.side]||''}${skill.skill==='guard'?'架盾':skill.skill==='charge'?'突刺':skill.skill==='heal'?'救援':'技能'}${skill.target?`→${skill.target}`:''}${skill.status==='activated'?'已發動':'未發動'}，費${skill.cost||0}`);
-    for(const side of ['white','black'])if(s.morale?.[side]){const m=s.morale[side];parts.push(`${names[side]}士氣${m.start}→${m.final}`);}
-    for(const promotion of s.promotions||[])parts.push(`${promotion.coord}將軍升級，${promotion.hp}/${promotion.oldMax}→${promotion.hp}/${promotion.maxHp}，當前HP不回復`);
-    state.status.textContent=`第${s.round}輪已結算。${parts.length?parts.join('；'):'無傷亡。'}`;
+  function announce(s){
+    const r=s.data.settlement,parts=s.rows.filter(u=>u.before!==u.healed||u.healed!==u.after).map(u=>`${u.coord}${glyphs[u.type]} HP ${u.before}→${u.healed}→${u.after}${u.after===0?'，陣亡':''}`);
+    if(s.attacks.length<=12)for(const e of s.attacks)parts.push(`${e.from}→${e.to}攻擊份額${e.share}，實扣HP見目標`);
+    else parts.push(`${s.attacks.length}個正值攻擊方向同時交戰，實扣HP依目標顯示`);
+    for(const target of new Set(s.attacks.filter(e=>e.flank>0).map(e=>e.to)))parts.push(`${target}有夾擊`);
+    for(const k of r.skills||[])parts.push(`${k.actor||names[k.side]||''}${{heal:'救援',guard:'架盾',charge:'突刺'}[k.skill]||'技能'}${k.target?`→${k.target}`:''}${k.status==='activated'?'已發動':'未發動'}，費${k.cost||0}`);
+    for(const p of r.promotions||[])parts.push(`${p.coord}將軍升級，${p.hp}/${p.oldMax}→${p.hp}/${p.maxHp}，當前HP不回復`);
+    for(const side of ['white','black'])if(r.morale?.[side])parts.push(`${names[side]}士氣${r.morale[side].start}→${r.morale[side].final}`);
+    s.status.textContent=`第${r.round}輪已結算。${parts.length?parts.join('；'):'無交戰或技能效果。'}`;
   }
-  function draw(state) {
-    const {board,document,data}=state,s=data.settlement,mode=state.mode;state.boundCell=board.querySelector('.cell');
-    if(!state.overlay){state.overlay=el(document,'div','fc-battle-overlay');state.overlay.setAttribute('aria-hidden','true');board.append(state.overlay);}
-    state.overlay.dataset.phase=state.phase;state.overlay.dataset.mode=mode;state.overlay.replaceChildren();clearMarks(state);
-    const edges=svg(document,'svg',{class:'fc-battle-traces',width:'100%',height:'100%','aria-hidden':'true'}),defs=svg(document,'defs',{});
-    for(const side of ['white','black']){const marker=svg(document,'marker',{id:`fc-battle-arrow-${state.sequence}-${side}`,viewBox:'0 0 6 6',refX:5,refY:3,markerWidth:4,markerHeight:4,orient:'auto'});marker.append(svg(document,'path',{d:'M0 0 L6 3 L0 6 Z',fill:side==='white'?'#fff9bf':'#872bdb'}));defs.append(marker);}edges.append(defs);
-    for(const event of s.attackEvents||[]){
-      const from=point(board,event.from),to=point(board,event.to);if(!from||!to||!Number.isFinite(event.share)||event.share+(event.flank||0)<=0)continue;
-      const source=state.rows.find(row=>row.id===event.sourceId)||data.units?.find(u=>u.id===event.sourceId);const type=source?.type||'spear';
-      // Parallel tangent lanes stay within the two original cells and remain
-      // visible beside the round stone and HP text; stones never move squares.
-      const dx=to.x-from.x,dy=to.y-from.y,len=Math.hypot(dx,dy)||1,offset=from.size*.37,end=from.size*.12,px=-dy/len*offset,py=dx/len*offset;
-      const path=svg(document,'line',{x1:from.x+dx/len*end+px,y1:from.y+dy/len*end+py,x2:to.x-dx/len*end+px,y2:to.y-dy/len*end+py,'marker-end':`url(#fc-battle-arrow-${state.sequence}-${event.side==='black'?'black':'white'})`,class:`fc-battle-trace fc-battle-trace-${type} fc-battle-trace-${event.side==='black'?'black':'white'}`});
-      const title=svg(document,'title',{});title.textContent=`${event.from}→${event.to} 攻擊份額${event.share}${event.flank?`＋夾擊${event.flank}`:''}；不是實扣HP`;path.append(title);edges.append(path);from.cell.classList.add('fc-battle-source');state.marked.add(from.cell);
+  function piece(doc,row,cls='fc-battle-piece'){return el(doc,'span',`${cls} ${row.owner}`,glyphs[row.type]);}
+  function build(s){
+    const {doc,rows,data}=s,r=data.settlement;
+    const ids=new Set(s.attacks.flatMap(e=>[e.sourceId,e.targetId]));
+    for(const u of rows)if(u.before!==u.healed||u.healed!==u.after||(r.promotions||[]).some(p=>p.coord===u.coord)||(r.skills||[]).some(k=>k.status==='activated'&&(k.actor===u.coord||k.target===u.coord)))ids.add(u.id);
+    s.participants=rows.filter(u=>ids.has(u.id));
+    const points=s.participants.map(u=>xy(u.coord));let minX=Math.min(...points.map(p=>p.x)),minY=Math.min(...points.map(p=>p.y)),maxX=Math.max(...points.map(p=>p.x)),maxY=Math.max(...points.map(p=>p.y));
+    if(maxX===minX){if(maxX<6)maxX++;else minX--;}if(maxY===minY){if(maxY<6)maxY++;else minY--;}
+    s.bounds={minX,minY,cols:maxX-minX+1,rows:maxY-minY+1};
+    const win=el(doc,'section','fc-battle-overlay fc-battle-window');win.setAttribute('role','dialog');win.setAttribute('aria-modal','false');
+    const head=el(doc,'header','fc-battle-window-head'),title=el(doc,'h2','',`第 ${r.round} 輪交戰`);title.id=`fc-battle-title-${s.sequence}`;win.setAttribute('aria-labelledby',title.id);
+    const skip=el(doc,'button','fc-battle-window-skip','略過動畫');skip.type='button';skip.addEventListener('click',()=>finish(s,'skipped'));head.append(title,skip);
+    const info=el(doc,'p','fc-battle-window-info','交鋒位移僅為演出；雙方同時出手，正式棋子不移格。');s.info=info;
+    const field=el(doc,'div','fc-battle-field');field.setAttribute('aria-label','交戰區域與參戰棋子');field.style.setProperty('--cols',s.bounds.cols);field.style.setProperty('--rows',s.bounds.rows);
+    for(let y=minY;y<=maxY;y++)for(let x=minX;x<=maxX;x++){const cell=el(doc,'span','fc-battle-field-cell');cell.style.gridArea=`${y-minY+1} / ${x-minX+1}`;cell.setAttribute('aria-hidden','true');field.append(cell);}
+    s.cards=new Map();
+    for(const row of s.participants){
+      const p=xy(row.coord),card=el(doc,'div',`fc-battle-unit fc-battle-${row.owner}`);card.dataset.unitId=row.id;card.dataset.coord=row.coord;card.dataset.type=row.type;card.style.gridArea=`${p.y-minY+1} / ${p.x-minX+1}`;
+      const heading=el(doc,'div','fc-battle-unit-heading'),loc=el(doc,'b','fc-battle-location',row.coord),hp=el(doc,'span','fc-battle-hp');heading.append(loc,hp);
+      const meter=el(doc,'span','fc-battle-meter');meter.setAttribute('aria-hidden','true');meter.append(el(doc,'i',''));
+      const stone=piece(doc,row),effects=el(doc,'span','fc-battle-effects');
+      if(row.healed>row.before)effects.append(el(doc,'span','fc-battle-heal-ring'));
+      const skill=(r.skills||[]).find(k=>k.actor===row.coord&&k.status==='activated');
+      if(skill?.skill==='guard')effects.append(el(doc,'span','fc-battle-shield','盾'));
+      if(skill?.skill==='heal')effects.append(el(doc,'span','fc-battle-command-ring'));
+      if(row.after===0)effects.append(el(doc,'span','fc-battle-death',row.type==='general'?'將軍陣亡':'陣亡'));
+      const promotion=(r.promotions||[]).find(p=>p.coord===row.coord);if(promotion)effects.append(el(doc,'span','fc-battle-promotion',`Lv.${promotion.level} · HP不回復`));
+      if(s.attacks.some(e=>e.targetId===row.id&&e.flank>0))effects.append(el(doc,'span','fc-battle-flank','有夾擊'));
+      card.append(heading,meter,stone,effects);field.append(card);s.cards.set(row.id,{card,hp,meter,stone,promotion});
     }
-    state.overlay.append(edges);
-    for(const row of state.rows){
-      const p=point(board,row.coord);if(!p)continue;const promoted=(s.promotions||[]).find(x=>x.coord===row.coord),skill=(s.skills||[]).find(x=>x.status==='activated'&&x.actor===row.coord);
-      if(row.before===row.healed&&row.healed===row.after&&!promoted&&!skill)continue;
-      p.cell.classList.add('fc-battle-affected');state.marked.add(p.cell);
-      if(row.healed>row.before)p.cell.classList.add('fc-battle-heal');if(skill?.skill==='guard')p.cell.classList.add('fc-battle-guard');if(skill?.skill==='charge')p.cell.classList.add('fc-battle-charge');
-      const hp=state.phase==='heal'?row.healed:row.after;
-      // The engine supplies maxHp. Do not reproduce level or unit statistics here.
-      const maxHp=promoted&&state.phase!=='accounts'?promoted.oldMax:row.maxHp;
-      if(Number.isFinite(maxHp)&&maxHp>0)for(const bar of p.cell.querySelectorAll('.unit-hp-bar'))bar.style.setProperty('--display-hp-percent',`${Math.max(0,Math.min(100,hp/maxHp*100))}%`);
-      const item=el(document,'div',`fc-battle-unit fc-battle-${row.owner}`);item.style.left=`${p.x}px`;item.style.top=`${p.y}px`;item.style.setProperty('--cell-size',`${p.size}px`);item.dataset.unitId=String(row.id);item.dataset.coord=row.coord;
-      if(row.after===0){const ghost=el(document,'span',`fc-battle-ghost ${row.owner}`,glyphs[row.type]);if(Number.isFinite(row.maxHp)&&row.maxHp>0){const bar=el(document,'i','fc-battle-ghost-hp');bar.style.setProperty('--ghost-hp-percent',`${Math.max(0,Math.min(100,hp/row.maxHp*100))}%`);ghost.append(bar);}item.append(ghost);}
-      const amount=el(document,'span','fc-battle-hp');amount.textContent=mode==='2d'&&row.healed>row.before?`${row.before}→${row.healed}→${row.after}HP`:state.phase==='heal'&&row.healed>row.before?`＋${row.healed-row.before} · ${row.healed}HP`:row.healed>row.after?`−${row.healed-row.after} · ${row.after}HP`:`${row.after}HP`;item.append(amount);
-      if(row.healed>row.before){const ring=el(document,'span','fc-battle-heal-ring');item.append(ring);}
-      if(skill?.skill==='guard')item.append(el(document,'span','fc-battle-shield','盾'));
-      if(skill?.skill==='charge')item.append(el(document,'span','fc-battle-thrust'));
-      if(skill?.skill==='heal')item.append(el(document,'span','fc-battle-command-ring'));
-      if(promoted)item.append(el(document,'span','fc-battle-promotion',`Lv.${promoted.level} · HP不回復`));
-      if(row.after===0)item.append(el(document,'span','fc-battle-death',row.type==='general'?'將軍陣亡':'陣亡'));
-      state.overlay.append(item);
+    const traces=svg(doc,'svg',{class:'fc-battle-traces',viewBox:`0 0 ${s.bounds.cols*100} ${s.bounds.rows*100}`,preserveAspectRatio:'none','aria-hidden':'true'});
+    s.strikers=[];
+    for(const e of s.attacks){
+      const from=xy(e.from),to=xy(e.to),source=rows.find(u=>u.id===e.sourceId);
+      const trace=svg(doc,'line',{class:`fc-battle-trace fc-battle-trace-${source.type}`,x1:(from.x-minX+.5)*100,y1:(from.y-minY+.65)*100,x2:(to.x-minX+.5)*100,y2:(to.y-minY+.65)*100});
+      trace.dataset.sourceId=e.sourceId;trace.dataset.targetId=e.targetId;trace.dataset.share=e.share;
+      const title=svg(doc,'title',{});title.textContent=`${e.from}→${e.to} 攻擊份額${e.share}；不是實扣HP`;trace.append(title);traces.append(trace);
+      const striker=piece(doc,source,`fc-battle-striker fc-battle-striker-${source.type}`);striker.setAttribute('aria-hidden','true');striker.dataset.sourceId=e.sourceId;striker.dataset.targetId=e.targetId;field.append(striker);s.strikers.push({node:striker,from,to});
     }
-    const accounts=el(document,'div','fc-battle-accounts');for(const side of ['white','black'])if(s.morale?.[side]){const m=s.morale[side];accounts.append(el(document,'span','',`${names[side]} ${m.start}→${m.final}`));}state.overlay.append(accounts);
+    field.append(traces);s.field=field;
+    const accounts=el(doc,'div','fc-battle-accounts');for(const side of ['white','black'])if(r.morale?.[side]){const m=r.morale[side];accounts.append(el(doc,'span','',`${names[side]}士氣 ${m.start}→${m.final}`));}
+    const skills=el(doc,'p','fc-battle-skill-report',(r.skills||[]).map(k=>{const target=k.skill==='heal'?rows.find(u=>u.coord===k.target):null;return `${k.actor||''}${{guard:'架盾',charge:'突刺',heal:'救援'}[k.skill]||'不放技能'}：${k.status==='activated'?'發動':'未發動'}，費 ${k.cost||0}${target?`；${target.coord} HP ${target.before}→${target.healed}→${target.after}`:''}`;}).join('；'));
+    const controls=el(doc,'div','fc-battle-window-controls');for(const[value,text]of[['fast','快速演出'],['static','2D簡化']]){const b=el(doc,'button','',text);b.type='button';b.dataset.mode=value;b.addEventListener('click',()=>setPreference(s,value));controls.append(b);}
+    win.append(head,info,field,accounts,skills,controls);s.overlay=win;doc.body.append(win);
+    s.resize=typeof global.ResizeObserver==='function'?new global.ResizeObserver(()=>position(s)):null;s.resize?.observe(field);position(s);update(s);
   }
-  function phaseAt(elapsed,duration) { const ratio=elapsed/duration;return ratio<.2?'heal':ratio<.64?'attack':ratio<.84?'casualties':'accounts'; }
-  function animateFrame(state,now) {
-    if(!state.playing)return;if(state.lastFrame!==null){const gap=now-state.lastFrame;state.timing.frameGapTotalMs+=gap;state.timing.maxFrameGapMs=Math.max(state.timing.maxFrameGapMs,gap);state.timing.frames++;}state.lastFrame=now;
-    const elapsed=now-state.timing.startedAt,next=phaseAt(elapsed,state.duration);if(next!==state.phase){state.phase=next;draw(state);}
-    if(elapsed>=state.duration){finish(state,'finished');return;}state.raf=global.requestAnimationFrame(t=>animateFrame(state,t));
+  function position(s){
+    if(!s.field)return;const box=s.field.getBoundingClientRect(),b=s.bounds,w=box.width/b.cols,h=box.height/b.rows;
+    s.field.style.setProperty('--piece-size',`${Math.max(22,Math.min(58,Math.min(w,h)*.55))}px`);
+    for(const {node,from,to}of s.strikers){node.style.left=`${(from.x-b.minX+.5)*w}px`;node.style.top=`${(from.y-b.minY+.65)*h}px`;node.style.setProperty('--attack-angle',`${Math.atan2((to.y-from.y)*h,(to.x-from.x)*w)*180/Math.PI}deg`);node.style.setProperty('--strike-x',`${(to.x-from.x)*w*.62}px`);node.style.setProperty('--strike-y',`${(to.y-from.y)*h*.62}px`);}
   }
-  function render(board,data={}) {
-    if(!board?.ownerDocument)return {played:false};const state=states.get(board)||create(board),s=data.settlement;
-    if(!s||!Number.isInteger(s.round)||!Array.isArray(s.hp)){if(state.playing)finish(state,'no-settlement');return {played:false};}
-    const key=JSON.stringify([data.gameId||null,data.profile||null,s.round]);
-    if(state.key===key){if(data.animate===false&&state.playing)finish(state,'restored');else if(state.playing&&(!state.overlay?.isConnected||state.boundCell!==board.querySelector('.cell'))){if(!state.overlay?.isConnected)state.overlay=null;draw(state);}return {played:false,key};}
-    if(state.playing)finish(state,'superseded');state.key=key;state.data=data;state.rows=hpRows(s);state.mode=modeFor(data);board.dataset.battleMode=state.mode;board.classList.toggle('fc-battle-flat',state.mode==='2d');announce(state);
-    const seen=shown.includes(key);remember(key);const shouldPlay=data.animate!==false&&!seen&&!state.document.hidden;
-    state.timing={key,mode:state.mode,requestedMs:0,startedAt:global.performance.now(),completedAt:null,elapsedMs:0,frames:0,frameGapTotalMs:0,maxFrameGapMs:0,meanFrameGapMs:0,reason:seen?'already-shown':data.animate===false?'restored':'pending'};
-    if(!shouldPlay){finish(state,state.timing.reason);return {played:false,key};}
-    state.duration=state.mode==='2d'?700:preference==='fast'?240:1200;state.timing.requestedMs=state.duration;state.playing=true;state.phase=state.mode==='2d'?'accounts':'heal';state.lastFrame=null;active.add(state);board.classList.add('fc-battle-playing');board.dataset.battleState='playing';state.skip.hidden=false;draw(state);state.raf=global.requestAnimationFrame(t=>animateFrame(state,t));return {played:true,key};
+  function update(s){
+    if(!s.overlay)return;const {phase,mode}=s;s.overlay.dataset.phase=phase;s.overlay.dataset.mode=mode;s.board.dataset.battleMode=mode;s.overlay.style.setProperty('--attack-ms',preference==='fast'?'220ms':'850ms');
+    s.info.textContent=mode==='2d'?'2D結算：先救援、再同時交鋒；詳細分火保留於戰報。':'交鋒位移僅為演出；雙方同時出手，正式棋子不移格。';
+    for(const b of s.overlay.querySelectorAll('.fc-battle-window-controls button'))b.setAttribute('aria-pressed',String(b.dataset.mode==='static'?mode==='2d':preference==='fast'&&mode!=='2d'));
+    for(const row of s.participants){const {card,hp,meter,promotion}=s.cards.get(row.id),final=mode==='2d'||['attack','casualties','accounts'].includes(phase),healed=phase==='heal';const value=final?row.after:healed?row.healed:row.before;
+      const max=promotion&&phase!=='accounts'&&mode!=='2d'?promotion.oldMax:row.maxHp;
+      const label=mode==='2d'?`${row.after}/${max||'?'}`:`${value}/${max||'?'}${healed&&row.healed>row.before?` +${row.healed-row.before}`:''}`;
+      if(hp.textContent!==label)hp.textContent=label;
+      const width=Number.isFinite(max)&&max>0?`${Math.max(0,Math.min(100,value/max*100))}%`:'0%';if(meter.firstChild.style.width!==width)meter.firstChild.style.width=width;
+      card.dataset.hit=row.healed>row.after?'true':'false';card.dataset.dead=row.after===0?'true':'false';card.setAttribute('aria-label',`${names[row.owner]}${row.coord}${glyphs[row.type]}，HP ${row.before}→${row.healed}→${row.after}，上限${max||'未知'}${row.after===0?'，陣亡':''}`);
+    }
   }
-  function whenIdle(board){const s=states.get(board);if(!s?.playing)return Promise.resolve();s.waiters ||=new Set();return new Promise(resolve=>s.waiters.add(resolve));}
-  function skip(board) { const state=states.get(board);if(state)finish(state,'skipped'); }
-  function destroy(board) { const state=states.get(board);if(!state)return;finish(state,'destroyed');state.resize?.disconnect();state.controls.remove();board.classList.remove('fc-battle-board','fc-battle-flat');delete board.dataset.battleState;delete board.dataset.battleMode;states.delete(board); }
-  function getTiming(board) { const state=states.get(board);return state?.timing?{...state.timing,playing:state.playing}:null; }
-  motion?.addEventListener?.('change',event=>{if(event.matches)for(const state of active)finish(state,'reduced-motion');});
-  global.document?.addEventListener('visibilitychange',()=>{if(global.document.hidden)for(const state of active)finish(state,'backgrounded');});
+  function phaseAt(elapsed,duration){const t=elapsed/duration;return t<.1?'prepare':t<.3?'heal':t<.65?'attack':t<.78?'casualties':'accounts';}
+  function frame(s,now){if(!s.playing)return;if(s.lastFrame!=null){const gap=now-s.lastFrame;s.timing.frameGapTotalMs+=gap;s.timing.maxFrameGapMs=Math.max(s.timing.maxFrameGapMs,gap);s.timing.frames++;}s.lastFrame=now;
+    const elapsed=now-s.clockStart,next=s.mode==='2d'?'accounts':phaseAt(elapsed,s.duration);if(next!==s.phase){s.phase=next;update(s);}if(elapsed>=s.duration){finish(s);return;}s.raf=global.requestAnimationFrame(t=>frame(s,t));}
+  function render(board,data={}){
+    if(!board?.ownerDocument)return{played:false};const s=states.get(board)||create(board),r=data.settlement;
+    if(!r||!Number.isInteger(r.round)||!Array.isArray(r.hp)){if(s.playing)finish(s,'no-settlement');return{played:false};}
+    const key=JSON.stringify([data.gameId||null,data.profile||null,r.round]);
+    if(s.key===key){if(data.animate===false&&s.playing)finish(s,'restored');return{played:false,key};}
+    if(s.playing)finish(s,'superseded');s.key=key;s.data=data;s.rows=rowsOf(r);s.attacks=attacksOf(r,s.rows);s.mode=modeFor(data);board.dataset.battleMode=s.mode;announce(s);
+    const seen=shown.includes(key);remember(key);
+    const effects=s.attacks.length||s.rows.some(u=>u.before!==u.healed||u.healed!==u.after)||(r.skills||[]).some(k=>k.status==='activated'&&s.rows.some(u=>u.coord===k.actor||u.coord===k.target))||(r.promotions||[]).some(p=>s.rows.some(u=>u.coord===p.coord));
+    s.timing={key,mode:s.mode,requestedMs:0,startedAt:global.performance.now(),completedAt:null,elapsedMs:0,frames:0,frameGapTotalMs:0,maxFrameGapMs:0,meanFrameGapMs:0};
+    if(data.animate===false||seen||s.doc.hidden||!effects){finish(s,!effects?'no-effects':seen?'already-shown':data.animate===false?'restored':'backgrounded');return{played:false,key};}
+    s.duration=s.mode==='2d'?1000:preference==='fast'?600:2600;s.timing.requestedMs=s.duration;s.playing=true;s.phase=s.mode==='2d'?'accounts':'prepare';s.lastFrame=null;s.opener=s.doc.activeElement;
+    s.clockStart=s.timing.startedAt;active.add(s);board.classList.add('fc-battle-playing');board.dataset.battleState='playing';build(s);s.raf=global.requestAnimationFrame(t=>frame(s,t));return{played:true,key};
+  }
+  function whenIdle(board){const s=states.get(board);return s?.playing?new Promise(resolve=>s.waiters.add(resolve)):Promise.resolve();}
+  function skip(board){const s=states.get(board);if(s)finish(s,'skipped');}
+  function destroy(board){const s=states.get(board);if(!s)return;finish(s,'destroyed');s.controls.remove();board.classList.remove('fc-battle-board','fc-battle-flat');delete board.dataset.battleState;delete board.dataset.battleMode;states.delete(board);}
+  function getTiming(board){const s=states.get(board);return s?.timing?{...s.timing,playing:s.playing}:null;}
+  motion?.addEventListener?.('change',e=>{if(e.matches)for(const s of active){s.mode='2d';s.phase='accounts';update(s);}});
+  global.document?.addEventListener('visibilitychange',()=>{if(global.document.hidden)for(const s of active)finish(s,'backgrounded');});
+  global.document?.addEventListener('keydown',e=>{if(e.key==='Escape'&&active.size){e.preventDefault();for(const s of active)finish(s,'keyboard-skip');}});
   global.FangcunBattleView=Object.freeze({render,skip,destroy,getTiming,whenIdle});
 })(typeof window==='undefined'?globalThis:window);

@@ -265,7 +265,7 @@
     for (const name of ['diceKey','round','diceState','renderMode']) delete root.dataset[name];
   }
 
-  // Full-screen, one-actor turn presentation. Its promises describe rendering
+  // Board-anchored, transparent one-actor presentation. Its promises describe rendering
   // only: callers must never use their outcomes as dice or network authority.
   function isPresenting() { return !!turnActive || turnQueue.length > 0; }
   function whenIdle() { return isPresenting() ? new Promise(resolve => idleWaiters.add(resolve)) : Promise.resolve(); }
@@ -327,8 +327,11 @@
       const focused = global.document.activeElement;
       if (status !== 'completed' && entry.phase === 'rolling') announceTurn(`演出已略過。${resultAnnouncement(entry)}`);
       turnActive = null;
+      entry.resize?.disconnect();
+      if(entry.trackFrame)global.cancelAnimationFrame(entry.trackFrame);
+      global.removeEventListener?.('resize',entry.track);
+      global.removeEventListener?.('scroll',entry.track,true);
       entry.overlay?.remove();
-      global.document.body.classList.remove('fc-turn-dice-active');
       restoreTurnFocus(entry, focused);
     }
     turnRequests.delete(entry.key);
@@ -368,6 +371,9 @@
       return;
     }
     if (fastForward) { finishTurn(entry, 'skipped', 'fast-forward'); return; }
+    const anchor=entry.anchor?.isConnected?entry.anchor:document.querySelector('#board');
+    if(!anchor){finishTurn(entry,'skipped','no-board');return;}
+    entry.anchor=anchor;
     turnActive = entry;
     entry.startedAt = global.performance.now();
     entry.opener = document.activeElement;
@@ -379,7 +385,6 @@
     overlay.dataset.actor = actor; overlay.dataset.round = String(round); overlay.dataset.turnKey = entry.key;
     overlay.dataset.renderMode = threeD ? '3d' : '2d';
     overlay.setAttribute('role', 'region');
-    const backdrop = element(document, 'div', 'fc-turn-dice-backdrop'); backdrop.setAttribute('aria-hidden', 'true');
     const panel = element(document, 'section', 'fc-turn-dice-panel');
     const header = element(document, 'header', 'fc-turn-dice-heading');
     const headingCopy = element(document, 'div', 'fc-turn-dice-heading-copy');
@@ -404,20 +409,24 @@
     const result = element(document, 'div', 'fc-turn-dice-result');
     result.hidden = animate;
     result.append(element(document, 'p', 'fc-turn-dice-equation', `${roll.faces[0]} ＋ ${roll.faces[1]} ＝ ${roll.total}`),
-      element(document, 'p', `fc-turn-dice-effect ${roll.modifier > 0 ? 'fc-turn-positive' : roll.modifier < 0 ? 'fc-turn-negative' : 'fc-turn-neutral'}`, `本輪全軍${readableModifier(roll.modifier)}`));
+      element(document, 'p', `fc-turn-dice-effect ${roll.modifier > 0 ? 'fc-turn-positive' : roll.modifier < 0 ? 'fc-turn-negative' : 'fc-turn-neutral'}`, `攻擊${roll.modifier>=0?'＋':'−'}${Math.abs(roll.modifier)}`));
     const footer = element(document, 'footer', 'fc-turn-dice-footer');
-    const instructions = element(document, 'p', 'fc-turn-dice-instructions', 'Esc 或 Enter 略過；Tab 選擇演出控制。');
+    const instructions = element(document, 'p', 'fc-turn-dice-instructions', '可操作棋盤；Esc 略過演出。');
     instructions.id = `fc-turn-dice-instructions-${sequence}`;
     overlay.setAttribute('aria-describedby', instructions.id);
     footer.append(fastForwardControl(document),instructions);
     panel.append(header,scene,result,footer);
-    overlay.append(backdrop,panel);
+    overlay.append(panel);
     entry.overlay = overlay; entry.result = result; entry.subtitle = subtitle; entry.phase = animate ? 'rolling' : 'initial';
-    document.body.append(overlay); document.body.classList.add('fc-turn-dice-active');
+    document.body.append(overlay);
+    entry.track=()=>{const r=entry.anchor.getBoundingClientRect();overlay.style.left=`${r.left}px`;overlay.style.top=`${r.top}px`;overlay.style.width=`${r.width}px`;overlay.style.height=`${r.height}px`;};
+    entry.track();global.addEventListener?.('resize',entry.track);global.addEventListener?.('scroll',entry.track,true);
+    entry.resize=typeof global.ResizeObserver==='function'?new global.ResizeObserver(entry.track):null;entry.resize?.observe(entry.anchor);
+    const follow=()=>{if(turnActive!==entry||entry.finished)return;entry.track();entry.trackFrame=global.requestAnimationFrame(follow);};follow();
     // No focus() or modal dialog here: an arriving network presentation must
-    // not steal the board focus. Tab explicitly enters its two controls.
+    // not steal board focus, trap Tab, or consume legal board activation.
     if (animate) {
-      announceTurn(`第${round}輪，${label}擲骰。按 Esc 或 Enter 可立即略過。`);
+      announceTurn(`第${round}輪，${label}擲骰。按 Esc 可略過，也可直接操作棋盤。`);
       entry.rollTimer = scheduleTurn(entry, () => revealTurnResult(entry), turnRollMs);
     } else revealTurnResult(entry);
   }
@@ -444,7 +453,7 @@
     if (turnShown.includes(key)) return Promise.resolve({status:'skipped',reason:'duplicate',key});
     rememberTurn(key);
     if (fastForward) return Promise.resolve({status:'skipped',reason:'fast-forward',key});
-    const entry = {key,data:{...context,actor,label:typeof data.label === 'string' && data.label.trim() ? data.label.trim().slice(0,80) : names[actor],
+    const entry = {key,anchor:data.board,data:{...context,actor,label:typeof data.label === 'string' && data.label.trim() ? data.label.trim().slice(0,80) : names[actor],
       animate:data.animate,roll:{faces:[...checked.faces],total:checked.total,modifier:checked.modifier}},timers:new Set(),finished:false};
     entry.promise = new Promise(resolve => { entry.resolve = resolve; });
     turnRequests.set(key,entry); turnQueue.push(entry); startNextTurn();
@@ -453,17 +462,7 @@
   global.document?.addEventListener('keydown', event => {
     const entry = turnActive;
     if (!entry?.overlay) return;
-    const inside = entry.overlay.contains(global.document.activeElement);
-    if (event.key === 'Escape' || (!inside && ['Enter',' '].includes(event.key))) {
-      event.preventDefault(); event.stopImmediatePropagation(); finishTurn(entry,'skipped','keyboard-skip'); return;
-    }
-    if (event.key === 'Tab') {
-      event.preventDefault(); event.stopImmediatePropagation();
-      const controls = [...entry.overlay.querySelectorAll('button,input')].filter(canRestoreFocus);
-      const index = controls.indexOf(global.document.activeElement);
-      const next = index < 0 ? (event.shiftKey ? controls.length - 1 : 0) : (index + (event.shiftKey ? -1 : 1) + controls.length) % controls.length;
-      controls[next]?.focus({preventScroll:true});
-    }
+    if(event.key==='Escape'){event.preventDefault();event.stopImmediatePropagation();finishTurn(entry,'skipped','keyboard-skip');}
   },true);
   motion?.addEventListener?.('change', event => {
     if (event.matches) { [...active].forEach(settle); if (turnActive) revealTurnResult(turnActive); }
