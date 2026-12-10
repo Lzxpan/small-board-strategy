@@ -65,7 +65,7 @@ async function main(){
   await Promise.all([host,guest].map(p=>p.waitForFunction(()=>net?.matchPhase==='playing',null,{timeout})));
   const publicStates=await Promise.all([host,guest].map(p=>p.evaluate(()=>JSON.stringify(Rules.publicSnapshot(G)))));
   assert.equal(publicStates[0],publicStates[1]);assert.equal(JSON.parse(publicStates[0]).units.length,0);
-  assert.equal(JSON.parse(publicStates[0]).rulesVersion,'fc-rules-6');assert.equal(JSON.parse(publicStates[0]).profile,'A-fix-D5');
+  assert.equal(JSON.parse(publicStates[0]).rulesVersion,require('../rules.js').CONFIG.networkVersion);assert.equal(JSON.parse(publicStates[0]).profile,'A-fix-D5');
   result.emptyBoardHash=crypto.createHash('sha256').update(publicStates[0]).digest('hex');
   if(clockIndependent){
    await host.locator('[data-unit-type="spear"]').click();await host.locator('button.cell[aria-label^="D4"]').click();await host.locator('#confirmTurn').dblclick();

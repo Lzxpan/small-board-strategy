@@ -168,7 +168,7 @@ async function receiveOpening(message, sender) {
     showPlayingStatus(ctx);
   } else if (message.type === 'opening-start' && !ctx.host && message.proof === result.proof) {
     if (playingMatch(ctx)) return;
-    if (!onlineHelpers.validPublicState(message.state, Rules.CONFIG) || message.state.gameId !== ctx.gameId) return;
+    if (!onlineHelpers.validPublicState(message.state, publicStateConfig()) || message.state.gameId !== ctx.gameId || !await verifyWeatherSnapshot(message.state,ctx) || net!==ctx) return;
     ctx.opening.result = result;
     ctx.color = result.whiteSeat === 'guest' ? 'white' : 'black';
     ctx.matchPhase = 'playing';
@@ -242,6 +242,7 @@ function renderPublicRisk() {
   summary.dataset.hint='damage';
   summary.setAttribute('role','status');
   if(row.damageBefore!==null&&row.damageBefore!==row.damage)add(panel,'p',`同一己方技能選擇：佈陣前來傷 ${row.damageBefore} → 本手預估 ${row.damage}。`,'risk-change').dataset.hint='damage';
+  if(Rules.weatherEnabled(G))add(panel,'p',`本輪天時：${sideName(row.owner)}攻擊 ${row.weather>=0?'+':''}${row.weather}；兵種基攻 ${row.baseAttack}，支援、氣、技能、士氣另計，總攻擊最低1。`,'risk-weather');
   const air=row.liberties,points=air.map(point=>`${point.coord}${point.legal?'（可接氣）':'（目前不可部署）'}`);
   add(panel,'p',`${air.length===1?'只剩最後一氣':`${air.length} 氣`}：${air.length===1?points[0]:air.length?air.slice(0,3).map(point=>point.coord).join('、')+(air.length>3?`等 ${air.length} 氣，詳見展開`:''):'目前沒有接氣空格'}。`,'risk-liberties').dataset.hint='liberty';
   const lost=preview.units.filter(unit=>unit.owner===preview.side&&unit.expectedHp===0);

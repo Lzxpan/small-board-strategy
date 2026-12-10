@@ -1,0 +1,527 @@
+{
+  "level": "Real browser normal UI autoplay against game AI, 10 paired openings/styles/AI seeds; weather uses actual independent crypto rolls. Not human play, retention or public multiplayer.",
+  "games": [
+    {
+      "pair": 1,
+      "profile": "A-fix-D5",
+      "style": "spearRush",
+      "opening": "D4spear",
+      "elapsedSeconds": 41.9,
+      "rounds": 24,
+      "winner": "white",
+      "morale": {
+        "white": 48,
+        "black": 24
+      },
+      "reason": "第 24 輪裁決：白方士氣 48、黑方士氣 24，白方士氣較高。",
+      "firstContactRound": 16,
+      "totals": {
+        "activatedSkills": 2,
+        "cancelledSkills": 0,
+        "skillFees": 8,
+        "kills": 10,
+        "surroundIncome": 0,
+        "positiveRolls": 0,
+        "negativeRolls": 0,
+        "neutralRolls": 0
+      },
+      "storedDecisionChanges": 0
+    },
+    {
+      "pair": 1,
+      "profile": "TianShi-D5",
+      "style": "spearRush",
+      "opening": "D4spear",
+      "elapsedSeconds": 36.8,
+      "rounds": 19,
+      "winner": "white",
+      "morale": {
+        "white": 46,
+        "black": 0
+      },
+      "reason": "黑方士氣歸零。",
+      "firstContactRound": 5,
+      "totals": {
+        "activatedSkills": 6,
+        "cancelledSkills": 0,
+        "skillFees": 25,
+        "kills": 16,
+        "surroundIncome": 0,
+        "positiveRolls": 15,
+        "negativeRolls": 4,
+        "neutralRolls": 19
+      },
+      "storedDecisionChanges": 3
+    },
+    {
+      "pair": 2,
+      "profile": "A-fix-D5",
+      "style": "shieldDefense",
+      "opening": "A1shield",
+      "elapsedSeconds": 46.6,
+      "rounds": 24,
+      "winner": "black",
+      "morale": {
+        "white": 9,
+        "black": 23
+      },
+      "reason": "第 24 輪裁決：白方士氣 9、黑方士氣 23，黑方士氣較高。",
+      "firstContactRound": 5,
+      "totals": {
+        "activatedSkills": 7,
+        "cancelledSkills": 0,
+        "skillFees": 30,
+        "kills": 19,
+        "surroundIncome": 5,
+        "positiveRolls": 0,
+        "negativeRolls": 0,
+        "neutralRolls": 0
+      },
+      "storedDecisionChanges": 0
+    },
+    {
+      "pair": 2,
+      "profile": "TianShi-D5",
+      "style": "shieldDefense",
+      "opening": "A1shield",
+      "elapsedSeconds": 60.7,
+      "rounds": 24,
+      "winner": "black",
+      "morale": {
+        "white": 8,
+        "black": 24
+      },
+      "reason": "第 24 輪裁決：白方士氣 8、黑方士氣 24，黑方士氣較高。",
+      "firstContactRound": 4,
+      "totals": {
+        "activatedSkills": 8,
+        "cancelledSkills": 0,
+        "skillFees": 32,
+        "kills": 18,
+        "surroundIncome": 0,
+        "positiveRolls": 14,
+        "negativeRolls": 5,
+        "neutralRolls": 29
+      },
+      "storedDecisionChanges": 3
+    },
+    {
+      "pair": 3,
+      "profile": "A-fix-D5",
+      "style": "surround",
+      "opening": "C3shield",
+      "elapsedSeconds": 36,
+      "rounds": 24,
+      "winner": "black",
+      "morale": {
+        "white": 18,
+        "black": 35
+      },
+      "reason": "第 24 輪裁決：白方士氣 18、黑方士氣 35，黑方士氣較高。",
+      "firstContactRound": 1,
+      "totals": {
+        "activatedSkills": 5,
+        "cancelledSkills": 0,
+        "skillFees": 20,
+        "kills": 22,
+        "surroundIncome": 25,
+        "positiveRolls": 0,
+        "negativeRolls": 0,
+        "neutralRolls": 0
+      },
+      "storedDecisionChanges": 0
+    },
+    {
+      "pair": 3,
+      "profile": "TianShi-D5",
+      "style": "surround",
+      "opening": "C3shield",
+      "elapsedSeconds": 39.7,
+      "rounds": 20,
+      "winner": "white",
+      "morale": {
+        "white": 31,
+        "black": 0
+      },
+      "reason": "黑方士氣歸零。",
+      "firstContactRound": 1,
+      "totals": {
+        "activatedSkills": 8,
+        "cancelledSkills": 0,
+        "skillFees": 33,
+        "kills": 15,
+        "surroundIncome": 0,
+        "positiveRolls": 11,
+        "negativeRolls": 5,
+        "neutralRolls": 24
+      },
+      "storedDecisionChanges": 3
+    },
+    {
+      "pair": 4,
+      "profile": "A-fix-D5",
+      "style": "rescueCounter",
+      "opening": "D3general",
+      "elapsedSeconds": 45.3,
+      "rounds": 24,
+      "winner": "white",
+      "morale": {
+        "white": 30,
+        "black": 11
+      },
+      "reason": "第 24 輪裁決：白方士氣 30、黑方士氣 11，白方士氣較高。",
+      "firstContactRound": 5,
+      "totals": {
+        "activatedSkills": 7,
+        "cancelledSkills": 0,
+        "skillFees": 29,
+        "kills": 15,
+        "surroundIncome": 5,
+        "positiveRolls": 0,
+        "negativeRolls": 0,
+        "neutralRolls": 0
+      },
+      "storedDecisionChanges": 0
+    },
+    {
+      "pair": 4,
+      "profile": "TianShi-D5",
+      "style": "rescueCounter",
+      "opening": "D3general",
+      "elapsedSeconds": 56.2,
+      "rounds": 24,
+      "winner": "white",
+      "morale": {
+        "white": 50,
+        "black": 20
+      },
+      "reason": "第 24 輪裁決：白方士氣 50、黑方士氣 20，白方士氣較高。",
+      "firstContactRound": 5,
+      "totals": {
+        "activatedSkills": 5,
+        "cancelledSkills": 0,
+        "skillFees": 20,
+        "kills": 20,
+        "surroundIncome": 30,
+        "positiveRolls": 10,
+        "negativeRolls": 14,
+        "neutralRolls": 24
+      },
+      "storedDecisionChanges": 3
+    },
+    {
+      "pair": 5,
+      "profile": "A-fix-D5",
+      "style": "conserveSkills",
+      "opening": "E5spear",
+      "elapsedSeconds": 44,
+      "rounds": 24,
+      "winner": "black",
+      "morale": {
+        "white": 21,
+        "black": 43
+      },
+      "reason": "第 24 輪裁決：白方士氣 21、黑方士氣 43，黑方士氣較高。",
+      "firstContactRound": 8,
+      "totals": {
+        "activatedSkills": 3,
+        "cancelledSkills": 0,
+        "skillFees": 13,
+        "kills": 14,
+        "surroundIncome": 5,
+        "positiveRolls": 0,
+        "negativeRolls": 0,
+        "neutralRolls": 0
+      },
+      "storedDecisionChanges": 0
+    },
+    {
+      "pair": 5,
+      "profile": "TianShi-D5",
+      "style": "conserveSkills",
+      "opening": "E5spear",
+      "elapsedSeconds": 56,
+      "rounds": 24,
+      "winner": "black",
+      "morale": {
+        "white": 36,
+        "black": 44
+      },
+      "reason": "第 24 輪裁決：白方士氣 36、黑方士氣 44，黑方士氣較高。",
+      "firstContactRound": 8,
+      "totals": {
+        "activatedSkills": 2,
+        "cancelledSkills": 0,
+        "skillFees": 8,
+        "kills": 11,
+        "surroundIncome": 10,
+        "positiveRolls": 12,
+        "negativeRolls": 12,
+        "neutralRolls": 24
+      },
+      "storedDecisionChanges": 3
+    },
+    {
+      "pair": 6,
+      "profile": "A-fix-D5",
+      "style": "balanced",
+      "opening": "D4general",
+      "elapsedSeconds": 43.2,
+      "rounds": 24,
+      "winner": "white",
+      "morale": {
+        "white": 24,
+        "black": 23
+      },
+      "reason": "第 24 輪裁決：白方士氣 24、黑方士氣 23，白方士氣較高。",
+      "firstContactRound": 5,
+      "totals": {
+        "activatedSkills": 6,
+        "cancelledSkills": 0,
+        "skillFees": 25,
+        "kills": 19,
+        "surroundIncome": 10,
+        "positiveRolls": 0,
+        "negativeRolls": 0,
+        "neutralRolls": 0
+      },
+      "storedDecisionChanges": 0
+    },
+    {
+      "pair": 6,
+      "profile": "TianShi-D5",
+      "style": "balanced",
+      "opening": "D4general",
+      "elapsedSeconds": 35.2,
+      "rounds": 19,
+      "winner": "white",
+      "morale": {
+        "white": 48,
+        "black": 0
+      },
+      "reason": "黑方士氣歸零。",
+      "firstContactRound": 5,
+      "totals": {
+        "activatedSkills": 8,
+        "cancelledSkills": 0,
+        "skillFees": 33,
+        "kills": 13,
+        "surroundIncome": 0,
+        "positiveRolls": 8,
+        "negativeRolls": 4,
+        "neutralRolls": 26
+      },
+      "storedDecisionChanges": 3
+    },
+    {
+      "pair": 7,
+      "profile": "A-fix-D5",
+      "style": "spearRush",
+      "opening": "G4spear",
+      "elapsedSeconds": 44.9,
+      "rounds": 24,
+      "winner": "black",
+      "morale": {
+        "white": 19,
+        "black": 27
+      },
+      "reason": "第 24 輪裁決：白方士氣 19、黑方士氣 27，黑方士氣較高。",
+      "firstContactRound": 5,
+      "totals": {
+        "activatedSkills": 6,
+        "cancelledSkills": 0,
+        "skillFees": 24,
+        "kills": 20,
+        "surroundIncome": 10,
+        "positiveRolls": 0,
+        "negativeRolls": 0,
+        "neutralRolls": 0
+      },
+      "storedDecisionChanges": 0
+    },
+    {
+      "pair": 7,
+      "profile": "TianShi-D5",
+      "style": "spearRush",
+      "opening": "G4spear",
+      "elapsedSeconds": 58.6,
+      "rounds": 24,
+      "winner": "black",
+      "morale": {
+        "white": 24,
+        "black": 28
+      },
+      "reason": "第 24 輪裁決：白方士氣 24、黑方士氣 28，黑方士氣較高。",
+      "firstContactRound": 7,
+      "totals": {
+        "activatedSkills": 6,
+        "cancelledSkills": 0,
+        "skillFees": 25,
+        "kills": 19,
+        "surroundIncome": 15,
+        "positiveRolls": 14,
+        "negativeRolls": 9,
+        "neutralRolls": 25
+      },
+      "storedDecisionChanges": 3
+    },
+    {
+      "pair": 8,
+      "profile": "A-fix-D5",
+      "style": "shieldDefense",
+      "opening": "G7shield",
+      "elapsedSeconds": 44.4,
+      "rounds": 24,
+      "winner": "black",
+      "morale": {
+        "white": 24,
+        "black": 40
+      },
+      "reason": "第 24 輪裁決：白方士氣 24、黑方士氣 40，黑方士氣較高。",
+      "firstContactRound": 10,
+      "totals": {
+        "activatedSkills": 2,
+        "cancelledSkills": 0,
+        "skillFees": 8,
+        "kills": 14,
+        "surroundIncome": 0,
+        "positiveRolls": 0,
+        "negativeRolls": 0,
+        "neutralRolls": 0
+      },
+      "storedDecisionChanges": 0
+    },
+    {
+      "pair": 8,
+      "profile": "TianShi-D5",
+      "style": "shieldDefense",
+      "opening": "G7shield",
+      "elapsedSeconds": 53.8,
+      "rounds": 24,
+      "winner": "black",
+      "morale": {
+        "white": 4,
+        "black": 28
+      },
+      "reason": "第 24 輪裁決：白方士氣 4、黑方士氣 28，黑方士氣較高。",
+      "firstContactRound": 1,
+      "totals": {
+        "activatedSkills": 6,
+        "cancelledSkills": 0,
+        "skillFees": 27,
+        "kills": 16,
+        "surroundIncome": 15,
+        "positiveRolls": 14,
+        "negativeRolls": 7,
+        "neutralRolls": 27
+      },
+      "storedDecisionChanges": 3
+    },
+    {
+      "pair": 9,
+      "profile": "A-fix-D5",
+      "style": "surround",
+      "opening": "B3shield",
+      "elapsedSeconds": 39.2,
+      "rounds": 24,
+      "winner": "white",
+      "morale": {
+        "white": 38,
+        "black": 1
+      },
+      "reason": "第 24 輪裁決：白方士氣 38、黑方士氣 1，白方士氣較高。",
+      "firstContactRound": 3,
+      "totals": {
+        "activatedSkills": 7,
+        "cancelledSkills": 0,
+        "skillFees": 29,
+        "kills": 21,
+        "surroundIncome": 10,
+        "positiveRolls": 0,
+        "negativeRolls": 0,
+        "neutralRolls": 0
+      },
+      "storedDecisionChanges": 0
+    },
+    {
+      "pair": 9,
+      "profile": "TianShi-D5",
+      "style": "surround",
+      "opening": "B3shield",
+      "elapsedSeconds": 53.8,
+      "rounds": 23,
+      "winner": "white",
+      "morale": {
+        "white": 27,
+        "black": 0
+      },
+      "reason": "黑方士氣歸零。",
+      "firstContactRound": 3,
+      "totals": {
+        "activatedSkills": 9,
+        "cancelledSkills": 0,
+        "skillFees": 40,
+        "kills": 21,
+        "surroundIncome": 10,
+        "positiveRolls": 8,
+        "negativeRolls": 13,
+        "neutralRolls": 25
+      },
+      "storedDecisionChanges": 3
+    },
+    {
+      "pair": 10,
+      "profile": "A-fix-D5",
+      "style": "conserveSkills",
+      "opening": "D2shield",
+      "elapsedSeconds": 40.7,
+      "rounds": 24,
+      "winner": "white",
+      "morale": {
+        "white": 36,
+        "black": 31
+      },
+      "reason": "第 24 輪裁決：白方士氣 36、黑方士氣 31，白方士氣較高。",
+      "firstContactRound": 9,
+      "totals": {
+        "activatedSkills": 6,
+        "cancelledSkills": 0,
+        "skillFees": 24,
+        "kills": 12,
+        "surroundIncome": 15,
+        "positiveRolls": 0,
+        "negativeRolls": 0,
+        "neutralRolls": 0
+      },
+      "storedDecisionChanges": 0
+    },
+    {
+      "pair": 10,
+      "profile": "TianShi-D5",
+      "style": "conserveSkills",
+      "opening": "D2shield",
+      "elapsedSeconds": 59,
+      "rounds": 24,
+      "winner": "white",
+      "morale": {
+        "white": 29,
+        "black": 22
+      },
+      "reason": "第 24 輪裁決：白方士氣 29、黑方士氣 22，白方士氣較高。",
+      "firstContactRound": 8,
+      "totals": {
+        "activatedSkills": 5,
+        "cancelledSkills": 0,
+        "skillFees": 20,
+        "kills": 17,
+        "surroundIncome": 5,
+        "positiveRolls": 14,
+        "negativeRolls": 8,
+        "neutralRolls": 26
+      },
+      "storedDecisionChanges": 3
+    }
+  ],
+  "pageErrors": [],
+  "warnings": []
+}

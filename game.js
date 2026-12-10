@@ -5,9 +5,12 @@ const $ = selector => document.querySelector(selector);
 const boardEl = $('#board');
 const GAME_VERSION = Rules.CONFIG.gameVersion;
 const RULES_VERSION = Rules.CONFIG.networkVersion;
-const NETWORK_PROFILE = Rules.CONFIG.profileId;
+let NETWORK_PROFILE = (() => {
+  const requested=new URLSearchParams(location.search).get('profile') || localStorage.getItem('fangcun.rulesProfile');
+  return Rules.CONFIG.onlineProfiles.includes(requested) ? requested : Rules.CONFIG.dice.profileId;
+})();
 const ROOM_PROTOCOL = 2;
-const MATCH_VERSION = `${RULES_VERSION}/${NETWORK_PROFILE}/room-${ROOM_PROTOCOL}`;
+let MATCH_VERSION = `${RULES_VERSION}/${NETWORK_PROFILE}/room-${ROOM_PROTOCOL}`;
 const ONLINE_APP_ID = 'org.lzxpan.small-board-strategy';
 const ROOM_WAIT_MS = 90000, HANDSHAKE_WAIT_MS = 60000;
 const other = Rules.other;
@@ -81,7 +84,7 @@ function playerName(side) {
   return isComputer(side) ? '電腦（黑方）' : '你（白方）';
 }
 function canAct(side = currentSide()) {
-  if (G?.done || G?.phase !== 'turn' || currentSide() !== side || busy) return false;
+  if (G?.done || G?.phase !== 'turn' || !Rules.weatherReady(G) || currentSide() !== side || busy) return false;
   if (isComputer(side)) return false;
   if (!isOnline()) return side === 'white';
   return !!net && net.stage === 'match' && net.ready && playingMatch(net) && !!net.partnerId && !net.outbox && side === net.color;
@@ -94,7 +97,7 @@ function startGame(mode = 'vs-ai', gameId = null) {
   aiRunKeys = new Set();
   const matchMode = Rules.normalizeMode(mode);
   $('#matchMode').value = matchMode;
-  G = Rules.createState({ mode: matchMode, gameId });
+  G = Rules.createState({ mode: matchMode, gameId:gameId || (matchMode==='vs-ai'?randomId():null), profile:NETWORK_PROFILE });
   inspectedUnitId = null;
   skillNotice = '';
   placementFeedback = null;
@@ -108,6 +111,7 @@ function startGame(mode = 'vs-ai', gameId = null) {
   draft = emptyDraft();
   roundSecrets = { white: null, black: null };
   localStorage.setItem('fangcun.matchMode', matchMode);
+  localStorage.setItem('fangcun.rulesProfile', NETWORK_PROFILE);
   render();
 }
 
@@ -512,6 +516,7 @@ function moveOptionButton(kind, label, detail, disabled = false) {
 }
 
 function unitPickerButton(type, label, detail, id = null, disabled = false) {
+  if(Rules.weatherEnabled(G)&&Rules.weatherReady(G)){const unit=id?Rules.unitById(G,id):{type,level:0};const n=Rules.weatherModifier(G,currentSide());detail+=` · 基攻${Rules.attack(unit)}${n<0?'−':'+'}${Math.abs(n)}`;}
   const selected = draft.unitType === type && draft.unitId === id;
   return `<button class="unit-pick ${selected ? 'active' : ''}" aria-pressed="${selected}" data-unit-type="${type}" ${id === null ? '' : `data-unit-id="${id}"`} ${disabled ? 'disabled' : ''}><span class="mini-token">${Rules.CONFIG.units[type].glyph}</span><span>${label}<small>${detail}</small></span></button>`;
 }
@@ -544,6 +549,7 @@ function unavailableSkillReason(skill, state, side, moveValid) {
 
 function actionContent(side) {
   if (G.done) return '<p class="action-help">對局已結束，戰場與戰報已更新。</p>';
+  if (!Rules.weatherReady(G)) return '<p class="weather-wait-copy">正在鎖定雙方本輪天時。結果核對後會自動開放佈陣；重整不會重擲。</p>';
   if (resolving) return '<p class="action-help">本輪結算中：先治療、再同時交戰，接著公布死活與士氣帳。</p>';
   if (busy) return '<p class="action-help">正在送出；本手已鎖定，摘要保留在確認列。</p>';
   if (G.phase === 'reveal') {
@@ -644,6 +650,7 @@ function matchWaitingPresentation() {
     : '正在恢復連線；已確認棋步保留，訊息繼續重試，暫不需操作。可離開本局／回大廳。' };
   if (net.outbox) return { stage:'acknowledging', label:'等待確認', text:'本手已送出，等待確認；不可更改，技能仍未公開。' };
   if (!net.ready || openingPending()) return { stage:'connecting', label:'核對連線中', text:connectionMessage };
+  if (!Rules.weatherReady(G)) return {stage:'weather',label:'核對天時中',text:net.weatherError || '正在核對雙方本輪天時；尚未開始佈陣，暫不需操作。'};
   if (G.phase === 'reveal') return { stage:'revealing', label:'核對技能中', text:'雙方已確認／核對技能；本手不可更改。' };
   if (G.confirmations[net.color]) return { stage:'confirmed', label:'等待對手', text:'本手已確認，等待對手。' };
   return null;
@@ -683,6 +690,7 @@ function renderTurnDock() {
     // A recovery notice does not change readiness, confirmed actions, or drafts.
     // Disable only through the existing canAct/outbox rules above.
   }
+  if (!waiting && !G.done && !Rules.weatherReady(G)) {reason=skillNotice || '正在擲本輪天時；結果確定後自動開放佈陣。';label='擲骰中';enabled=false;}
   $('#turnDock').dataset.waitingStage = waiting?.stage || (G.done ? 'done' : busy ? 'sending' : resolving ? 'resolving' : 'choosing');
   $('#turnSummary').textContent = summary;
   $('#confirmReason').textContent = reason;
@@ -782,14 +790,15 @@ function render() {
   $('#rulesSkillText').textContent = `槍兵破陣突刺（耗 ${gameRules.skills.charge.cost}，攻擊 +3）、盾兵架盾（耗 ${gameRules.skills.guard.cost}，防禦 +3）、將軍整隊救援（耗 ${gameRules.skills.heal.cost}，治療相鄰受傷友軍）。技能費用結算後至少保留 1 士氣；無接敵的突刺／架盾不發動也不扣費。`;
   $('#rulesSurroundText').textContent = `${gameRules.surroundBeforeCombat ? '雙方佈陣後零氣、接敵且未計分的敵棋先記包圍收入，同輪擊殺可另加分' : '交戰前零氣、接觸敵軍且交戰後仍存活的敵棋才給包圍分'}，每枚 +${gameRules.surroundMoralePerUnit}，每輪最多 +${gameRules.surroundMoraleCap}；同一棋 ID 整局只計一次，達上限未入帳者也標記，重派不重置。擊倒盾／槍／將軍使攻方 +3／+3／+8、守方 −${gameRules.units.shield.moraleOnDeath}／−${gameRules.units.spear.moraleOnDeath}／−14。全輪收支合併，再限制 0–100。`;
   $('#rulesMoraleText').textContent = gameRules.attackMoraleBonus ? `高士氣：扣除撤回及合法技能成本後、尚未加本輪收入的士氣至少 ${gameRules.attackMoraleThreshold}，本輪全軍攻擊 +${gameRules.attackMoraleBonus}。技能費至少保留 1，不得預支戰果。` : '本變體不提供高士氣攻擊加成；技能仍不得預支戰果，付費後至少剩 1。';
-  $('#variantLabel').textContent = G.profile;
+  $('#variantLabel').textContent = Rules.weatherEnabled(G)?rulesProfileName(G.profile):G.profile;
   $('.score-row').classList.toggle('has-attack-bonus', !!gameRules.attackMoraleBonus);
   $('.score-row').style.setProperty('--attack-threshold', `${gameRules.attackMoraleThreshold}%`);
-  $('#lobbyVersion').textContent = `${GAME_VERSION}／${RULES_VERSION}／${NETWORK_PROFILE}；只與相同規則配對。`;
-  const turnStatus = G.phase === 'reveal' ? '雙方確認・技能揭露' : G.phase === 'done' ? '對局結束'
+  $('#lobbyVersion').textContent = `${GAME_VERSION} · ${rulesProfileName(NETWORK_PROFILE)}；只與相同規則配對。`;
+  const weatherPending=Rules.weatherEnabled(G)&&!Rules.weatherReady(G);
+  const turnStatus = weatherPending?'天時核對中':G.phase === 'reveal' ? '雙方確認・技能揭露' : G.phase === 'done' ? '對局結束'
     : isComputer(side) ? `${playerName(side)}・${side === G.first ? '先手' : '後手'}` : `${playerName(side)}行動`;
   $('#phaseLabel').textContent = `第 ${G.round} 輪・${turnStatus}`;
-  $('#turnTitle').textContent = G.done ? '對局結束' : G.phase === 'reveal' ? '雙方已確認，準備結算' : isComputer(side) ? `${playerName(side)}${side === G.first ? '先手' : '行動'}` : `${playerName(side)}行動`;
+  $('#turnTitle').textContent = weatherPending?'正在核對本輪天時':G.done ? '對局結束' : G.phase === 'reveal' ? '雙方已確認，準備結算' : isComputer(side) ? `${playerName(side)}${side === G.first ? '先手' : '行動'}` : `${playerName(side)}行動`;
   $('#roundNum').textContent = String(G.round).padStart(2, '0');
   $('#firstPlayer').textContent = sideName(G.first);
   for (const player of Rules.SIDES) {
@@ -819,6 +828,7 @@ function render() {
           : '每輪完成佈陣 A 與技能 B，再按一次「確認本手」。';
   renderBattleLog();
   renderMatchExtras();
+  renderWeather();
   const waiting = matchWaitingPresentation();
   if (waiting) $('#instructionLine').textContent = waiting.text;
   if ($('#result').open && !G.done) $('#result').close();
@@ -829,6 +839,8 @@ function render() {
   }
   else if ($('#battleDrawer').open && focused && !focused.isConnected) $('#battleDrawerTitle').focus({preventScroll:true});
   persistSession();
+  saveLocalGame();
+  ensureWeather();
 }
 
 function showResult() {
@@ -901,7 +913,7 @@ function aiTurnKey() {
 }
 
 function scheduleAiTurn() {
-  if (!G || G.done || !isComputer(currentSide())) return;
+  if (!G || G.done || !Rules.weatherReady(G) || !isComputer(currentSide())) return;
   const key = aiTurnKey();
   if (aiTimerKey === key || aiRunKeys.has(key)) return;
   if (aiTimer) clearTimeout(aiTimer);
@@ -912,7 +924,7 @@ function scheduleAiTurn() {
 
 function runAiTurn(expectedKey = aiTurnKey()) {
   if (aiTimerKey === expectedKey) { aiTimer = null; aiTimerKey = null; }
-  if (!G || G.done || !isComputer(currentSide()) || expectedKey !== aiTurnKey() || aiRunKeys.has(expectedKey)) return;
+  if (!G || G.done || !Rules.weatherReady(G) || !isComputer(currentSide()) || expectedKey !== aiTurnKey() || aiRunKeys.has(expectedKey)) return;
   aiRunKeys.add(expectedKey);
   const side = currentSide();
   const turn = Rules.chooseAiTurn(G, side) || { move: { kind: 'skip' }, skill: null };
@@ -1088,6 +1100,7 @@ function persistSession() {
     state: G ? Rules.publicSnapshot(G) : null, secretTurn: net.secretTurn || null,
     outbox: net.outbox || null, rejectedDraft: net.rejectedDraft || null, reveals: net.host ? net.reveals : null,
     draft: net.outbox ? net.rejectedDraft || null : draft,
+    weatherExchange:net.weatherExchange || null,
   };
   try { sessionStorage.setItem(sessionStorageKey(), JSON.stringify(value)); } catch { /* storage may be disabled */ }
 }
@@ -1097,7 +1110,7 @@ function clearSavedSession() {
 }
 
 function acceptPublicState(state) {
-  if (!onlineHelpers?.validPublicState(state, Rules.CONFIG)) { onlineStatus('收到格式不符的對局資料，未更新棋盤。'); return false; }
+  if (!onlineHelpers?.validPublicState(state, publicStateConfig())) { onlineStatus('收到格式不符的對局資料，未更新棋盤。'); return false; }
   if (!state || state.rulesVersion !== RULES_VERSION || state.profile !== NETWORK_PROFILE || state.matchMode !== 'online') return false;
   if (net?.gameId && state.gameId !== net.gameId) return false;
   if (G?.gameId === state.gameId && Number(state.revision) < Number(G.revision)) return false;
@@ -1330,7 +1343,7 @@ function resumeSession(session) {
   const generation = onlineGeneration;
   net = null;
   $('#matchMode').value = 'online';
-  G = session.state ? Rules.publicSnapshot(session.state) : Rules.createState({ mode: 'online', gameId: session.gameId });
+  G = session.state ? Rules.publicSnapshot(session.state) : Rules.createState({ mode: 'online', gameId: session.gameId,profile:NETWORK_PROFILE });
   draft = session.draft || emptyDraft();
   roundSecrets = { white: null, black: null };
   render();
@@ -1351,6 +1364,7 @@ async function connectMatchRoom(roomName, options) {
     expectedPartner: options.expectedPartner || null, ready: false, secretTurn: options.secretTurn || null,
     outbox: options.outbox || null, reveals: options.reveals || {}, revealRequestedRound: null,
     disconnectedAt: null, disconnectTimer: null, restoring:!!options.resume, aiHistory: [], waitingFor:'presence',
+    weatherExchange:options.weatherExchange || null,weatherSent:null,weatherError:null,
     lobby: options.lobby || null, failed: false, connectTimer: null, handshakeTimer: null, generation,
   };
   net = ctx;
@@ -1453,21 +1467,23 @@ async function receiveOnlineMessage(message, sender) {
     if (message.rulesVersion !== RULES_VERSION || message.profile !== NETWORK_PROFILE) {
       recordHandshake(net,'receive','hello','rejected',message.rulesVersion!==RULES_VERSION?'rules-version-mismatch':'profile-mismatch',sender);
       const ctx = net;
-      await ctx.send({ type: 'version-mismatch', expected: RULES_VERSION }, { target: sender }).catch(() => {});
+      await ctx.send({ type: 'version-mismatch', expected: RULES_VERSION, expectedProfile:NETWORK_PROFILE }, { target: sender }).catch(() => {});
       failMatchConnection(ctx, '對手使用不同連線／規則版本，請雙方重新載入最新頁面後再建房。');
       return;
     }
     handleHandshake(message, sender); return;
   }
   if (sender !== net.partnerId) { if(HANDSHAKE_DIAGNOSTIC_TYPES.has(message.type))recordHandshake(net,'receive',message.type,'rejected','unexpected-peer',sender); return; }
-  if (message.type === 'version-mismatch') { failMatchConnection(net, `連線／規則版本不相容；此局需要 ${message.expected || RULES_VERSION}，請雙方更新頁面。`); return; }
+  if (message.type === 'version-mismatch') { failMatchConnection(net, message.expected===RULES_VERSION&&Rules.CONFIG.onlineProfiles.includes(message.expectedProfile)&&message.expectedProfile!==NETWORK_PROFILE
+    ? `房間規則不相容：房主使用${rulesProfileName(message.expectedProfile)}，本頁使用${rulesProfileName(NETWORK_PROFILE)}。請使用包含規則的邀請連結，或切換規則後重新加入。`
+    : `連線／規則版本不相容；此局需要 ${message.expected || RULES_VERSION}，請雙方更新頁面。`); return; }
   if (message.profile !== NETWORK_PROFILE || message.rulesVersion !== RULES_VERSION) {
     if(HANDSHAKE_DIAGNOSTIC_TYPES.has(message.type))recordHandshake(net,'receive',message.type,'rejected',message.rulesVersion!==RULES_VERSION?'rules-version-mismatch':'profile-mismatch',sender);return;
   }
   if (message.type === 'host-presence' && !net.host && (!net.gameId || message.gameId === net.gameId)) { net.ready=false; net.sendHello(true); return; }
   if (message.type === 'welcome' && !net.host) {
     const ctx = net;
-    if (!message.state || !onlineHelpers.validPublicState(message.state, Rules.CONFIG)) { recordHandshake(ctx,'receive','welcome','rejected','public-state-invalid',sender); return; }
+    if (!message.state || !onlineHelpers.validPublicState(message.state, publicStateConfig())) { recordHandshake(ctx,'receive','welcome','rejected','public-state-invalid',sender); return; }
     if (message.gameId !== message.state.gameId || ctx.gameId && ctx.gameId !== message.gameId) { recordHandshake(ctx,'receive','welcome','rejected','game-id-mismatch',sender); return; }
     ctx.gameId = message.gameId;
     if (!await mergeOpening(ctx, message.opening) || net !== ctx) { if(net===ctx)recordHandshake(ctx,'receive','welcome','rejected','opening-transcript-invalid',sender); return; }
@@ -1480,7 +1496,7 @@ async function receiveOnlineMessage(message, sender) {
     ctx.ready = true; ctx.failed = false; ctx.disconnectedAt = null; ctx.peerDeparture = null; ctx.recoveryWindowElapsed = false;
     ctx.waitingFor = null;
     clearTimeout(ctx.disconnectTimer); matchConnected(ctx);
-    if (!acceptPublicState(message.state)) { recordHandshake(ctx,'receive','welcome','rejected','public-state-rejected',sender); return; }
+    if (!await verifyWeatherSnapshot(message.state,ctx) || net!==ctx || !acceptPublicState(message.state)) { recordHandshake(ctx,'receive','welcome','rejected','public-state-rejected',sender); return; }
     recordHandshake(ctx,'receive','welcome','accepted','initial-state-verified',sender);
     if ($('#onlineLobby').open) $('#onlineLobby').close();
     if (playingMatch(ctx)) { showPlayingStatus(ctx); attemptOutbox(); }
@@ -1491,15 +1507,21 @@ async function receiveOnlineMessage(message, sender) {
   if (message.type === 'chat') { receiveChat(message, sender); return; }
   if (typeof message.type === 'string' && message.type.startsWith('opening-')) { await receiveOpening(message, sender); return; }
   if (!playingMatch(net)) return;
+  if (message.type === 'weather-commit' || message.type === 'weather-reveal') { await receiveWeatherMessage(message,sender); return; }
   if (message.type === 'state' && !net.host) {
     if (message.rulesVersion !== RULES_VERSION || message.gameId !== net.gameId) return;
-    net.ready = true;
-    if (!acceptPublicState(message.state)) {
-      net.ready = false;
-      onlineStatus('收到不符合本局格式的狀態，未更新棋盤。請重新連線。');
+    const ctx=net,wasReady=net.ready;
+    const valid=onlineHelpers.validPublicState(message.state,publicStateConfig()) && await verifyWeatherSnapshot(message.state,ctx);
+    if(net!==ctx)return;
+    if(valid)ctx.ready=true;
+    if (!valid || !acceptPublicState(message.state)) {
+      net.ready = wasReady;
+      skillNotice='收到不一致的對局資料，已忽略並保留原棋盤與已確認動作。';
+      onlineStatus(skillNotice,false,wasReady?connectionPhase:'verifying');
       render();
       return;
     }
+    net.ready=true;
     net.disconnectedAt = null;
     net.peerDeparture = null;
     net.recoveryWindowElapsed = false;
@@ -1626,7 +1648,7 @@ async function createInvite() {
   const generation = beginOnlineStart();
   try {
     const code = randomInviteCode(), url = new URL(location.href);
-    url.searchParams.set('room',code); history.replaceState(null,'',url.href);
+    url.searchParams.set('room',code); url.searchParams.set('profile',NETWORK_PROFILE); history.replaceState(null,'',url.href);
     $('#inviteCode').value = code; $('#inviteUrl').textContent = url.href; $('#inviteShare').hidden = false;
     startGame('online',randomId());
     onlineStatus('正在建立邀請房…',false,'connecting');
@@ -1643,7 +1665,7 @@ async function joinInvite() {
   if (code.length !== 8) { onlineStatus('邀請碼須為8碼英數字。'); return; }
   const generation = beginOnlineStart();
   try {
-    const url = new URL(location.href); url.searchParams.set('room',code); history.replaceState(null,'',url.href);
+    const url = new URL(location.href); url.searchParams.set('room',code); url.searchParams.set('profile',NETWORK_PROFILE); history.replaceState(null,'',url.href);
     startGame('online',null); onlineStatus('正在連接邀請房…',false,'connecting');
     await connectMatchRoom('invite-'+code,{host:false,color:'black',password:code});
   } catch(error) {
@@ -1773,6 +1795,7 @@ boardEl.addEventListener('keydown', event => {
   const next=boardEl.querySelector(`[data-x="${x}"][data-y="${y}"]`);next.tabIndex=0;next.focus();
 });
 $('#matchMode').addEventListener('change', handleModeChange);
+$('#ruleVariant').addEventListener('change',handleRuleVariantChange);
 $('#onlineLobby').addEventListener('cancel', () => leaveOnline(false));
 $('#connectionCheck').addEventListener('cancel', event => { event.preventDefault(); cancelConnectionCheck?.(); });
 $('#result').addEventListener('cancel', () => { resultDismissed = true; });
@@ -1785,16 +1808,18 @@ $('#appVersion').textContent = GAME_VERSION;
 const savedSessionText = (() => { try { return sessionStorage.getItem(sessionStorageKey()); } catch { return null; } })();
 let savedSession = null;
 try { savedSession = savedSessionText ? JSON.parse(savedSessionText) : null; } catch { savedSession = null; }
+async function bootstrapGame(){
 if (savedSession?.rulesVersion === RULES_VERSION && savedSession.profile === NETWORK_PROFILE && savedSession.roomName) {
   resumeSession(savedSession);
 } else {
   if (savedSessionText) clearSavedSession();
-  const mode = initialMode();
+  const mode = initialMode(),sharedCode=new URLSearchParams(location.search).get('room');
+  if(mode==='vs-ai'&&!sharedCode&&await restoreLocalGame())return;
+  if(G)return;
   startGame(mode);
-  const sharedCode = new URLSearchParams(location.search).get('room');
   if (sharedCode) {
     $('#matchMode').value = 'online';
-    G = Rules.createState({ mode: 'online' });
+    G = Rules.createState({ mode: 'online',profile:NETWORK_PROFILE });
     draft = emptyDraft();
     $('#inviteCode').value = sharedCode.toUpperCase();
     $('#onlineLobby').showModal();
@@ -1804,3 +1829,5 @@ if (savedSession?.rulesVersion === RULES_VERSION && savedSession.profile === NET
   }
   if (savedSessionText) onlineStatus('舊版或不同變體的對局無法套用本版規則；請重新建立對局。', false, 'idle');
 }
+}
+bootstrapGame();

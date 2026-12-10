@@ -6,9 +6,15 @@
   if (root) root.FangcunRules = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   const CONFIG = freeze({
-    gameVersion: 'v0.1.15',
-    networkVersion: 'fc-rules-6',
+    gameVersion: 'v0.1.16',
+    networkVersion: 'fc-rules-7',
     profileId: 'A-fix-D5',
+    onlineProfiles: ['A-fix-D5', 'TianShi-D5'],
+    weatherEnabled: false,
+    dice: {
+      profileId: 'TianShi-D5', sides: 6, count: 2,
+      modifiers: { 2:-3, 3:-2, 4:-1, 5:0, 6:0, 7:0, 8:0, 9:1, 10:2, 11:3, 12:4 },
+    },
     boardSize: 7,
     roundLimit: 24,
     startingMorale: 50,
@@ -61,6 +67,7 @@
   const PROFILES = freeze({
     A: CONFIG,
     'A-fix-D5': CONFIG,
+    'TianShi-D5': makeProfile({ profileId:'TianShi-D5', weatherEnabled:true }),
     'A-fix': legacyAfix,
     'S-stack': makeProfile({ profileId: 'S-stack', surroundBeforeCombat: true }, legacyAfix),
     D5: makeProfile({ profileId: 'D5' }),
@@ -106,7 +113,7 @@
       gameId,
       actionIds: [],
       matchMode,
-      profile: matchMode === 'online' ? CONFIG.profileId : (PROFILES[profile]?.profileId || CONFIG.profileId),
+      profile: matchMode === 'online' ? (CONFIG.onlineProfiles.includes(profile) ? profile : CONFIG.profileId) : (PROFILES[profile]?.profileId || CONFIG.profileId),
       units: [],
       morale: { white: morale?.white ?? CONFIG.startingMorale, black: morale?.black ?? CONFIG.startingMorale },
       reserve: { white: [], black: [] },
@@ -123,6 +130,7 @@
       done: false,
       result: null,
       nextId: 1,
+      weather: settingsFor({profile}).weatherEnabled ? pendingWeather(round) : null,
     };
   }
 
@@ -137,6 +145,47 @@
   function maxHp(unit) { return levelStats(unit)?.maxHp ?? 0; }
   function attack(unit) { return levelStats(unit)?.attack ?? 0; }
   function defense(unit) { return levelStats(unit)?.defense ?? 0; }
+
+  function diceModifier(total) {
+    return Number.isInteger(total) && Object.hasOwn(CONFIG.dice.modifiers,total) ? CONFIG.dice.modifiers[total] : null;
+  }
+  const weatherEnabled = state => !!settingsFor(state).weatherEnabled;
+  const pendingWeather = round => ({round,status:'pending',rolls:null,proof:null});
+  const weatherRollId = (state,side) => `${state.gameId || 'local'}:r${state.round}:${side}`;
+  function validWeatherProof(proof) {
+    return proof == null || ['commits','reveals'].every(key => proof[key] && SIDES.every(side => /^[a-f0-9]{64}$/.test(proof[key][side] || '')));
+  }
+  function validateWeather(state, weather = state.weather) {
+    if (!weatherEnabled(state)) return weather == null;
+    if (!weather || weather.round !== state.round || !['pending','ready'].includes(weather.status)) return false;
+    if (weather.status === 'pending') return weather.rolls === null && weather.proof === null;
+    return validWeatherProof(weather.proof) && SIDES.every(side => {
+      const roll=weather.rolls?.[side];
+      return roll && roll.id===weatherRollId(state,side) && Array.isArray(roll.faces) && roll.faces.length===CONFIG.dice.count
+        && roll.faces.every(face=>Number.isInteger(face)&&face>=1&&face<=CONFIG.dice.sides)
+        && roll.total===roll.faces[0]+roll.faces[1] && roll.modifier===diceModifier(roll.total);
+    });
+  }
+  const weatherReady = state => !weatherEnabled(state) || state.weather?.status==='ready' && validateWeather(state);
+  const weatherModifier = (state,side) => weatherEnabled(state) && weatherReady(state) ? state.weather.rolls[side]?.modifier || 0 : 0;
+  const attackWithWeather = (state,unit) => attack(unit) + weatherModifier(state,unit.owner);
+  function setRoundWeather(state, facesBySide, {proof=null}={}) {
+    if (!weatherEnabled(state) || state.done || state.phase!=='turn' || !validWeatherProof(proof)) return {ok:false,reason:'本局不接受新的天時結果。'};
+    const rolls={};
+    for (const side of SIDES) {
+      const faces=facesBySide?.[side];
+      if (!Array.isArray(faces)||faces.length!==2||faces.some(face=>!Number.isInteger(face)||face<1||face>6)) return {ok:false,reason:'骰面須為兩個1～6的整數。'};
+      const total=faces[0]+faces[1];rolls[side]={faces:[...faces],total,modifier:diceModifier(total),id:weatherRollId(state,side)};
+    }
+    const candidate={round:state.round,status:'ready',rolls,proof:proof ? copyState(proof) : null};
+    if (state.weather?.status==='ready') return JSON.stringify(state.weather)===JSON.stringify(candidate)
+      ? {ok:true,duplicate:true} : {ok:false,reason:'本輪天時已鎖定，不能重擲。'};
+    if (state.turnIndex!==0 || SIDES.some(side=>state.confirmations[side])) return {ok:false,reason:'已開始佈陣，不能變更天時。'};
+    state.weather=candidate;state.revision++;
+    const signed=n=>n>0?`+${n}`:String(n);
+    appendLog(state,`本輪天時：白方 ${rolls.white.faces.join('＋')}＝${rolls.white.total}，攻擊 ${signed(rolls.white.modifier)}；黑方 ${rolls.black.faces.join('＋')}＝${rolls.black.total}，攻擊 ${signed(rolls.black.modifier)}。`);
+    return {ok:true,weather:copyState(candidate)};
+  }
 
   function addUnit(state, owner, type, x, y, options = {}) {
     if (!validSide(owner) || !CONFIG.units[type]) throw new Error('Invalid unit owner or type');
@@ -364,7 +413,8 @@
     const rules = settingsFor(state);
     const normalized = normalizeMove(move);
     if (state.rulesVersion !== CONFIG.networkVersion) return { ok: false, reason: '舊版對局不可套用本版規則，請另開新局。' };
-    if (!PROFILES[state.profile] || state.matchMode === 'online' && state.profile !== CONFIG.profileId) return { ok: false, reason: '此規則變體不適用目前對局。' };
+    if (!PROFILES[state.profile] || state.matchMode === 'online' && !CONFIG.onlineProfiles.includes(state.profile)) return { ok: false, reason: '此規則變體不適用目前對局。' };
+    if (!weatherReady(state)) return {ok:false,reason:'本輪天時尚未核對完成，請稍候。'};
     if (!normalized) return { ok: false, reason: '無效的佈陣動作。' };
     if (state.done || state.phase !== 'turn') return { ok: false, reason: '目前不能佈陣。' };
     if (state.order[state.turnIndex] !== side || state.confirmations[side]) return { ok: false, reason: '尚未輪到此方或本手已確認。' };
@@ -392,6 +442,7 @@
   }
 
   function listLegalMoves(state, side) {
+    if (!weatherReady(state)) return [];
     if (state.done || state.phase !== 'turn' || state.order[state.turnIndex] !== side || state.confirmations[side]) return [];
     const moves = [{ kind: 'skip' }];
     const placements = legalPlacements(state, side);
@@ -584,7 +635,7 @@
         return {id,coord:coord(source),owner:source.owner,type:source.type,share};
       }).sort((a,b)=>{const x=unitById(view,a.id),y=unitById(view,b.id);return x.y-y.y||x.x-y.x;});
       return {id:unit.id,owner:unit.owner,type:unit.type,coord:coord(unit),x:unit.x,y:unit.y,
-        hp:unit.hp,maxHp:maxHp(unit),healing,damage,incoming,sources,
+        hp:unit.hp,maxHp:maxHp(unit),healing,damage,incoming,sources,baseAttack:attack(unit),weather:weatherModifier(view,unit.owner),
         defense:defense(unit),skillDefense:combat.guards.get(unit.id)||0,
         flankBonus:incoming>0?(combat.flankBonus.get(unit.id)||0):0,
         damageBefore:before.damage.get(unit.id) ?? null,
@@ -607,7 +658,7 @@
       }
     }
     const deployed=move.kind==='deploy'?boardUnitAt(view,Number(move.x),Number(move.y)):null;
-    return {side,units:rows,deployedId:deployed?.id||null,
+    return {side,units:rows,deployedId:deployed?.id||null,weather:weatherEnabled(view)?copyState(view.weather):null,
       opponentConfirmed:!!state.confirmations[other(side)],costs:{...combat.costs},moraleForAttack:{...combat.moraleForAttack},
       surroundIncome,surroundBeforeCombat:rules.surroundBeforeCombat};
   }
@@ -652,7 +703,7 @@
       if (!foes.length) continue;
       const allies = neighbors(state, unit).filter(adjacent => adjacent.owner === unit.owner).length;
       const ownGroup = group(state, unit), air = liberties(state, ownGroup);
-      const attackValue = Math.max(1, attack(unit) + Math.min(2, allies) + (air === 1 ? -1 : air === 0 ? -2 : 0)
+      const attackValue = Math.max(1, attackWithWeather(state,unit) + Math.min(2, allies) + (air === 1 ? -1 : air === 0 ? -2 : 0)
         + (boosts.get(unit.id) || 0) + (moraleForAttack[unit.owner] >= rules.attackMoraleThreshold ? rules.attackMoraleBonus : 0));
       const orderedFoes = [...foes].sort((a, b) => a.hp - b.hp || a.y - b.y || a.x - b.x);
       const each = Math.floor(attackValue / orderedFoes.length), remainder = attackValue % orderedFoes.length;
@@ -733,7 +784,8 @@
 
   function resolveRound(state, intents = {}) {
     if (state.rulesVersion !== CONFIG.networkVersion) return { ok: false, reason: '舊版對局不可套用本版規則。' };
-    if (!PROFILES[state.profile] || state.matchMode === 'online' && state.profile !== CONFIG.profileId) return { ok: false, reason: '此規則變體不適用目前對局。' };
+    if (!PROFILES[state.profile] || state.matchMode === 'online' && !CONFIG.onlineProfiles.includes(state.profile)) return { ok: false, reason: '此規則變體不適用目前對局。' };
+    if (!weatherReady(state)) return {ok:false,reason:'本輪天時尚未核對完成。'};
     if (state.done || state.phase !== 'reveal' || !state.confirmations.white || !state.confirmations.black) return { ok: false, reason: '雙方尚未確認本手。' };
     const rules = settingsFor(state);
     const withdrawalCost = Object.fromEntries(SIDES.map(side => [
@@ -746,6 +798,7 @@
     const killIncome = { white: 0, black: 0 }, deathLoss = { white: 0, black: 0 }, surroundIncome = { white: 0, black: 0 };
     const candidates = surroundCandidates(state);
     const settlement = { round: state.round, profile: state.profile, skills: [], deaths: [], promotions: [], surrounds: [] };
+    if (weatherEnabled(state)) settlement.weather=copyState(state.weather);
     if (rules.surroundBeforeCombat) awardSurrounds(state, candidates, delta, surroundIncome, settlement, false);
     for (const side of SIDES) {
       const intent = skills[side];
@@ -851,6 +904,7 @@
     state.turnIndex = 0;
     state.phase = 'turn';
     state.confirmations = { white: null, black: null };
+    state.weather = weatherEnabled(state) ? pendingWeather(state.round) : null;
     return { ok: true, state, combat, delta, moraleBreakdown, result: null };
   }
 
@@ -892,6 +946,7 @@
     const unitFields = ['id', 'owner', 'type', 'x', 'y', 'level', 'hp', 'alive', 'inReserve', 'enteredRound', 'experience', 'killIds', 'scoredBy'];
     return {
       rulesVersion: state.rulesVersion, profile: state.profile, gameId: state.gameId, matchMode: 'online',
+      weather: state.weather ? copyState(state.weather) : null,
       lastSettlement: state.lastSettlement ? copyState(state.lastSettlement) : null,
       roundHistory: copyState(state.roundHistory || []),
       units: state.units.map(unit => Object.fromEntries(unitFields.map(key => [key, copyState(unit[key])]))),
@@ -1128,7 +1183,7 @@
   }
 
   function chooseAiTurn(state, side, random = Math.random, options = {}) {
-    if (state.done || state.phase !== 'turn' || state.order[state.turnIndex] !== side) return null;
+    if (state.done || !weatherReady(state) || state.phase !== 'turn' || state.order[state.turnIndex] !== side) return null;
     const style = AI_STYLES[options.style] || AI_STYLES.balanced;
     const moveLimit = Math.max(1, Number(options.moveLimit) || 7);
     const skillLimit = Math.max(1, Number(options.skillLimit) || 4);
@@ -1191,6 +1246,7 @@
   return {
     CONFIG, PROFILES, AI_STYLES, SIDES, other, inside, coord, unitName, normalizeMode, settingsFor,
     createState, copyState, addUnit, unitById, unitByOwnerType, generalOf, reservedGeneral,
+    diceModifier, weatherEnabled, weatherReady, weatherModifier, attackWithWeather, setRoundWeather, validateWeather,
     maxHp, attack, defense, configuredHeal, actualHealAmount, skillValue, levelStats,
     boardUnitAt, onBoard, neighbors, group, liberties, libertyPoints, isLegalPlacement,
     legalPlacements, listLegalMoves, validateMove, applyTurn, projectMove,

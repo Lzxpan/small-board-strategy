@@ -126,6 +126,17 @@ export function validPublicState(state, config) {
   const side = value => ['white', 'black'].includes(value);
   const move = value => value && ['deploy', 'withdraw', 'skip'].includes(value.kind)
     && (value.kind !== 'deploy' || (integer(value.x, 0, config.boardSize - 1) && integer(value.y, 0, config.boardSize - 1) && Object.hasOwn(config.units, value.unitType)));
+  const hex = value => typeof value==='string' && /^[a-f0-9]{64}$/.test(value);
+  function validWeather(value,round,requireReady=false) {
+    if (!config.weatherEnabled) return value==null;
+    if (!value || Object.keys(value).some(k=>!['round','status','rolls','proof'].includes(k)) || value.round!==round || !['pending','ready'].includes(value.status)) return false;
+    if (value.status==='pending') return !requireReady && value.rolls===null && value.proof===null;
+    if (!value.proof || Object.keys(value.proof).some(k=>!['commits','reveals'].includes(k)) || !['commits','reveals'].every(key=>value.proof[key] && Object.keys(value.proof[key]).every(k=>['white','black'].includes(k)) && ['white','black'].every(s=>hex(value.proof[key][s])))) return false;
+    return ['white','black'].every(s=>{
+      const r=value.rolls?.[s];return r && Object.keys(r).every(k=>['id','faces','total','modifier'].includes(k)) && r.id===`${state.gameId}:r${round}:${s}` && Array.isArray(r.faces) && r.faces.length===2
+        && r.faces.every(f=>integer(f,1,6)) && r.total===r.faces[0]+r.faces[1] && r.modifier===config.dice?.modifiers[r.total];
+    });
+  }
   if (!state || state.rulesVersion !== config.networkVersion || state.profile !== config.profileId || state.matchMode !== 'online'
     || typeof state.gameId !== 'string' || !state.gameId || state.gameId.length > 128
     || !integer(state.round, 1, config.roundLimit) || !integer(state.revision, 0, 100000)
@@ -137,6 +148,8 @@ export function validPublicState(state, config) {
     || !side(state.first) || !integer(state.turnIndex, 0, 2)
     || !['turn', 'reveal', 'done'].includes(state.phase) || typeof state.done !== 'boolean'
     || !Array.isArray(state.log) || state.log.length > 100 || state.log.some(line => typeof line !== 'string' || line.length > 2000)) return false;
+  if (!validWeather(state.weather,state.round,state.done || state.phase==='reveal' || state.turnIndex>0)) return false;
+  if (config.weatherEnabled && state.weather.status==='pending' && (state.confirmations?.white || state.confirmations?.black)) return false;
   if (state.units.some(unit => {
     const type = config.units[unit.type];
     if (!type || !integer(unit.id, 1, 10000) || !side(unit.owner) || !integer(unit.level, 0, (type.levels?.length || 1) - 1)) return true;
@@ -154,6 +167,7 @@ export function validPublicState(state, config) {
       || !Array.isArray(settlement.deaths) || settlement.deaths.length>49
       || !Array.isArray(settlement.promotions) || settlement.promotions.length>2
       || !Array.isArray(settlement.surrounds) || settlement.surrounds.length>49) return false;
+    if (!validWeather(settlement.weather,settlement.round,true)) return false;
     for (const player of ['white','black']) {
       const ledger=settlement.morale?.[player];
       if (!ledger || ['start','withdrawal','skill','battle','surround','kills','losses','net','unclamped','final'].some(key=>!integer(ledger[key],-1000,1000))) return false;
