@@ -33,6 +33,9 @@
 .fc-die-flat{width:100%;height:100%;border:2px solid #b7c198;border-radius:6px;background:#eee5c9;color:#233428;font-size:22px;font-weight:800;display:grid;place-items:center}
 .fc-dice-black .fc-die-flat{background:#243d2b;color:#fff5da}
 .fc-dice-explanation{grid-column:1/-1;font-size:13px;color:#c7d4be;line-height:1.5;margin:4px 0 0}
+.fc-dice-fast-setting{grid-column:1/-1;display:flex;align-items:center;gap:9px;min-height:44px;padding:4px 0;color:#dce8ce;font-size:14px;line-height:1.4;cursor:pointer;touch-action:manipulation}
+.fc-dice-fast-setting input{flex:0 0 18px;width:18px;height:18px;margin:0;accent-color:#c6f078;cursor:pointer}
+.fc-dice-fast-setting input:focus-visible{outline:3px solid #efffbd;outline-offset:3px}
 .fc-dice-status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;padding:0;border:0;margin:-1px}
 /* Automatic motion stays inside the existing summary row, so the board never
    jumps when it starts or finishes. Only an explicit details click expands it. */
@@ -43,7 +46,7 @@
 .fc-dice-rolling .fc-dice-player-label::before{content:'白';font-size:12px;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#f2eddc;color:#1e3025;font-weight:700}
 .fc-dice-rolling .fc-dice-black .fc-dice-player-label::before{content:'黑';background:#19251d;color:#f3ecda;border:1px solid #9cab8d}
 .fc-dice-rolling .fc-dice-tray{min-height:0;height:44px;padding:0;gap:20px;overflow:visible}
-.fc-dice-rolling .fc-dice-equation,.fc-dice-rolling .fc-dice-explanation{display:none}
+.fc-dice-rolling .fc-dice-equation,.fc-dice-rolling .fc-dice-explanation,.fc-dice-rolling .fc-dice-fast-setting{display:none}
 .fc-dice-rolling .fc-die{animation:fc-die-hop 900ms var(--die-delay) cubic-bezier(.18,.65,.35,1) both}
 .fc-dice-rolling .fc-die-cube{animation:fc-die-spin 900ms var(--die-delay) cubic-bezier(.13,.65,.35,1) both}
 @keyframes fc-die-hop{0%{transform:translate3d(0,-5px,0)}28%{transform:translate3d(3px,-10px,0)}55%{transform:translate3d(0,0,0)}70%{transform:translate3d(-2px,-4px,0)}85%{transform:translate3d(1px,0,0)}100%{transform:translate3d(0,0,0)}}
@@ -59,3 +62,41 @@
 @container(max-width:320px){.fc-dice-rolling .fc-dice-title{visibility:hidden}.fc-dice-rolling .fc-dice-stage{inset:3px 64px 3px 8px;gap:6px}.fc-dice-rolling .fc-dice-player{gap:4px}.fc-dice-rolling .fc-dice-player-label{flex-basis:18px}.fc-dice-rolling .fc-dice-player-label::before{width:18px;height:18px}.fc-dice-rolling .fc-dice-tray{gap:13px}.fc-dice-rolling .fc-die{--die-size:24px;--die-half:12px}.fc-dice-rolling .fc-die-face{padding:4px;gap:2px}.fc-dice-rolling .fc-die-pip{width:3px;height:3px}}
 @media(prefers-reduced-motion:reduce){.fc-dice-weather *, .fc-dice-weather *::before,.fc-dice-weather *::after{animation:none!important;transition:none!important}}
 @supports not (transform-style:preserve-3d){.fc-die-camera{display:none!important}.fc-die-flat{display:grid!important}.fc-die::after{display:none}}
+
+/* One actor's full-screen turn presentation. It is an independent visual
+   layer; no layout, rules, network delivery, or round state depends on it. */
+body.fc-turn-dice-active{overflow:hidden}
+.fc-turn-dice-overlay{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;align-items:safe center;overflow:auto;overscroll-behavior:contain;box-sizing:border-box;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));color:#f4f3e6;font-family:inherit;line-height:1.4;isolation:isolate}
+.fc-turn-dice-overlay [hidden]{display:none!important}
+.fc-turn-dice-backdrop{position:fixed;inset:0;z-index:-1;background:radial-gradient(ellipse at 50% 43%,#344e37ee 0,#14251ef5 45%,#08140ffb 100%);backdrop-filter:blur(5px)}
+.fc-turn-dice-panel{box-sizing:border-box;position:relative;width:min(100%,760px);display:grid;gap:clamp(18px,3dvh,28px);margin:auto;padding:clamp(16px,3vw,32px);border:1px solid #a0b27888;border-radius:20px;background:linear-gradient(135deg,#263f2c66,#13271b44);box-shadow:0 24px 80px #0008,inset 0 1px #e6f2bf18}
+.fc-turn-dice-heading{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:16px}
+.fc-turn-dice-round{font-size:14px;font-weight:700;letter-spacing:2px;color:#d9e6b7;margin:0 0 8px}
+.fc-turn-dice-title{font-size:clamp(26px,4vw,40px);line-height:1.2;margin:0;color:#fffbea;overflow-wrap:anywhere}
+.fc-turn-dice-subtitle{font-size:15px;line-height:1.5;margin:10px 0 0;color:#c8d8bc}
+.fc-turn-dice-overlay .fc-turn-dice-skip{box-sizing:border-box;min-height:44px;min-width:88px;padding:9px 12px;border:1px solid #aec18a;border-radius:8px;background:#304b34;color:#fffce9;font:inherit;font-size:15px;line-height:1.4;font-weight:700;cursor:pointer;touch-action:manipulation}
+.fc-turn-dice-overlay button:focus-visible{outline:3px solid #edffab;outline-offset:4px}
+.fc-turn-dice-scene{--die-size:clamp(86px,18vw,132px);--die-half:calc(var(--die-size) * .5);position:relative;display:grid;place-items:center;min-height:clamp(170px,25dvh,240px);pointer-events:none}
+.fc-turn-dice-scene::before{content:'';position:absolute;left:8%;right:8%;bottom:4%;height:48%;background:radial-gradient(ellipse,#b6c56e23,#04110b00 70%);border-bottom:1px solid #9eb37933;border-radius:50%;pointer-events:none}
+.fc-turn-dice-tray{position:relative;display:flex;align-items:center;justify-content:center;gap:clamp(42px,8vw,84px);width:100%;perspective:1100px;perspective-origin:50% 30%;transform-style:preserve-3d}
+.fc-turn-dice-scene .fc-die-face{padding:calc(var(--die-size) * .15);gap:calc(var(--die-size) * .065);border-radius:calc(var(--die-size) * .1);border-width:1.5px;box-shadow:inset 0 0 10px #fff9e899,0 0 2px #57482b}
+.fc-turn-dice-scene .fc-die-pip{width:calc(var(--die-size) * .12);height:calc(var(--die-size) * .12);box-shadow:inset 0 2px 2px #0006}
+.fc-turn-dice-scene .fc-die-face-1 .fc-die-pip{width:calc(var(--die-size) * .17);height:calc(var(--die-size) * .17)}
+.fc-turn-dice-scene .fc-die::after{bottom:-26px;left:-12px;right:-12px;height:16px;filter:blur(7px);opacity:.8}
+.fc-turn-dice-scene.fc-dice-black .fc-die-face{box-shadow:inset 0 0 10px #9cab8d30,0 0 2px #020905}
+.fc-turn-dice-scene .fc-die-flat{font-size:clamp(46px,8vw,70px);border-width:3px;border-radius:12px}
+.fc-turn-dice-result{text-align:center;min-height:92px;display:grid;align-content:center;gap:5px;font-variant-numeric:tabular-nums}
+.fc-turn-dice-overlay .fc-turn-dice-result[hidden]{display:grid!important;visibility:hidden;pointer-events:none}
+.fc-turn-dice-equation{margin:0;font-size:clamp(32px,5vw,44px);font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-weight:700;line-height:1.2;color:#fff8df}
+.fc-turn-dice-effect{margin:0;font-size:clamp(21px,3.5vw,28px);line-height:1.3;font-weight:800}.fc-turn-positive{color:#e9ffa2}.fc-turn-negative{color:#ffceb1}.fc-turn-neutral{color:#d5e6cc}
+.fc-turn-dice-footer{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;margin:0;padding:0;border:0}
+.fc-turn-dice-footer .fc-dice-fast-setting{justify-content:center;min-height:44px;padding:4px 0;font-size:14px;color:#e4ead6}
+.fc-turn-dice-instructions{font-size:13px;line-height:1.4;color:#b6c7ab;margin:0;text-align:center}
+.fc-turn-dice-announcer{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;padding:0;border:0;margin:-1px}
+.fc-turn-is-rolling .fc-die{animation:fc-turn-die-hop 1800ms var(--die-delay) cubic-bezier(.13,.62,.3,1) both}
+.fc-turn-is-rolling .fc-die-cube{animation:fc-turn-die-spin 1800ms var(--die-delay) cubic-bezier(.12,.6,.28,1) both}
+@keyframes fc-turn-die-hop{0%{transform:translate3d(-24px,-18px,0)}22%{transform:translate3d(16px,-38px,0)}44%{transform:translate3d(-10px,0,0)}61%{transform:translate3d(6px,-13px,0)}79%{transform:translate3d(-3px,0,0)}91%{transform:translate3d(1px,-3px,0)}100%{transform:translate3d(0,0,0)}}
+@keyframes fc-turn-die-spin{0%{transform:rotateX(calc(var(--face-x) - 1080deg)) rotateY(calc(var(--face-y) + 1440deg)) rotateZ(-28deg)}70%{transform:rotateX(calc(var(--face-x) + 28deg)) rotateY(calc(var(--face-y) - 24deg)) rotateZ(9deg)}88%{transform:rotateX(calc(var(--face-x) - 5deg)) rotateY(calc(var(--face-y) + 4deg)) rotateZ(-2deg)}100%{transform:rotateX(var(--face-x)) rotateY(var(--face-y)) rotateZ(0deg)}}
+@media(max-width:600px){.fc-turn-dice-overlay{padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}.fc-turn-dice-panel{padding:18px 16px;gap:18px;border-radius:16px}.fc-turn-dice-heading{gap:10px}.fc-turn-dice-round{font-size:13px;letter-spacing:1px}.fc-turn-dice-subtitle{font-size:14px}.fc-turn-dice-overlay .fc-turn-dice-skip{font-size:14px;min-width:82px;padding:8px}.fc-turn-dice-scene{min-height:185px}.fc-turn-dice-result{min-height:82px}}
+@media(max-height:500px){.fc-turn-dice-panel{padding:12px 18px;gap:8px;max-width:720px}.fc-turn-dice-heading{align-items:center}.fc-turn-dice-round{margin-bottom:3px;font-size:12px}.fc-turn-dice-title{font-size:22px}.fc-turn-dice-subtitle{font-size:13px;margin-top:3px}.fc-turn-dice-scene{--die-size:72px;--die-half:36px;min-height:112px}.fc-turn-dice-tray{gap:68px}.fc-turn-dice-result{min-height:60px;gap:2px}.fc-turn-dice-equation{font-size:28px}.fc-turn-dice-effect{font-size:20px}.fc-turn-dice-instructions{display:none}.fc-turn-dice-footer{gap:0}.fc-turn-dice-footer .fc-dice-fast-setting{font-size:13px}}
+@media(prefers-reduced-motion:reduce){.fc-turn-dice-overlay *, .fc-turn-dice-overlay *::before,.fc-turn-dice-overlay *::after{animation:none!important;transition:none!important}}

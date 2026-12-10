@@ -1,0 +1,617 @@
+{
+  "plan": {
+    "kind": "Engine simulation, not browser or humans",
+    "seeds": [
+      577,
+      997,
+      1987,
+      3253,
+      4721,
+      6947,
+      8443,
+      10009,
+      12007,
+      15013
+    ],
+    "roles": [
+      "wall-white",
+      "wall-black"
+    ],
+    "variants": [
+      "baseline",
+      "earlyCenter"
+    ],
+    "games": 40,
+    "firstMoves": {
+      "wall": "A7 shield",
+      "AI": "D1 shield"
+    },
+    "wallPolicy": "row 7 A..G, then row 6, then 5; first legal deployment, no skill",
+    "singleChange": "Only rounds 1..6 placement ranking adds 0.8*(3-|y-3|)+0.3*(3-|x-3|). Same standard AI, official rule table and all costs.",
+    "thresholds": {
+      "contactMedianReductionRounds": 3,
+      "adoption": "Diagnostic only; cannot infer strongest wall strategy or human retention from a scripted wall."
+    },
+    "sourceSHA": "5f2cee4690d6015b516866a189c57a67535f6c43014f4962f6e470849d94041f"
+  },
+  "summary": {
+    "baseline": {
+      "games": 20,
+      "contactMedian": 11.5,
+      "meanRounds": 23.85,
+      "wallPoints": 7,
+      "AIthinkMs": 235256.98135300018
+    },
+    "earlyCenter": {
+      "games": 20,
+      "contactMedian": 11,
+      "meanRounds": 23.75,
+      "wallPoints": 5,
+      "AIthinkMs": 238994.63433299988
+    }
+  },
+  "contactReduction": 0.5,
+  "recommendation": "Experiment only, formal AI unchanged. Results do not establish wall dominance, human fun, or the original round-19 report.",
+  "games": [
+    {
+      "seed": 577,
+      "variant": "baseline",
+      "wallSide": "white",
+      "firstContactRound": 16,
+      "rounds": 24,
+      "winner": "black",
+      "morale": {
+        "white": 23,
+        "black": 59
+      },
+      "wallScore": 0,
+      "aiMs": 11861.876682000002
+    },
+    {
+      "seed": 577,
+      "variant": "earlyCenter",
+      "wallSide": "white",
+      "firstContactRound": 15,
+      "rounds": 24,
+      "winner": "black",
+      "morale": {
+        "white": 27,
+        "black": 51
+      },
+      "wallScore": 0,
+      "aiMs": 11907.793317000001
+    },
+    {
+      "seed": 577,
+      "variant": "baseline",
+      "wallSide": "black",
+      "firstContactRound": 8,
+      "rounds": 24,
+      "winner": "white",
+      "morale": {
+        "white": 24,
+        "black": 21
+      },
+      "wallScore": 0,
+      "aiMs": 12667.712970000004
+    },
+    {
+      "seed": 577,
+      "variant": "earlyCenter",
+      "wallSide": "black",
+      "firstContactRound": 8,
+      "rounds": 24,
+      "winner": "white",
+      "morale": {
+        "white": 35,
+        "black": 19
+      },
+      "wallScore": 0,
+      "aiMs": 11591.812083000026
+    },
+    {
+      "seed": 997,
+      "variant": "baseline",
+      "wallSide": "white",
+      "firstContactRound": 19,
+      "rounds": 24,
+      "winner": "black",
+      "morale": {
+        "white": 38,
+        "black": 64
+      },
+      "wallScore": 0,
+      "aiMs": 9516.369494000006
+    },
+    {
+      "seed": 997,
+      "variant": "earlyCenter",
+      "wallSide": "white",
+      "firstContactRound": 9,
+      "rounds": 24,
+      "winner": "black",
+      "morale": {
+        "white": 27,
+        "black": 39
+      },
+      "wallScore": 0,
+      "aiMs": 12571.752042
+    },
+    {
+      "seed": 997,
+      "variant": "baseline",
+      "wallSide": "black",
+      "firstContactRound": 19,
+      "rounds": 24,
+      "winner": "white",
+      "morale": {
+        "white": 49,
+        "black": 45
+      },
+      "wallScore": 0,
+      "aiMs": 9654.188728000023
+    },
+    {
+      "seed": 997,
+      "variant": "earlyCenter",
+      "wallSide": "black",
+      "firstContactRound": 13,
+      "rounds": 24,
+      "winner": "white",
+      "morale": {
+        "white": 36,
+        "black": 32
+      },
+      "wallScore": 0,
+      "aiMs": 10877.401250000024
+    },
+    {
+      "seed": 1987,
+      "variant": "baseline",
+      "wallSide": "white",
+      "firstContactRound": 17,
+      "rounds": 24,
+      "winner": "white",
+      "morale": {
+        "white": 42,
+        "black": 34
+      },
+      "wallScore": 1,
+      "aiMs": 9840.513156
+    },
+    {
+      "seed": 1987,
+      "variant": "earlyCenter",
+      "wallSide": "white",
+      "firstContactRound": 13,
+      "rounds": 24,
+      "winner": "black",
+      "morale": {
+        "white": 38,
+        "black": 48
+      },
+      "wallScore": 0,
+      "aiMs": 10939.694462
+    },
+    {
+      "seed": 1987,
+      "variant": "baseline",
+      "wallSide": "black",
+      "firstContactRound": 18,
+      "rounds": 24,
+      "winner": "black",
+      "morale": {
+        "white": 38,
+        "black": 54
+      },
+      "wallScore": 1,
+      "aiMs": 9515.716883000001
+    },
+    {
+      "seed": 1987,
+      "variant": "earlyCenter",
+      "wallSide": "black",
+      "firstContactRound": 13,
+      "rounds": 24,
+      "winner": "black",
+      "morale": {
+        "white": 22,
+        "black": 38
+      },
+      "wallScore": 1,
+      "aiMs": 11098.05711400004
+    },
+    {
+      "seed": 3253,
+      "variant": "baseline",
+      "wallSide": "white",
+      "firstContactRound": 9,
+      "rounds": 24,
+      "winner": "black",
+      "morale": {
+        "white": 22,
+        "black": 36
+      },
+      "wallScore": 0,
+      "aiMs": 12445.30594900003
+    },
+    {
+      "seed": 3253,
+      "variant": "earlyCenter",
+      "wallSide": "white",
+      "firstContactRound": 9,
+      "rounds": 24,
+      "winner": "black",
+      "morale": {
+        "white": 16,
+        "black": 24
+      },
+      "wallScore": 0,
+      "aiMs": 12625.141581000003
+    },
+    {
+      "seed": 3253,
+      "variant": "baseline",
+      "wallSide": "black",
+      "firstContactRound": 4,
+      "rounds": 24,
+      "winner": "white",
+      "morale": {
+        "white": 37,
+        "black": 20
+      },
+      "wallScore": 0,
+      "aiMs": 12666.335068999993
+    },
+    {
+      "seed": 3253,
+      "variant": "earlyCenter",
+      "wallSide": "black",
+      "firstContactRound": 4,
+      "rounds": 22,
+      "winner": "white",
+      "morale": {
+        "white": 92,
+        "black": 0
+      },
+      "wallScore": 0,
+      "aiMs": 11238.182586000097
+    },
+    {
+      "seed": 4721,
+      "variant": "baseline",
+      "wallSide": "white",
+      "firstContactRound": 10,
+      "rounds": 24,
+      "winner": "white",
+      "morale": {
+        "white": 53,
+        "black": 9
+      },
+      "wallScore": 1,
+      "aiMs": 12785.321938000008
+    },
+    {
+      "seed": 4721,
+      "variant": "earlyCenter",
+      "wallSide": "white",
+      "firstContactRound": 16,
+      "rounds": 24,
+      "winner": "black",
+      "morale": {
+        "white": 33,
+        "black": 37
+      },
+      "wallScore": 0,
+      "aiMs": 11005.504918999999
+    },
+    {
+      "seed": 4721,
+      "variant": "baseline",
+      "wallSide": "black",
+      "firstContactRound": 10,
+      "rounds": 24,
+      "winner": "black",
+      "morale": {
+        "white": 13,
+        "black": 41
+      },
+      "wallScore": 1,
+      "aiMs": 12700.19114900005
+    },
+    {
+      "seed": 4721,
+      "variant": "earlyCenter",
+      "wallSide": "black",
+      "firstContactRound": 10,
+      "rounds": 24,
+      "winner": "black",
+      "morale": {
+        "white": 14,
+        "black": 42
+      },
+      "wallScore": 1,
+      "aiMs": 12069.561529000057
+    },
+    {
+      "seed": 6947,
+      "variant": "baseline",
+      "wallSide": "white",
+      "firstContactRound": 20,
+      "rounds": 24,
+      "winner": "black",
+      "morale": {
+        "white": 50,
+        "black": 56
+      },
+      "wallScore": 0,
+      "aiMs": 9281.251733000012
+    },
+    {
+      "seed": 6947,
+      "variant": "earlyCenter",
+      "wallSide": "white",
+      "firstContactRound": 20,
+      "rounds": 24,
+      "winner": "black",
+      "morale": {
+        "white": 50,
+        "black": 56
+      },
+      "wallScore": 0,
+      "aiMs": 9203.977737000125
+    },
+    {
+      "seed": 6947,
+      "variant": "baseline",
+      "wallSide": "black",
+      "firstContactRound": 19,
+      "rounds": 24,
+      "winner": "black",
+      "morale": {
+        "white": 34,
+        "black": 54
+      },
+      "wallScore": 1,
+      "aiMs": 9302.362292000005
+    },
+    {
+      "seed": 6947,
+      "variant": "earlyCenter",
+      "wallSide": "black",
+      "firstContactRound": 12,
+      "rounds": 24,
+      "winner": "black",
+      "morale": {
+        "white": 21,
+        "black": 53
+      },
+      "wallScore": 1,
+      "aiMs": 11133.968033000012
+    },
+    {
+      "seed": 8443,
+      "variant": "baseline",
+      "wallSide": "white",
+      "firstContactRound": 13,
+      "rounds": 24,
+      "winner": "white",
+      "morale": {
+        "white": 46,
+        "black": 42
+      },
+      "wallScore": 1,
+      "aiMs": 11282.799033000134
+    },
+    {
+      "seed": 8443,
+      "variant": "earlyCenter",
+      "wallSide": "white",
+      "firstContactRound": 13,
+      "rounds": 24,
+      "winner": "black",
+      "morale": {
+        "white": 46,
+        "black": 52
+      },
+      "wallScore": 0,
+      "aiMs": 11348.82488099992
+    },
+    {
+      "seed": 8443,
+      "variant": "baseline",
+      "wallSide": "black",
+      "firstContactRound": 18,
+      "rounds": 24,
+      "winner": "black",
+      "morale": {
+        "white": 39,
+        "black": 47
+      },
+      "wallScore": 1,
+      "aiMs": 10721.934419000114
+    },
+    {
+      "seed": 8443,
+      "variant": "earlyCenter",
+      "wallSide": "black",
+      "firstContactRound": 13,
+      "rounds": 24,
+      "winner": "black",
+      "morale": {
+        "white": 21,
+        "black": 45
+      },
+      "wallScore": 1,
+      "aiMs": 11604.384676000162
+    },
+    {
+      "seed": 10009,
+      "variant": "baseline",
+      "wallSide": "white",
+      "firstContactRound": 7,
+      "rounds": 21,
+      "winner": "black",
+      "morale": {
+        "white": 0,
+        "black": 86
+      },
+      "wallScore": 0,
+      "aiMs": 10570.255136000109
+    },
+    {
+      "seed": 10009,
+      "variant": "earlyCenter",
+      "wallSide": "white",
+      "firstContactRound": 7,
+      "rounds": 24,
+      "winner": "black",
+      "morale": {
+        "white": 14,
+        "black": 40
+      },
+      "wallScore": 0,
+      "aiMs": 14252.419385999965
+    },
+    {
+      "seed": 10009,
+      "variant": "baseline",
+      "wallSide": "black",
+      "firstContactRound": 10,
+      "rounds": 24,
+      "winner": "white",
+      "morale": {
+        "white": 28,
+        "black": 28
+      },
+      "wallScore": 0,
+      "aiMs": 14090.97435399983
+    },
+    {
+      "seed": 10009,
+      "variant": "earlyCenter",
+      "wallSide": "black",
+      "firstContactRound": 10,
+      "rounds": 24,
+      "winner": "white",
+      "morale": {
+        "white": 28,
+        "black": 28
+      },
+      "wallScore": 0,
+      "aiMs": 12150.200094999862
+    },
+    {
+      "seed": 12007,
+      "variant": "baseline",
+      "wallSide": "white",
+      "firstContactRound": 20,
+      "rounds": 24,
+      "winner": "black",
+      "morale": {
+        "white": 50,
+        "black": 60
+      },
+      "wallScore": 0,
+      "aiMs": 9960.01343699987
+    },
+    {
+      "seed": 12007,
+      "variant": "earlyCenter",
+      "wallSide": "white",
+      "firstContactRound": 7,
+      "rounds": 24,
+      "winner": "white",
+      "morale": {
+        "white": 27,
+        "black": 15
+      },
+      "wallScore": 1,
+      "aiMs": 13339.401451999787
+    },
+    {
+      "seed": 12007,
+      "variant": "baseline",
+      "wallSide": "black",
+      "firstContactRound": 4,
+      "rounds": 24,
+      "winner": "white",
+      "morale": {
+        "white": 35,
+        "black": 4
+      },
+      "wallScore": 0,
+      "aiMs": 16683.339832000027
+    },
+    {
+      "seed": 12007,
+      "variant": "earlyCenter",
+      "wallSide": "black",
+      "firstContactRound": 13,
+      "rounds": 24,
+      "winner": "white",
+      "morale": {
+        "white": 52,
+        "black": 40
+      },
+      "wallScore": 0,
+      "aiMs": 16075.42024399992
+    },
+    {
+      "seed": 15013,
+      "variant": "baseline",
+      "wallSide": "white",
+      "firstContactRound": 6,
+      "rounds": 24,
+      "winner": "black",
+      "morale": {
+        "white": 19,
+        "black": 27
+      },
+      "wallScore": 0,
+      "aiMs": 15095.813087000046
+    },
+    {
+      "seed": 15013,
+      "variant": "earlyCenter",
+      "wallSide": "white",
+      "firstContactRound": 7,
+      "rounds": 24,
+      "winner": "black",
+      "morale": {
+        "white": 3,
+        "black": 51
+      },
+      "wallScore": 0,
+      "aiMs": 13153.235167999868
+    },
+    {
+      "seed": 15013,
+      "variant": "baseline",
+      "wallSide": "black",
+      "firstContactRound": 6,
+      "rounds": 24,
+      "winner": "white",
+      "morale": {
+        "white": 41,
+        "black": 2
+      },
+      "wallScore": 0,
+      "aiMs": 14614.706011999922
+    },
+    {
+      "seed": 15013,
+      "variant": "earlyCenter",
+      "wallSide": "black",
+      "firstContactRound": 6,
+      "rounds": 21,
+      "winner": "white",
+      "morale": {
+        "white": 60,
+        "black": 0
+      },
+      "wallScore": 0,
+      "aiMs": 10807.901778
+    }
+  ]
+}

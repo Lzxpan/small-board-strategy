@@ -1,0 +1,2559 @@
+{
+  "id": "ai-levels-paired-v1",
+  "level": "Preregistered offline engine simulation, not browser or human play",
+  "smokeOnly": false,
+  "rulesVersion": "fc-rules-7",
+  "profile": "TianShi-D5",
+  "sourceSha256": "ad26511b1195694d7b0e6b59dbcc625f5df04437ed3033d2ba2bd4de3921669c",
+  "scriptSha256": "d42b895aca9e848becee2e786440b9106654dc431ca598c0861332daa97f541c",
+  "AI_LEVELS": {
+    "novice": {
+      "name": "新手",
+      "moveLimit": 3,
+      "replyLimit": 1,
+      "skillLimit": 2,
+      "replySkillLimit": 1,
+      "style": {
+        "pressure": 0.6,
+        "rescue": 1.35,
+        "combat": 0.5,
+        "skills": 0.7
+      },
+      "description": "接氣與保將優先；只比較一個公開回應。"
+    },
+    "advanced": {
+      "name": "進階",
+      "moveLimit": 5,
+      "replyLimit": 2,
+      "skillLimit": 3,
+      "replySkillLimit": 2,
+      "style": {
+        "pressure": 1,
+        "rescue": 1.1,
+        "combat": 0.9
+      },
+      "description": "基本集火、分火與封氣；較少後續反制。"
+    },
+    "standard": {
+      "name": "標準",
+      "moveLimit": 7,
+      "replyLimit": 4,
+      "skillLimit": 4,
+      "replySkillLimit": 3,
+      "style": {},
+      "description": "保留現版搜尋預算，修正官方終局排序。"
+    },
+    "hard": {
+      "name": "困難",
+      "moveLimit": 10,
+      "replyLimit": 6,
+      "skillLimit": 6,
+      "replySkillLimit": 4,
+      "criticalMoves": 4,
+      "style": {
+        "pressure": 1.25,
+        "rescue": 1.25,
+        "combat": 1.1
+      },
+      "description": "擴充保將、斬將及兩翼候選，預演更多反制。"
+    }
+  },
+  "expectedPairs": 60,
+  "completedPairs": 60,
+  "completedGames": 120,
+  "elapsedMs": 960936.383321,
+  "summary": [
+    {
+      "id": "advanced-vs-novice",
+      "higher": "advanced",
+      "lower": "novice",
+      "pairs": 20,
+      "games": 40,
+      "meanScoreHigher": 0.625,
+      "ci95": [
+        0.475,
+        0.775
+      ],
+      "bootstrapSamples": 20000,
+      "bootstrapUnit": "paired two-game cluster",
+      "bootstrapSeed": 4231445238,
+      "criteria": {
+        "meanAtLeast": 0.6,
+        "ciLowerStrictlyGreaterThan": 0.5
+      },
+      "status": "NOT VERIFIED"
+    },
+    {
+      "id": "standard-vs-advanced",
+      "higher": "standard",
+      "lower": "advanced",
+      "pairs": 20,
+      "games": 40,
+      "meanScoreHigher": 0.525,
+      "ci95": [
+        0.35,
+        0.7
+      ],
+      "bootstrapSamples": 20000,
+      "bootstrapUnit": "paired two-game cluster",
+      "bootstrapSeed": 2351182752,
+      "criteria": {
+        "meanAtLeast": 0.6,
+        "ciLowerStrictlyGreaterThan": 0.5
+      },
+      "status": "NOT VERIFIED"
+    },
+    {
+      "id": "hard-vs-standard",
+      "higher": "hard",
+      "lower": "standard",
+      "pairs": 20,
+      "games": 40,
+      "meanScoreHigher": 0.525,
+      "ci95": [
+        0.375,
+        0.675
+      ],
+      "bootstrapSamples": 20000,
+      "bootstrapUnit": "paired two-game cluster",
+      "bootstrapSeed": 840761096,
+      "criteria": {
+        "meanAtLeast": 0.6,
+        "ciLowerStrictlyGreaterThan": 0.5
+      },
+      "status": "NOT VERIFIED"
+    }
+  ],
+  "decisionTiming": {
+    "novice": {
+      "decisions": 662,
+      "meanMs": 182.1795721404836,
+      "medianMs": 67.07675249999738,
+      "p95Ms": 517.8799656499998,
+      "maxMs": 3771.9639210000005
+    },
+    "advanced": {
+      "decisions": 1289,
+      "meanMs": 308.23093324592764,
+      "medianMs": 81.96816800002125,
+      "p95Ms": 915.5704724000069,
+      "maxMs": 4495.067597000001
+    },
+    "standard": {
+      "decisions": 1256,
+      "meanMs": 508.10946640764354,
+      "medianMs": 120.94388950000575,
+      "p95Ms": 1588.464941499973,
+      "maxMs": 4928.844530000002
+    },
+    "hard": {
+      "decisions": 629,
+      "meanMs": 1194.1843869666136,
+      "medianMs": 240.90700300002936,
+      "p95Ms": 4023.3685451999786,
+      "maxMs": 11633.917878000066
+    }
+  },
+  "pairs": [
+    {
+      "id": "advanced-vs-novice-center-104729",
+      "comparison": "advanced-vs-novice",
+      "scenario": "center",
+      "seed": 104729,
+      "higherIdentity": "A",
+      "scoreHigher": 1,
+      "games": [
+        {
+          "file": "games/advanced-vs-novice-center-104729-leg0.json",
+          "gameId": "advanced-vs-novice-center-104729-leg0",
+          "leg": 0,
+          "scoreHigher": 1,
+          "winner": "white",
+          "winnerIdentity": "A",
+          "morale": {
+            "white": 35,
+            "black": 0
+          },
+          "rounds": 22,
+          "reason": "黑方士氣歸零。",
+          "elapsedMs": 10478.289358
+        },
+        {
+          "file": "games/advanced-vs-novice-center-104729-leg1.json",
+          "gameId": "advanced-vs-novice-center-104729-leg1",
+          "leg": 1,
+          "scoreHigher": 1,
+          "winner": "black",
+          "winnerIdentity": "A",
+          "morale": {
+            "white": 0,
+            "black": 30
+          },
+          "rounds": 23,
+          "reason": "白方士氣歸零。",
+          "elapsedMs": 9421.423497
+        }
+      ]
+    },
+    {
+      "id": "advanced-vs-novice-center-130363",
+      "comparison": "advanced-vs-novice",
+      "scenario": "center",
+      "seed": 130363,
+      "higherIdentity": "B",
+      "scoreHigher": 1,
+      "games": [
+        {
+          "file": "games/advanced-vs-novice-center-130363-leg0.json",
+          "gameId": "advanced-vs-novice-center-130363-leg0",
+          "leg": 0,
+          "scoreHigher": 1,
+          "winner": "black",
+          "winnerIdentity": "B",
+          "morale": {
+            "white": 19,
+            "black": 23
+          },
+          "rounds": 24,
+          "reason": "第 24 輪裁決：白方士氣 19、黑方士氣 23，黑方士氣較高。",
+          "elapsedMs": 16573.163189
+        },
+        {
+          "file": "games/advanced-vs-novice-center-130363-leg1.json",
+          "gameId": "advanced-vs-novice-center-130363-leg1",
+          "leg": 1,
+          "scoreHigher": 1,
+          "winner": "white",
+          "winnerIdentity": "B",
+          "morale": {
+            "white": 21,
+            "black": 9
+          },
+          "rounds": 24,
+          "reason": "第 24 輪裁決：白方士氣 21、黑方士氣 9，白方士氣較高。",
+          "elapsedMs": 16561.745679
+        }
+      ]
+    },
+    {
+      "id": "advanced-vs-novice-center-155921",
+      "comparison": "advanced-vs-novice",
+      "scenario": "center",
+      "seed": 155921,
+      "higherIdentity": "A",
+      "scoreHigher": 0.5,
+      "games": [
+        {
+          "file": "games/advanced-vs-novice-center-155921-leg0.json",
+          "gameId": "advanced-vs-novice-center-155921-leg0",
+          "leg": 0,
+          "scoreHigher": 1,
+          "winner": "white",
+          "winnerIdentity": "A",
+          "morale": {
+            "white": 51,
+            "black": 0
+          },
+          "rounds": 18,
+          "reason": "黑方士氣歸零。",
+          "elapsedMs": 6819.114331000001
+        },
+        {
+          "file": "games/advanced-vs-novice-center-155921-leg1.json",
+          "gameId": "advanced-vs-novice-center-155921-leg1",
+          "leg": 1,
+          "scoreHigher": 0,
+          "winner": "white",
+          "winnerIdentity": "B",
+          "morale": {
+            "white": 24,
+            "black": 0
+          },
+          "rounds": 21,
+          "reason": "黑方士氣歸零。",
+          "elapsedMs": 9956.343220999996
+        }
+      ]
+    },
+    {
+      "id": "advanced-vs-novice-flank-104729",
+      "comparison": "advanced-vs-novice",
+      "scenario": "flank",
+      "seed": 104729,
+      "higherIdentity": "A",
+      "scoreHigher": 1,
+      "games": [
+        {
+          "file": "games/advanced-vs-novice-flank-104729-leg0.json",
+          "gameId": "advanced-vs-novice-flank-104729-leg0",
+          "leg": 0,
+          "scoreHigher": 1,
+          "winner": "white",
+          "winnerIdentity": "A",
+          "morale": {
+            "white": 76,
+            "black": 0
+          },
+          "rounds": 18,
+          "reason": "黑方士氣歸零。",
+          "elapsedMs": 6632.510218000003
+        },
+        {
+          "file": "games/advanced-vs-novice-flank-104729-leg1.json",
+          "gameId": "advanced-vs-novice-flank-104729-leg1",
+          "leg": 1,
+          "scoreHigher": 1,
+          "winner": "black",
+          "winnerIdentity": "A",
+          "morale": {
+            "white": 0,
+            "black": 64
+          },
+          "rounds": 24,
+          "reason": "白方士氣歸零。",
+          "elapsedMs": 9181.043138
+        }
+      ]
+    },
+    {
+      "id": "advanced-vs-novice-center-196613",
+      "comparison": "advanced-vs-novice",
+      "scenario": "center",
+      "seed": 196613,
+      "higherIdentity": "B",
+      "scoreHigher": 1,
+      "games": [
+        {
+          "file": "games/advanced-vs-novice-center-196613-leg0.json",
+          "gameId": "advanced-vs-novice-center-196613-leg0",
+          "leg": 0,
+          "scoreHigher": 1,
+          "winner": "black",
+          "winnerIdentity": "B",
+          "morale": {
+            "white": 13,
+            "black": 28
+          },
+          "rounds": 24,
+          "reason": "第 24 輪裁決：白方士氣 13、黑方士氣 28，黑方士氣較高。",
+          "elapsedMs": 13638.562973
+        },
+        {
+          "file": "games/advanced-vs-novice-center-196613-leg1.json",
+          "gameId": "advanced-vs-novice-center-196613-leg1",
+          "leg": 1,
+          "scoreHigher": 1,
+          "winner": "white",
+          "winnerIdentity": "B",
+          "morale": {
+            "white": 13,
+            "black": 0
+          },
+          "rounds": 22,
+          "reason": "黑方士氣歸零。",
+          "elapsedMs": 8888.953637999999
+        }
+      ]
+    },
+    {
+      "id": "advanced-vs-novice-flank-155921",
+      "comparison": "advanced-vs-novice",
+      "scenario": "flank",
+      "seed": 155921,
+      "higherIdentity": "A",
+      "scoreHigher": 0.5,
+      "games": [
+        {
+          "file": "games/advanced-vs-novice-flank-155921-leg0.json",
+          "gameId": "advanced-vs-novice-flank-155921-leg0",
+          "leg": 0,
+          "scoreHigher": 1,
+          "winner": "white",
+          "winnerIdentity": "A",
+          "morale": {
+            "white": 46,
+            "black": 0
+          },
+          "rounds": 19,
+          "reason": "黑方士氣歸零。",
+          "elapsedMs": 7348.865005
+        },
+        {
+          "file": "games/advanced-vs-novice-flank-155921-leg1.json",
+          "gameId": "advanced-vs-novice-flank-155921-leg1",
+          "leg": 1,
+          "scoreHigher": 0,
+          "winner": "white",
+          "winnerIdentity": "B",
+          "morale": {
+            "white": 49,
+            "black": 0
+          },
+          "rounds": 21,
+          "reason": "黑方士氣歸零。",
+          "elapsedMs": 8440.177233999995
+        }
+      ]
+    },
+    {
+      "id": "advanced-vs-novice-flank-130363",
+      "comparison": "advanced-vs-novice",
+      "scenario": "flank",
+      "seed": 130363,
+      "higherIdentity": "B",
+      "scoreHigher": 1,
+      "games": [
+        {
+          "file": "games/advanced-vs-novice-flank-130363-leg0.json",
+          "gameId": "advanced-vs-novice-flank-130363-leg0",
+          "leg": 0,
+          "scoreHigher": 1,
+          "winner": "black",
+          "winnerIdentity": "B",
+          "morale": {
+            "white": 0,
+            "black": 49
+          },
+          "rounds": 20,
+          "reason": "白方士氣歸零。",
+          "elapsedMs": 8612.876524
+        },
+        {
+          "file": "games/advanced-vs-novice-flank-130363-leg1.json",
+          "gameId": "advanced-vs-novice-flank-130363-leg1",
+          "leg": 1,
+          "scoreHigher": 1,
+          "winner": "white",
+          "winnerIdentity": "B",
+          "morale": {
+            "white": 28,
+            "black": 9
+          },
+          "rounds": 24,
+          "reason": "第 24 輪裁決：白方士氣 28、黑方士氣 9，白方士氣較高。",
+          "elapsedMs": 13541.827950000006
+        }
+      ]
+    },
+    {
+      "id": "advanced-vs-novice-flank-196613",
+      "comparison": "advanced-vs-novice",
+      "scenario": "flank",
+      "seed": 196613,
+      "higherIdentity": "B",
+      "scoreHigher": 1,
+      "games": [
+        {
+          "file": "games/advanced-vs-novice-flank-196613-leg0.json",
+          "gameId": "advanced-vs-novice-flank-196613-leg0",
+          "leg": 0,
+          "scoreHigher": 1,
+          "winner": "black",
+          "winnerIdentity": "B",
+          "morale": {
+            "white": 0,
+            "black": 49
+          },
+          "rounds": 16,
+          "reason": "白方士氣歸零。",
+          "elapsedMs": 6086.490525000001
+        },
+        {
+          "file": "games/advanced-vs-novice-flank-196613-leg1.json",
+          "gameId": "advanced-vs-novice-flank-196613-leg1",
+          "leg": 1,
+          "scoreHigher": 1,
+          "winner": "white",
+          "winnerIdentity": "B",
+          "morale": {
+            "white": 61,
+            "black": 0
+          },
+          "rounds": 14,
+          "reason": "黑方士氣歸零。",
+          "elapsedMs": 4169.99132999999
+        }
+      ]
+    },
+    {
+      "id": "advanced-vs-novice-corner-104729",
+      "comparison": "advanced-vs-novice",
+      "scenario": "corner",
+      "seed": 104729,
+      "higherIdentity": "A",
+      "scoreHigher": 0.5,
+      "games": [
+        {
+          "file": "games/advanced-vs-novice-corner-104729-leg0.json",
+          "gameId": "advanced-vs-novice-corner-104729-leg0",
+          "leg": 0,
+          "scoreHigher": 1,
+          "winner": "white",
+          "winnerIdentity": "A",
+          "morale": {
+            "white": 48,
+            "black": 0
+          },
+          "rounds": 19,
+          "reason": "黑方士氣歸零。",
+          "elapsedMs": 7870.751476000005
+        },
+        {
+          "file": "games/advanced-vs-novice-corner-104729-leg1.json",
+          "gameId": "advanced-vs-novice-corner-104729-leg1",
+          "leg": 1,
+          "scoreHigher": 0,
+          "winner": "white",
+          "winnerIdentity": "B",
+          "morale": {
+            "white": 26,
+            "black": 0
+          },
+          "rounds": 18,
+          "reason": "黑方士氣歸零。",
+          "elapsedMs": 6988.655021999992
+        }
+      ]
+    },
+    {
+      "id": "advanced-vs-novice-corner-130363",
+      "comparison": "advanced-vs-novice",
+      "scenario": "corner",
+      "seed": 130363,
+      "higherIdentity": "B",
+      "scoreHigher": 0.5,
+      "games": [
+        {
+          "file": "games/advanced-vs-novice-corner-130363-leg0.json",
+          "gameId": "advanced-vs-novice-corner-130363-leg0",
+          "leg": 0,
+          "scoreHigher": 0,
+          "winner": "white",
+          "winnerIdentity": "A",
+          "morale": {
+            "white": 46,
+            "black": 0
+          },
+          "rounds": 21,
+          "reason": "黑方士氣歸零。",
+          "elapsedMs": 9141.885236000002
+        },
+        {
+          "file": "games/advanced-vs-novice-corner-130363-leg1.json",
+          "gameId": "advanced-vs-novice-corner-130363-leg1",
+          "leg": 1,
+          "scoreHigher": 1,
+          "winner": "white",
+          "winnerIdentity": "B",
+          "morale": {
+            "white": 65,
+            "black": 0
+          },
+          "rounds": 16,
+          "reason": "黑方士氣歸零。",
+          "elapsedMs": 5821.552750000003
+        }
+      ]
+    },
+    {
+      "id": "advanced-vs-novice-corner-155921",
+      "comparison": "advanced-vs-novice",
+      "scenario": "corner",
+      "seed": 155921,
+      "higherIdentity": "A",
+      "scoreHigher": 0,
+      "games": [
+        {
+          "file": "games/advanced-vs-novice-corner-155921-leg0.json",
+          "gameId": "advanced-vs-novice-corner-155921-leg0",
+          "leg": 0,
+          "scoreHigher": 0,
+          "winner": "black",
+          "winnerIdentity": "B",
+          "morale": {
+            "white": 0,
+            "black": 57
+          },
+          "rounds": 17,
+          "reason": "白方士氣歸零。",
+          "elapsedMs": 6222.829027
+        },
+        {
+          "file": "games/advanced-vs-novice-corner-155921-leg1.json",
+          "gameId": "advanced-vs-novice-corner-155921-leg1",
+          "leg": 1,
+          "scoreHigher": 0,
+          "winner": "white",
+          "winnerIdentity": "B",
+          "morale": {
+            "white": 34,
+            "black": 1
+          },
+          "rounds": 24,
+          "reason": "第 24 輪裁決：白方士氣 34、黑方士氣 1，白方士氣較高。",
+          "elapsedMs": 10980.533314
+        }
+      ]
+    },
+    {
+      "id": "advanced-vs-novice-corner-196613",
+      "comparison": "advanced-vs-novice",
+      "scenario": "corner",
+      "seed": 196613,
+      "higherIdentity": "B",
+      "scoreHigher": 0.5,
+      "games": [
+        {
+          "file": "games/advanced-vs-novice-corner-196613-leg0.json",
+          "gameId": "advanced-vs-novice-corner-196613-leg0",
+          "leg": 0,
+          "scoreHigher": 0,
+          "winner": "white",
+          "winnerIdentity": "A",
+          "morale": {
+            "white": 40,
+            "black": 0
+          },
+          "rounds": 17,
+          "reason": "黑方士氣歸零。",
+          "elapsedMs": 5915.348660000003
+        },
+        {
+          "file": "games/advanced-vs-novice-corner-196613-leg1.json",
+          "gameId": "advanced-vs-novice-corner-196613-leg1",
+          "leg": 1,
+          "scoreHigher": 1,
+          "winner": "white",
+          "winnerIdentity": "B",
+          "morale": {
+            "white": 81,
+            "black": 0
+          },
+          "rounds": 18,
+          "reason": "黑方士氣歸零。",
+          "elapsedMs": 6850.788268000004
+        }
+      ]
+    },
+    {
+      "id": "advanced-vs-novice-general-104729",
+      "comparison": "advanced-vs-novice",
+      "scenario": "general",
+      "seed": 104729,
+      "higherIdentity": "A",
+      "scoreHigher": 0.5,
+      "games": [
+        {
+          "file": "games/advanced-vs-novice-general-104729-leg0.json",
+          "gameId": "advanced-vs-novice-general-104729-leg0",
+          "leg": 0,
+          "scoreHigher": 1,
+          "winner": "white",
+          "winnerIdentity": "A",
+          "morale": {
+            "white": 24,
+            "black": 0
+          },
+          "rounds": 24,
+          "reason": "黑方士氣歸零。",
+          "elapsedMs": 16092.991299000001
+        },
+        {
+          "file": "games/advanced-vs-novice-general-104729-leg1.json",
+          "gameId": "advanced-vs-novice-general-104729-leg1",
+          "leg": 1,
+          "scoreHigher": 0,
+          "winner": "white",
+          "winnerIdentity": "B",
+          "morale": {
+            "white": 27,
+            "black": 0
+          },
+          "rounds": 19,
+          "reason": "黑方士氣歸零。",
+          "elapsedMs": 8840.018230999995
+        }
+      ]
+    },
+    {
+      "id": "advanced-vs-novice-general-130363",
+      "comparison": "advanced-vs-novice",
+      "scenario": "general",
+      "seed": 130363,
+      "higherIdentity": "B",
+      "scoreHigher": 0.5,
+      "games": [
+        {
+          "file": "games/advanced-vs-novice-general-130363-leg0.json",
+          "gameId": "advanced-vs-novice-general-130363-leg0",
+          "leg": 0,
+          "scoreHigher": 0,
+          "winner": "white",
+          "winnerIdentity": "A",
+          "morale": {
+            "white": 24,
+            "black": 24
+          },
+          "rounds": 24,
+          "reason": "第 24 輪裁決：雙方士氣同為 24，白方活棋總 HP 144、黑方活棋總 HP 143，白方總 HP 較高。",
+          "elapsedMs": 14068.23763100001
+        },
+        {
+          "file": "games/advanced-vs-novice-general-130363-leg1.json",
+          "gameId": "advanced-vs-novice-general-130363-leg1",
+          "leg": 1,
+          "scoreHigher": 1,
+          "winner": "white",
+          "winnerIdentity": "B",
+          "morale": {
+            "white": 19,
+            "black": 9
+          },
+          "rounds": 24,
+          "reason": "第 24 輪裁決：白方士氣 19、黑方士氣 9，白方士氣較高。",
+          "elapsedMs": 13417.385384000008
+        }
+      ]
+    },
+    {
+      "id": "advanced-vs-novice-general-155921",
+      "comparison": "advanced-vs-novice",
+      "scenario": "general",
+      "seed": 155921,
+      "higherIdentity": "A",
+      "scoreHigher": 1,
+      "games": [
+        {
+          "file": "games/advanced-vs-novice-general-155921-leg0.json",
+          "gameId": "advanced-vs-novice-general-155921-leg0",
+          "leg": 0,
+          "scoreHigher": 1,
+          "winner": "white",
+          "winnerIdentity": "A",
+          "morale": {
+            "white": 22,
+            "black": 0
+          },
+          "rounds": 23,
+          "reason": "黑方士氣歸零。",
+          "elapsedMs": 10873.67127000002
+        },
+        {
+          "file": "games/advanced-vs-novice-general-155921-leg1.json",
+          "gameId": "advanced-vs-novice-general-155921-leg1",
+          "leg": 1,
+          "scoreHigher": 1,
+          "winner": "black",
+          "winnerIdentity": "A",
+          "morale": {
+            "white": 0,
+            "black": 25
+          },
+          "rounds": 20,
+          "reason": "白方士氣歸零。",
+          "elapsedMs": 11307.746566999995
+        }
+      ]
+    },
+    {
+      "id": "advanced-vs-novice-endgame-104729",
+      "comparison": "advanced-vs-novice",
+      "scenario": "endgame",
+      "seed": 104729,
+      "higherIdentity": "A",
+      "scoreHigher": 0.5,
+      "games": [
+        {
+          "file": "games/advanced-vs-novice-endgame-104729-leg0.json",
+          "gameId": "advanced-vs-novice-endgame-104729-leg0",
+          "leg": 0,
+          "scoreHigher": 1,
+          "winner": "white",
+          "winnerIdentity": "A",
+          "morale": {
+            "white": 19,
+            "black": 13
+          },
+          "rounds": 24,
+          "reason": "第 24 輪裁決：白方士氣 19、黑方士氣 13，白方士氣較高。",
+          "elapsedMs": 2198.089065999986
+        },
+        {
+          "file": "games/advanced-vs-novice-endgame-104729-leg1.json",
+          "gameId": "advanced-vs-novice-endgame-104729-leg1",
+          "leg": 1,
+          "scoreHigher": 0,
+          "winner": "white",
+          "winnerIdentity": "B",
+          "morale": {
+            "white": 24,
+            "black": 24
+          },
+          "rounds": 24,
+          "reason": "第 24 輪裁決：雙方士氣同為 24，白方活棋總 HP 59、黑方活棋總 HP 49，白方總 HP 較高。",
+          "elapsedMs": 2182.5356730000058
+        }
+      ]
+    },
+    {
+      "id": "advanced-vs-novice-general-196613",
+      "comparison": "advanced-vs-novice",
+      "scenario": "general",
+      "seed": 196613,
+      "higherIdentity": "B",
+      "scoreHigher": 0,
+      "games": [
+        {
+          "file": "games/advanced-vs-novice-general-196613-leg0.json",
+          "gameId": "advanced-vs-novice-general-196613-leg0",
+          "leg": 0,
+          "scoreHigher": 0,
+          "winner": "white",
+          "winnerIdentity": "A",
+          "morale": {
+            "white": 26,
+            "black": 0
+          },
+          "rounds": 21,
+          "reason": "黑方士氣歸零。",
+          "elapsedMs": 10529.461834999995
+        },
+        {
+          "file": "games/advanced-vs-novice-general-196613-leg1.json",
+          "gameId": "advanced-vs-novice-general-196613-leg1",
+          "leg": 1,
+          "scoreHigher": 0,
+          "winner": "black",
+          "winnerIdentity": "A",
+          "morale": {
+            "white": 0,
+            "black": 35
+          },
+          "rounds": 23,
+          "reason": "白方士氣歸零。",
+          "elapsedMs": 12633.010326999996
+        }
+      ]
+    },
+    {
+      "id": "advanced-vs-novice-endgame-130363",
+      "comparison": "advanced-vs-novice",
+      "scenario": "endgame",
+      "seed": 130363,
+      "higherIdentity": "B",
+      "scoreHigher": 1,
+      "games": [
+        {
+          "file": "games/advanced-vs-novice-endgame-130363-leg0.json",
+          "gameId": "advanced-vs-novice-endgame-130363-leg0",
+          "leg": 0,
+          "scoreHigher": 1,
+          "winner": "black",
+          "winnerIdentity": "B",
+          "morale": {
+            "white": 12,
+            "black": 24
+          },
+          "rounds": 24,
+          "reason": "第 24 輪裁決：白方士氣 12、黑方士氣 24，黑方士氣較高。",
+          "elapsedMs": 2238.247918000008
+        },
+        {
+          "file": "games/advanced-vs-novice-endgame-130363-leg1.json",
+          "gameId": "advanced-vs-novice-endgame-130363-leg1",
+          "leg": 1,
+          "scoreHigher": 1,
+          "winner": "white",
+          "winnerIdentity": "B",
+          "morale": {
+            "white": 25,
+            "black": 21
+          },
+          "rounds": 24,
+          "reason": "第 24 輪裁決：白方士氣 25、黑方士氣 21，白方士氣較高。",
+          "elapsedMs": 2713.6240239999897
+        }
+      ]
+    },
+    {
+      "id": "advanced-vs-novice-endgame-155921",
+      "comparison": "advanced-vs-novice",
+      "scenario": "endgame",
+      "seed": 155921,
+      "higherIdentity": "A",
+      "scoreHigher": 0,
+      "games": [
+        {
+          "file": "games/advanced-vs-novice-endgame-155921-leg0.json",
+          "gameId": "advanced-vs-novice-endgame-155921-leg0",
+          "leg": 0,
+          "scoreHigher": 0,
+          "winner": "black",
+          "winnerIdentity": "B",
+          "morale": {
+            "white": 0,
+            "black": 27
+          },
+          "rounds": 24,
+          "reason": "白方士氣歸零。",
+          "elapsedMs": 1842.7375670000038
+        },
+        {
+          "file": "games/advanced-vs-novice-endgame-155921-leg1.json",
+          "gameId": "advanced-vs-novice-endgame-155921-leg1",
+          "leg": 1,
+          "scoreHigher": 0,
+          "winner": "white",
+          "winnerIdentity": "B",
+          "morale": {
+            "white": 24,
+            "black": 19
+          },
+          "rounds": 24,
+          "reason": "第 24 輪裁決：白方士氣 24、黑方士氣 19，白方士氣較高。",
+          "elapsedMs": 2165.0104870000214
+        }
+      ]
+    },
+    {
+      "id": "advanced-vs-novice-endgame-196613",
+      "comparison": "advanced-vs-novice",
+      "scenario": "endgame",
+      "seed": 196613,
+      "higherIdentity": "B",
+      "scoreHigher": 0.5,
+      "games": [
+        {
+          "file": "games/advanced-vs-novice-endgame-196613-leg0.json",
+          "gameId": "advanced-vs-novice-endgame-196613-leg0",
+          "leg": 0,
+          "scoreHigher": 0,
+          "winner": "white",
+          "winnerIdentity": "A",
+          "morale": {
+            "white": 24,
+            "black": 24
+          },
+          "rounds": 24,
+          "reason": "第 24 輪裁決：雙方士氣同為 24，白方活棋總 HP 62、黑方活棋總 HP 47，白方總 HP 較高。",
+          "elapsedMs": 2443.7592529999965
+        },
+        {
+          "file": "games/advanced-vs-novice-endgame-196613-leg1.json",
+          "gameId": "advanced-vs-novice-endgame-196613-leg1",
+          "leg": 1,
+          "scoreHigher": 1,
+          "winner": "white",
+          "winnerIdentity": "B",
+          "morale": {
+            "white": 26,
+            "black": 20
+          },
+          "rounds": 24,
+          "reason": "第 24 輪裁決：白方士氣 26、黑方士氣 20，白方士氣較高。",
+          "elapsedMs": 2122.437143999996
+        }
+      ]
+    },
+    {
+      "id": "standard-vs-advanced-center-104729",
+      "comparison": "standard-vs-advanced",
+      "scenario": "center",
+      "seed": 104729,
+      "higherIdentity": "A",
+      "scoreHigher": 0,
+      "games": [
+        {
+          "file": "games/standard-vs-advanced-center-104729-leg0.json",
+          "gameId": "standard-vs-advanced-center-104729-leg0",
+          "leg": 0,
+          "scoreHigher": 0,
+          "winner": "black",
+          "winnerIdentity": "B",
+          "morale": {
+            "white": 0,
+            "black": 49
+          },
+          "rounds": 23,
+          "reason": "白方士氣歸零。",
+          "elapsedMs": 14513.89672400002
+        },
+        {
+          "file": "games/standard-vs-advanced-center-104729-leg1.json",
+          "gameId": "standard-vs-advanced-center-104729-leg1",
+          "leg": 1,
+          "scoreHigher": 0,
+          "winner": "white",
+          "winnerIdentity": "B",
+          "morale": {
+            "white": 28,
+            "black": 0
+          },
+          "rounds": 18,
+          "reason": "黑方士氣歸零。",
+          "elapsedMs": 10807.468601
+        }
+      ]
+    },
+    {
+      "id": "standard-vs-advanced-center-130363",
+      "comparison": "standard-vs-advanced",
+      "scenario": "center",
+      "seed": 130363,
+      "higherIdentity": "B",
+      "scoreHigher": 0.5,
+      "games": [
+        {
+          "file": "games/standard-vs-advanced-center-130363-leg0.json",
+          "gameId": "standard-vs-advanced-center-130363-leg0",
+          "leg": 0,
+          "scoreHigher": 0,
+          "winner": "white",
+          "winnerIdentity": "A",
+          "morale": {
+            "white": 19,
+            "black": 6
+          },
+          "rounds": 24,
+          "reason": "第 24 輪裁決：白方士氣 19、黑方士氣 6，白方士氣較高。",
+          "elapsedMs": 26402.625923999993
+        },
+        {
+          "file": "games/standard-vs-advanced-center-130363-leg1.json",
+          "gameId": "standard-vs-advanced-center-130363-leg1",
+          "leg": 1,
+          "scoreHigher": 1,
+          "winner": "white",
+          "winnerIdentity": "B",
+          "morale": {
+            "white": 23,
+            "black": 21
+          },
+          "rounds": 24,
+          "reason": "第 24 輪裁決：白方士氣 23、黑方士氣 21，白方士氣較高。",
+          "elapsedMs": 24074.93244100001
+        }
+      ]
+    },
+    {
+      "id": "standard-vs-advanced-center-155921",
+      "comparison": "standard-vs-advanced",
+      "scenario": "center",
+      "seed": 155921,
+      "higherIdentity": "A",
+      "scoreHigher": 0.5,
+      "games": [
+        {
+          "file": "games/standard-vs-advanced-center-155921-leg0.json",
+          "gameId": "standard-vs-advanced-center-155921-leg0",
+          "leg": 0,
+          "scoreHigher": 1,
+          "winner": "white",
+          "winnerIdentity": "A",
+          "morale": {
+            "white": 42,
+            "black": 0
+          },
+          "rounds": 19,
+          "reason": "黑方士氣歸零。",
+          "elapsedMs": 14827.081380999996
+        },
+        {
+          "file": "games/standard-vs-advanced-center-155921-leg1.json",
+          "gameId": "standard-vs-advanced-center-155921-leg1",
+          "leg": 1,
+          "scoreHigher": 0,
+          "winner": "white",
+          "winnerIdentity": "B",
+          "morale": {
+            "white": 31,
+            "black": 0
+          },
+          "rounds": 20,
+          "reason": "黑方士氣歸零。",
+          "elapsedMs": 15122.495186000015
+        }
+      ]
+    },
+    {
+      "id": "standard-vs-advanced-center-196613",
+      "comparison": "standard-vs-advanced",
+      "scenario": "center",
+      "seed": 196613,
+      "higherIdentity": "B",
+      "scoreHigher": 1,
+      "games": [
+        {
+          "file": "games/standard-vs-advanced-center-196613-leg0.json",
+          "gameId": "standard-vs-advanced-center-196613-leg0",
+          "leg": 0,
+          "scoreHigher": 1,
+          "winner": "black",
+          "winnerIdentity": "B",
+          "morale": {
+            "white": 0,
+            "black": 21
+          },
+          "rounds": 20,
+          "reason": "白方士氣歸零。",
+          "elapsedMs": 15756.378968999983
+        },
+        {
+          "file": "games/standard-vs-advanced-center-196613-leg1.json",
+          "gameId": "standard-vs-advanced-center-196613-leg1",
+          "leg": 1,
+          "scoreHigher": 1,
+          "winner": "white",
+          "winnerIdentity": "B",
+          "morale": {
+            "white": 47,
+            "black": 0
+          },
+          "rounds": 17,
+          "reason": "黑方士氣歸零。",
+          "elapsedMs": 12148.60676700002
+        }
+      ]
+    },
+    {
+      "id": "standard-vs-advanced-flank-104729",
+      "comparison": "standard-vs-advanced",
+      "scenario": "flank",
+      "seed": 104729,
+      "higherIdentity": "A",
+      "scoreHigher": 1,
+      "games": [
+        {
+          "file": "games/standard-vs-advanced-flank-104729-leg0.json",
+          "gameId": "standard-vs-advanced-flank-104729-leg0",
+          "leg": 0,
+          "scoreHigher": 1,
+          "winner": "white",
+          "winnerIdentity": "A",
+          "morale": {
+            "white": 28,
+            "black": 0
+          },
+          "rounds": 18,
+          "reason": "黑方士氣歸零。",
+          "elapsedMs": 12294.745410000003
+        },
+        {
+          "file": "games/standard-vs-advanced-flank-104729-leg1.json",
+          "gameId": "standard-vs-advanced-flank-104729-leg1",
+          "leg": 1,
+          "scoreHigher": 1,
+          "winner": "black",
+          "winnerIdentity": "A",
+          "morale": {
+            "white": 7,
+            "black": 19
+          },
+          "rounds": 24,
+          "reason": "第 24 輪裁決：白方士氣 7、黑方士氣 19，黑方士氣較高。",
+          "elapsedMs": 20269.649745000002
+        }
+      ]
+    },
+    {
+      "id": "standard-vs-advanced-flank-155921",
+      "comparison": "standard-vs-advanced",
+      "scenario": "flank",
+      "seed": 155921,
+      "higherIdentity": "A",
+      "scoreHigher": 0,
+      "games": [
+        {
+          "file": "games/standard-vs-advanced-flank-155921-leg0.json",
+          "gameId": "standard-vs-advanced-flank-155921-leg0",
+          "leg": 0,
+          "scoreHigher": 0,
+          "winner": "black",
+          "winnerIdentity": "B",
+          "morale": {
+            "white": 0,
+            "black": 35
+          },
+          "rounds": 17,
+          "reason": "白方士氣歸零。",
+          "elapsedMs": 8540.685146000003
+        },
+        {
+          "file": "games/standard-vs-advanced-flank-155921-leg1.json",
+          "gameId": "standard-vs-advanced-flank-155921-leg1",
+          "leg": 1,
+          "scoreHigher": 0,
+          "winner": "white",
+          "winnerIdentity": "B",
+          "morale": {
+            "white": 67,
+            "black": 0
+          },
+          "rounds": 19,
+          "reason": "黑方士氣歸零。",
+          "elapsedMs": 13007.36228000003
+        }
+      ]
+    },
+    {
+      "id": "standard-vs-advanced-flank-130363",
+      "comparison": "standard-vs-advanced",
+      "scenario": "flank",
+      "seed": 130363,
+      "higherIdentity": "B",
+      "scoreHigher": 1,
+      "games": [
+        {
+          "file": "games/standard-vs-advanced-flank-130363-leg0.json",
+          "gameId": "standard-vs-advanced-flank-130363-leg0",
+          "leg": 0,
+          "scoreHigher": 1,
+          "winner": "black",
+          "winnerIdentity": "B",
+          "morale": {
+            "white": 0,
+            "black": 54
+          },
+          "rounds": 20,
+          "reason": "白方士氣歸零。",
+          "elapsedMs": 14916.586087000003
+        },
+        {
+          "file": "games/standard-vs-advanced-flank-130363-leg1.json",
+          "gameId": "standard-vs-advanced-flank-130363-leg1",
+          "leg": 1,
+          "scoreHigher": 1,
+          "winner": "white",
+          "winnerIdentity": "B",
+          "morale": {
+            "white": 11,
+            "black": 10
+          },
+          "rounds": 24,
+          "reason": "第 24 輪裁決：白方士氣 11、黑方士氣 10，白方士氣較高。",
+          "elapsedMs": 23096.672631000023
+        }
+      ]
+    },
+    {
+      "id": "standard-vs-advanced-flank-196613",
+      "comparison": "standard-vs-advanced",
+      "scenario": "flank",
+      "seed": 196613,
+      "higherIdentity": "B",
+      "scoreHigher": 0.5,
+      "games": [
+        {
+          "file": "games/standard-vs-advanced-flank-196613-leg0.json",
+          "gameId": "standard-vs-advanced-flank-196613-leg0",
+          "leg": 0,
+          "scoreHigher": 1,
+          "winner": "black",
+          "winnerIdentity": "B",
+          "morale": {
+            "white": 0,
+            "black": 63
+          },
+          "rounds": 13,
+          "reason": "白方士氣歸零。",
+          "elapsedMs": 5730.714504999982
+        },
+        {
+          "file": "games/standard-vs-advanced-flank-196613-leg1.json",
+          "gameId": "standard-vs-advanced-flank-196613-leg1",
+          "leg": 1,
+          "scoreHigher": 0,
+          "winner": "black",
+          "winnerIdentity": "A",
+          "morale": {
+            "white": 0,
+            "black": 17
+          },
+          "rounds": 20,
+          "reason": "白方士氣歸零。",
+          "elapsedMs": 15039.412509999995
+        }
+      ]
+    },
+    {
+      "id": "standard-vs-advanced-corner-104729",
+      "comparison": "standard-vs-advanced",
+      "scenario": "corner",
+      "seed": 104729,
+      "higherIdentity": "A",
+      "scoreHigher": 0,
+      "games": [
+        {
+          "file": "games/standard-vs-advanced-corner-104729-leg0.json",
+          "gameId": "standard-vs-advanced-corner-104729-leg0",
+          "leg": 0,
+          "scoreHigher": 0,
+          "winner": "black",
+          "winnerIdentity": "B",
+          "morale": {
+            "white": 0,
+            "black": 16
+          },
+          "rounds": 23,
+          "reason": "白方士氣歸零。",
+          "elapsedMs": 17732.528402000025
+        },
+        {
+          "file": "games/standard-vs-advanced-corner-104729-leg1.json",
+          "gameId": "standard-vs-advanced-corner-104729-leg1",
+          "leg": 1,
+          "scoreHigher": 0,
+          "winner": "white",
+          "winnerIdentity": "B",
+          "morale": {
+            "white": 24,
+            "black": 0
+          },
+          "rounds": 19,
+          "reason": "黑方士氣歸零。",
+          "elapsedMs": 12194.629557000007
+        }
+      ]
+    },
+    {
+      "id": "standard-vs-advanced-corner-130363",
+      "comparison": "standard-vs-advanced",
+      "scenario": "corner",
+      "seed": 130363,
+      "higherIdentity": "B",
+      "scoreHigher": 1,
+      "games": [
+        {
+          "file": "games/standard-vs-advanced-corner-130363-leg0.json",
+          "gameId": "standard-vs-advanced-corner-130363-leg0",
+          "leg": 0,
+          "scoreHigher": 1,
+          "winner": "black",
+          "winnerIdentity": "B",
+          "morale": {
+            "white": 0,
+            "black": 47
+          },
+          "rounds": 21,
+          "reason": "白方士氣歸零。",
+          "elapsedMs": 13787.521125000028
+        },
+        {
+          "file": "games/standard-vs-advanced-corner-130363-leg1.json",
+          "gameId": "standard-vs-advanced-corner-130363-leg1",
+          "leg": 1,
+          "scoreHigher": 1,
+          "winner": "white",
+          "winnerIdentity": "B",
+          "morale": {
+            "white": 64,
+            "black": 0
+          },
+          "rounds": 18,
+          "reason": "黑方士氣歸零。",
+          "elapsedMs": 12122.705270000035
+        }
+      ]
+    },
+    {
+      "id": "standard-vs-advanced-corner-155921",
+      "comparison": "standard-vs-advanced",
+      "scenario": "corner",
+      "seed": 155921,
+      "higherIdentity": "A",
+      "scoreHigher": 0.5,
+      "games": [
+        {
+          "file": "games/standard-vs-advanced-corner-155921-leg0.json",
+          "gameId": "standard-vs-advanced-corner-155921-leg0",
+          "leg": 0,
+          "scoreHigher": 1,
+          "winner": "white",
+          "winnerIdentity": "A",
+          "morale": {
+            "white": 69,
+            "black": 0
+          },
+          "rounds": 15,
+          "reason": "黑方士氣歸零。",
+          "elapsedMs": 9004.649047999992
+        },
+        {
+          "file": "games/standard-vs-advanced-corner-155921-leg1.json",
+          "gameId": "standard-vs-advanced-corner-155921-leg1",
+          "leg": 1,
+          "scoreHigher": 0,
+          "winner": "white",
+          "winnerIdentity": "B",
+          "morale": {
+            "white": 25,
+            "black": 4
+          },
+          "rounds": 24,
+          "reason": "第 24 輪裁決：白方士氣 25、黑方士氣 4，白方士氣較高。",
+          "elapsedMs": 19316.159767999954
+        }
+      ]
+    },
+    {
+      "id": "standard-vs-advanced-corner-196613",
+      "comparison": "standard-vs-advanced",
+      "scenario": "corner",
+      "seed": 196613,
+      "higherIdentity": "B",
+      "scoreHigher": 0.5,
+      "games": [
+        {
+          "file": "games/standard-vs-advanced-corner-196613-leg0.json",
+          "gameId": "standard-vs-advanced-corner-196613-leg0",
+          "leg": 0,
+          "scoreHigher": 0,
+          "winner": "white",
+          "winnerIdentity": "A",
+          "morale": {
+            "white": 43,
+            "black": 0
+          },
+          "rounds": 21,
+          "reason": "黑方士氣歸零。",
+          "elapsedMs": 18366.136866999965
+        },
+        {
+          "file": "games/standard-vs-advanced-corner-196613-leg1.json",
+          "gameId": "standard-vs-advanced-corner-196613-leg1",
+          "leg": 1,
+          "scoreHigher": 1,
+          "winner": "white",
+          "winnerIdentity": "B",
+          "morale": {
+            "white": 89,
+            "black": 0
+          },
+          "rounds": 16,
+          "reason": "黑方士氣歸零。",
+          "elapsedMs": 9545.107485999994
+        }
+      ]
+    },
+    {
+      "id": "standard-vs-advanced-general-130363",
+      "comparison": "standard-vs-advanced",
+      "scenario": "general",
+      "seed": 130363,
+      "higherIdentity": "B",
+      "scoreHigher": 0,
+      "games": [
+        {
+          "file": "games/standard-vs-advanced-general-130363-leg0.json",
+          "gameId": "standard-vs-advanced-general-130363-leg0",
+          "leg": 0,
+          "scoreHigher": 0,
+          "winner": "white",
+          "winnerIdentity": "A",
+          "morale": {
+            "white": 48,
+            "black": 0
+          },
+          "rounds": 18,
+          "reason": "黑方士氣歸零。",
+          "elapsedMs": 11095.14352599997
+        },
+        {
+          "file": "games/standard-vs-advanced-general-130363-leg1.json",
+          "gameId": "standard-vs-advanced-general-130363-leg1",
+          "leg": 1,
+          "scoreHigher": 0,
+          "winner": "black",
+          "winnerIdentity": "A",
+          "morale": {
+            "white": 0,
+            "black": 13
+          },
+          "rounds": 17,
+          "reason": "白方士氣歸零。",
+          "elapsedMs": 10487.193904999993
+        }
+      ]
+    },
+    {
+      "id": "standard-vs-advanced-general-104729",
+      "comparison": "standard-vs-advanced",
+      "scenario": "general",
+      "seed": 104729,
+      "higherIdentity": "A",
+      "scoreHigher": 1,
+      "games": [
+        {
+          "file": "games/standard-vs-advanced-general-104729-leg0.json",
+          "gameId": "standard-vs-advanced-general-104729-leg0",
+          "leg": 0,
+          "scoreHigher": 1,
+          "winner": "white",
+          "winnerIdentity": "A",
+          "morale": {
+            "white": 41,
+            "black": 0
+          },
+          "rounds": 19,
+          "reason": "黑方士氣歸零。",
+          "elapsedMs": 15632.664353
+        },
+        {
+          "file": "games/standard-vs-advanced-general-104729-leg1.json",
+          "gameId": "standard-vs-advanced-general-104729-leg1",
+          "leg": 1,
+          "scoreHigher": 1,
+          "winner": "black",
+          "winnerIdentity": "A",
+          "morale": {
+            "white": 0,
+            "black": 43
+          },
+          "rounds": 18,
+          "reason": "白方士氣歸零。",
+          "elapsedMs": 15136.612690000038
+        }
+      ]
+    },
+    {
+      "id": "standard-vs-advanced-general-155921",
+      "comparison": "standard-vs-advanced",
+      "scenario": "general",
+      "seed": 155921,
+      "higherIdentity": "A",
+      "scoreHigher": 1,
+      "games": [
+        {
+          "file": "games/standard-vs-advanced-general-155921-leg0.json",
+          "gameId": "standard-vs-advanced-general-155921-leg0",
+          "leg": 0,
+          "scoreHigher": 1,
+          "winner": "white",
+          "winnerIdentity": "A",
+          "morale": {
+            "white": 37,
+            "black": 0
+          },
+          "rounds": 17,
+          "reason": "黑方士氣歸零。",
+          "elapsedMs": 12716.024131000042
+        },
+        {
+          "file": "games/standard-vs-advanced-general-155921-leg1.json",
+          "gameId": "standard-vs-advanced-general-155921-leg1",
+          "leg": 1,
+          "scoreHigher": 1,
+          "winner": "black",
+          "winnerIdentity": "A",
+          "morale": {
+            "white": 0,
+            "black": 68
+          },
+          "rounds": 17,
+          "reason": "白方士氣歸零。",
+          "elapsedMs": 12347.18763999996
+        }
+      ]
+    },
+    {
+      "id": "standard-vs-advanced-endgame-104729",
+      "comparison": "standard-vs-advanced",
+      "scenario": "endgame",
+      "seed": 104729,
+      "higherIdentity": "A",
+      "scoreHigher": 0.5,
+      "games": [
+        {
+          "file": "games/standard-vs-advanced-endgame-104729-leg0.json",
+          "gameId": "standard-vs-advanced-endgame-104729-leg0",
+          "leg": 0,
+          "scoreHigher": 1,
+          "winner": "white",
+          "winnerIdentity": "A",
+          "morale": {
+            "white": 27,
+            "black": 23
+          },
+          "rounds": 24,
+          "reason": "第 24 輪裁決：白方士氣 27、黑方士氣 23，白方士氣較高。",
+          "elapsedMs": 3974.656264999998
+        },
+        {
+          "file": "games/standard-vs-advanced-endgame-104729-leg1.json",
+          "gameId": "standard-vs-advanced-endgame-104729-leg1",
+          "leg": 1,
+          "scoreHigher": 0,
+          "winner": "white",
+          "winnerIdentity": "B",
+          "morale": {
+            "white": 21,
+            "black": 14
+          },
+          "rounds": 24,
+          "reason": "第 24 輪裁決：白方士氣 21、黑方士氣 14，白方士氣較高。",
+          "elapsedMs": 3112.642345
+        }
+      ]
+    },
+    {
+      "id": "standard-vs-advanced-general-196613",
+      "comparison": "standard-vs-advanced",
+      "scenario": "general",
+      "seed": 196613,
+      "higherIdentity": "B",
+      "scoreHigher": 0,
+      "games": [
+        {
+          "file": "games/standard-vs-advanced-general-196613-leg0.json",
+          "gameId": "standard-vs-advanced-general-196613-leg0",
+          "leg": 0,
+          "scoreHigher": 0,
+          "winner": "white",
+          "winnerIdentity": "A",
+          "morale": {
+            "white": 28,
+            "black": 0
+          },
+          "rounds": 23,
+          "reason": "黑方士氣歸零。",
+          "elapsedMs": 18198.80677699996
+        },
+        {
+          "file": "games/standard-vs-advanced-general-196613-leg1.json",
+          "gameId": "standard-vs-advanced-general-196613-leg1",
+          "leg": 1,
+          "scoreHigher": 0,
+          "winner": "black",
+          "winnerIdentity": "A",
+          "morale": {
+            "white": 0,
+            "black": 33
+          },
+          "rounds": 21,
+          "reason": "白方士氣歸零。",
+          "elapsedMs": 19134.871226000017
+        }
+      ]
+    },
+    {
+      "id": "standard-vs-advanced-endgame-130363",
+      "comparison": "standard-vs-advanced",
+      "scenario": "endgame",
+      "seed": 130363,
+      "higherIdentity": "B",
+      "scoreHigher": 1,
+      "games": [
+        {
+          "file": "games/standard-vs-advanced-endgame-130363-leg0.json",
+          "gameId": "standard-vs-advanced-endgame-130363-leg0",
+          "leg": 0,
+          "scoreHigher": 1,
+          "winner": "black",
+          "winnerIdentity": "B",
+          "morale": {
+            "white": 9,
+            "black": 35
+          },
+          "rounds": 24,
+          "reason": "第 24 輪裁決：白方士氣 9、黑方士氣 35，黑方士氣較高。",
+          "elapsedMs": 4522.558482000022
+        },
+        {
+          "file": "games/standard-vs-advanced-endgame-130363-leg1.json",
+          "gameId": "standard-vs-advanced-endgame-130363-leg1",
+          "leg": 1,
+          "scoreHigher": 1,
+          "winner": "white",
+          "winnerIdentity": "B",
+          "morale": {
+            "white": 25,
+            "black": 21
+          },
+          "rounds": 24,
+          "reason": "第 24 輪裁決：白方士氣 25、黑方士氣 21，白方士氣較高。",
+          "elapsedMs": 5006.532422000018
+        }
+      ]
+    },
+    {
+      "id": "standard-vs-advanced-endgame-155921",
+      "comparison": "standard-vs-advanced",
+      "scenario": "endgame",
+      "seed": 155921,
+      "higherIdentity": "A",
+      "scoreHigher": 0,
+      "games": [
+        {
+          "file": "games/standard-vs-advanced-endgame-155921-leg0.json",
+          "gameId": "standard-vs-advanced-endgame-155921-leg0",
+          "leg": 0,
+          "scoreHigher": 0,
+          "winner": "black",
+          "winnerIdentity": "B",
+          "morale": {
+            "white": 1,
+            "black": 27
+          },
+          "rounds": 24,
+          "reason": "第 24 輪裁決：白方士氣 1、黑方士氣 27，黑方士氣較高。",
+          "elapsedMs": 3800.9033100000233
+        },
+        {
+          "file": "games/standard-vs-advanced-endgame-155921-leg1.json",
+          "gameId": "standard-vs-advanced-endgame-155921-leg1",
+          "leg": 1,
+          "scoreHigher": 0,
+          "winner": "white",
+          "winnerIdentity": "B",
+          "morale": {
+            "white": 27,
+            "black": 10
+          },
+          "rounds": 24,
+          "reason": "第 24 輪裁決：白方士氣 27、黑方士氣 10，白方士氣較高。",
+          "elapsedMs": 3982.6500670000096
+        }
+      ]
+    },
+    {
+      "id": "standard-vs-advanced-endgame-196613",
+      "comparison": "standard-vs-advanced",
+      "scenario": "endgame",
+      "seed": 196613,
+      "higherIdentity": "B",
+      "scoreHigher": 0.5,
+      "games": [
+        {
+          "file": "games/standard-vs-advanced-endgame-196613-leg0.json",
+          "gameId": "standard-vs-advanced-endgame-196613-leg0",
+          "leg": 0,
+          "scoreHigher": 0,
+          "winner": "white",
+          "winnerIdentity": "A",
+          "morale": {
+            "white": 19,
+            "black": 17
+          },
+          "rounds": 24,
+          "reason": "第 24 輪裁決：白方士氣 19、黑方士氣 17，白方士氣較高。",
+          "elapsedMs": 4432.0460519999615
+        },
+        {
+          "file": "games/standard-vs-advanced-endgame-196613-leg1.json",
+          "gameId": "standard-vs-advanced-endgame-196613-leg1",
+          "leg": 1,
+          "scoreHigher": 1,
+          "winner": "white",
+          "winnerIdentity": "B",
+          "morale": {
+            "white": 23,
+            "black": 13
+          },
+          "rounds": 24,
+          "reason": "第 24 輪裁決：白方士氣 23、黑方士氣 13，白方士氣較高。",
+          "elapsedMs": 3198.6859429999604
+        }
+      ]
+    },
+    {
+      "id": "hard-vs-standard-center-104729",
+      "comparison": "hard-vs-standard",
+      "scenario": "center",
+      "seed": 104729,
+      "higherIdentity": "A",
+      "scoreHigher": 0.5,
+      "games": [
+        {
+          "file": "games/hard-vs-standard-center-104729-leg0.json",
+          "gameId": "hard-vs-standard-center-104729-leg0",
+          "leg": 0,
+          "scoreHigher": 1,
+          "winner": "white",
+          "winnerIdentity": "A",
+          "morale": {
+            "white": 10,
+            "black": 7
+          },
+          "rounds": 24,
+          "reason": "第 24 輪裁決：白方士氣 10、黑方士氣 7，白方士氣較高。",
+          "elapsedMs": 45322.79809199995
+        },
+        {
+          "file": "games/hard-vs-standard-center-104729-leg1.json",
+          "gameId": "hard-vs-standard-center-104729-leg1",
+          "leg": 1,
+          "scoreHigher": 0,
+          "winner": "white",
+          "winnerIdentity": "B",
+          "morale": {
+            "white": 15,
+            "black": 0
+          },
+          "rounds": 19,
+          "reason": "黑方士氣歸零。",
+          "elapsedMs": 24868.36560399999
+        }
+      ]
+    },
+    {
+      "id": "hard-vs-standard-center-130363",
+      "comparison": "hard-vs-standard",
+      "scenario": "center",
+      "seed": 130363,
+      "higherIdentity": "B",
+      "scoreHigher": 0.5,
+      "games": [
+        {
+          "file": "games/hard-vs-standard-center-130363-leg0.json",
+          "gameId": "hard-vs-standard-center-130363-leg0",
+          "leg": 0,
+          "scoreHigher": 0,
+          "winner": "white",
+          "winnerIdentity": "A",
+          "morale": {
+            "white": 17,
+            "black": 9
+          },
+          "rounds": 24,
+          "reason": "第 24 輪裁決：白方士氣 17、黑方士氣 9，白方士氣較高。",
+          "elapsedMs": 44845.691472999984
+        },
+        {
+          "file": "games/hard-vs-standard-center-130363-leg1.json",
+          "gameId": "hard-vs-standard-center-130363-leg1",
+          "leg": 1,
+          "scoreHigher": 1,
+          "winner": "white",
+          "winnerIdentity": "B",
+          "morale": {
+            "white": 13,
+            "black": 0
+          },
+          "rounds": 23,
+          "reason": "黑方士氣歸零。",
+          "elapsedMs": 35770.56545699999
+        }
+      ]
+    },
+    {
+      "id": "hard-vs-standard-center-196613",
+      "comparison": "hard-vs-standard",
+      "scenario": "center",
+      "seed": 196613,
+      "higherIdentity": "B",
+      "scoreHigher": 1,
+      "games": [
+        {
+          "file": "games/hard-vs-standard-center-196613-leg0.json",
+          "gameId": "hard-vs-standard-center-196613-leg0",
+          "leg": 0,
+          "scoreHigher": 1,
+          "winner": "black",
+          "winnerIdentity": "B",
+          "morale": {
+            "white": 0,
+            "black": 60
+          },
+          "rounds": 16,
+          "reason": "白方士氣歸零。",
+          "elapsedMs": 21688.98222299997
+        },
+        {
+          "file": "games/hard-vs-standard-center-196613-leg1.json",
+          "gameId": "hard-vs-standard-center-196613-leg1",
+          "leg": 1,
+          "scoreHigher": 1,
+          "winner": "white",
+          "winnerIdentity": "B",
+          "morale": {
+            "white": 59,
+            "black": 0
+          },
+          "rounds": 15,
+          "reason": "黑方士氣歸零。",
+          "elapsedMs": 18504.415926000045
+        }
+      ]
+    },
+    {
+      "id": "hard-vs-standard-center-155921",
+      "comparison": "hard-vs-standard",
+      "scenario": "center",
+      "seed": 155921,
+      "higherIdentity": "A",
+      "scoreHigher": 1,
+      "games": [
+        {
+          "file": "games/hard-vs-standard-center-155921-leg0.json",
+          "gameId": "hard-vs-standard-center-155921-leg0",
+          "leg": 0,
+          "scoreHigher": 1,
+          "winner": "white",
+          "winnerIdentity": "A",
+          "morale": {
+            "white": 31,
+            "black": 0
+          },
+          "rounds": 19,
+          "reason": "黑方士氣歸零。",
+          "elapsedMs": 34439.186247000005
+        },
+        {
+          "file": "games/hard-vs-standard-center-155921-leg1.json",
+          "gameId": "hard-vs-standard-center-155921-leg1",
+          "leg": 1,
+          "scoreHigher": 1,
+          "winner": "black",
+          "winnerIdentity": "A",
+          "morale": {
+            "white": 0,
+            "black": 30
+          },
+          "rounds": 22,
+          "reason": "白方士氣歸零。",
+          "elapsedMs": 37498.75214300002
+        }
+      ]
+    },
+    {
+      "id": "hard-vs-standard-flank-104729",
+      "comparison": "hard-vs-standard",
+      "scenario": "flank",
+      "seed": 104729,
+      "higherIdentity": "A",
+      "scoreHigher": 0.5,
+      "games": [
+        {
+          "file": "games/hard-vs-standard-flank-104729-leg0.json",
+          "gameId": "hard-vs-standard-flank-104729-leg0",
+          "leg": 0,
+          "scoreHigher": 0,
+          "winner": "black",
+          "winnerIdentity": "B",
+          "morale": {
+            "white": 2,
+            "black": 43
+          },
+          "rounds": 24,
+          "reason": "第 24 輪裁決：白方士氣 2、黑方士氣 43，黑方士氣較高。",
+          "elapsedMs": 39099.98478200007
+        },
+        {
+          "file": "games/hard-vs-standard-flank-104729-leg1.json",
+          "gameId": "hard-vs-standard-flank-104729-leg1",
+          "leg": 1,
+          "scoreHigher": 1,
+          "winner": "black",
+          "winnerIdentity": "A",
+          "morale": {
+            "white": 0,
+            "black": 42
+          },
+          "rounds": 20,
+          "reason": "白方士氣歸零。",
+          "elapsedMs": 35441.83515300008
+        }
+      ]
+    },
+    {
+      "id": "hard-vs-standard-flank-155921",
+      "comparison": "hard-vs-standard",
+      "scenario": "flank",
+      "seed": 155921,
+      "higherIdentity": "A",
+      "scoreHigher": 0.5,
+      "games": [
+        {
+          "file": "games/hard-vs-standard-flank-155921-leg0.json",
+          "gameId": "hard-vs-standard-flank-155921-leg0",
+          "leg": 0,
+          "scoreHigher": 0,
+          "winner": "black",
+          "winnerIdentity": "B",
+          "morale": {
+            "white": 0,
+            "black": 45
+          },
+          "rounds": 15,
+          "reason": "白方士氣歸零。",
+          "elapsedMs": 11545.431310000014
+        },
+        {
+          "file": "games/hard-vs-standard-flank-155921-leg1.json",
+          "gameId": "hard-vs-standard-flank-155921-leg1",
+          "leg": 1,
+          "scoreHigher": 1,
+          "winner": "black",
+          "winnerIdentity": "A",
+          "morale": {
+            "white": 0,
+            "black": 27
+          },
+          "rounds": 17,
+          "reason": "白方士氣歸零。",
+          "elapsedMs": 20335.442133000004
+        }
+      ]
+    },
+    {
+      "id": "hard-vs-standard-flank-130363",
+      "comparison": "hard-vs-standard",
+      "scenario": "flank",
+      "seed": 130363,
+      "higherIdentity": "B",
+      "scoreHigher": 0.5,
+      "games": [
+        {
+          "file": "games/hard-vs-standard-flank-130363-leg0.json",
+          "gameId": "hard-vs-standard-flank-130363-leg0",
+          "leg": 0,
+          "scoreHigher": 1,
+          "winner": "black",
+          "winnerIdentity": "B",
+          "morale": {
+            "white": 7,
+            "black": 19
+          },
+          "rounds": 24,
+          "reason": "第 24 輪裁決：白方士氣 7、黑方士氣 19，黑方士氣較高。",
+          "elapsedMs": 58866.333845000016
+        },
+        {
+          "file": "games/hard-vs-standard-flank-130363-leg1.json",
+          "gameId": "hard-vs-standard-flank-130363-leg1",
+          "leg": 1,
+          "scoreHigher": 0,
+          "winner": "black",
+          "winnerIdentity": "A",
+          "morale": {
+            "white": 0,
+            "black": 29
+          },
+          "rounds": 20,
+          "reason": "白方士氣歸零。",
+          "elapsedMs": 31419.88828299998
+        }
+      ]
+    },
+    {
+      "id": "hard-vs-standard-corner-104729",
+      "comparison": "hard-vs-standard",
+      "scenario": "corner",
+      "seed": 104729,
+      "higherIdentity": "A",
+      "scoreHigher": 0,
+      "games": [
+        {
+          "file": "games/hard-vs-standard-corner-104729-leg0.json",
+          "gameId": "hard-vs-standard-corner-104729-leg0",
+          "leg": 0,
+          "scoreHigher": 0,
+          "winner": "black",
+          "winnerIdentity": "B",
+          "morale": {
+            "white": 0,
+            "black": 56
+          },
+          "rounds": 17,
+          "reason": "白方士氣歸零。",
+          "elapsedMs": 13613.502516000066
+        },
+        {
+          "file": "games/hard-vs-standard-corner-104729-leg1.json",
+          "gameId": "hard-vs-standard-corner-104729-leg1",
+          "leg": 1,
+          "scoreHigher": 0,
+          "winner": "white",
+          "winnerIdentity": "B",
+          "morale": {
+            "white": 16,
+            "black": 0
+          },
+          "rounds": 18,
+          "reason": "黑方士氣歸零。",
+          "elapsedMs": 23501.51003200002
+        }
+      ]
+    },
+    {
+      "id": "hard-vs-standard-flank-196613",
+      "comparison": "hard-vs-standard",
+      "scenario": "flank",
+      "seed": 196613,
+      "higherIdentity": "B",
+      "scoreHigher": 0.5,
+      "games": [
+        {
+          "file": "games/hard-vs-standard-flank-196613-leg0.json",
+          "gameId": "hard-vs-standard-flank-196613-leg0",
+          "leg": 0,
+          "scoreHigher": 1,
+          "winner": "black",
+          "winnerIdentity": "B",
+          "morale": {
+            "white": 0,
+            "black": 30
+          },
+          "rounds": 20,
+          "reason": "白方士氣歸零。",
+          "elapsedMs": 37472.48839299998
+        },
+        {
+          "file": "games/hard-vs-standard-flank-196613-leg1.json",
+          "gameId": "hard-vs-standard-flank-196613-leg1",
+          "leg": 1,
+          "scoreHigher": 0,
+          "winner": "black",
+          "winnerIdentity": "A",
+          "morale": {
+            "white": 0,
+            "black": 33
+          },
+          "rounds": 23,
+          "reason": "白方士氣歸零。",
+          "elapsedMs": 42790.782661000034
+        }
+      ]
+    },
+    {
+      "id": "hard-vs-standard-corner-130363",
+      "comparison": "hard-vs-standard",
+      "scenario": "corner",
+      "seed": 130363,
+      "higherIdentity": "B",
+      "scoreHigher": 0.5,
+      "games": [
+        {
+          "file": "games/hard-vs-standard-corner-130363-leg0.json",
+          "gameId": "hard-vs-standard-corner-130363-leg0",
+          "leg": 0,
+          "scoreHigher": 0,
+          "winner": "white",
+          "winnerIdentity": "A",
+          "morale": {
+            "white": 21,
+            "black": 0
+          },
+          "rounds": 22,
+          "reason": "黑方士氣歸零。",
+          "elapsedMs": 27533.259765999974
+        },
+        {
+          "file": "games/hard-vs-standard-corner-130363-leg1.json",
+          "gameId": "hard-vs-standard-corner-130363-leg1",
+          "leg": 1,
+          "scoreHigher": 1,
+          "winner": "white",
+          "winnerIdentity": "B",
+          "morale": {
+            "white": 60,
+            "black": 0
+          },
+          "rounds": 16,
+          "reason": "黑方士氣歸零。",
+          "elapsedMs": 18424.204006999964
+        }
+      ]
+    },
+    {
+      "id": "hard-vs-standard-corner-196613",
+      "comparison": "hard-vs-standard",
+      "scenario": "corner",
+      "seed": 196613,
+      "higherIdentity": "B",
+      "scoreHigher": 0.5,
+      "games": [
+        {
+          "file": "games/hard-vs-standard-corner-196613-leg0.json",
+          "gameId": "hard-vs-standard-corner-196613-leg0",
+          "leg": 0,
+          "scoreHigher": 0,
+          "winner": "white",
+          "winnerIdentity": "A",
+          "morale": {
+            "white": 53,
+            "black": 0
+          },
+          "rounds": 16,
+          "reason": "黑方士氣歸零。",
+          "elapsedMs": 18242.304879999952
+        },
+        {
+          "file": "games/hard-vs-standard-corner-196613-leg1.json",
+          "gameId": "hard-vs-standard-corner-196613-leg1",
+          "leg": 1,
+          "scoreHigher": 1,
+          "winner": "white",
+          "winnerIdentity": "B",
+          "morale": {
+            "white": 76,
+            "black": 0
+          },
+          "rounds": 15,
+          "reason": "黑方士氣歸零。",
+          "elapsedMs": 17758.076931999996
+        }
+      ]
+    },
+    {
+      "id": "hard-vs-standard-corner-155921",
+      "comparison": "hard-vs-standard",
+      "scenario": "corner",
+      "seed": 155921,
+      "higherIdentity": "A",
+      "scoreHigher": 0.5,
+      "games": [
+        {
+          "file": "games/hard-vs-standard-corner-155921-leg0.json",
+          "gameId": "hard-vs-standard-corner-155921-leg0",
+          "leg": 0,
+          "scoreHigher": 1,
+          "winner": "white",
+          "winnerIdentity": "A",
+          "morale": {
+            "white": 51,
+            "black": 0
+          },
+          "rounds": 18,
+          "reason": "黑方士氣歸零。",
+          "elapsedMs": 22224.99364
+        },
+        {
+          "file": "games/hard-vs-standard-corner-155921-leg1.json",
+          "gameId": "hard-vs-standard-corner-155921-leg1",
+          "leg": 1,
+          "scoreHigher": 0,
+          "winner": "white",
+          "winnerIdentity": "B",
+          "morale": {
+            "white": 17,
+            "black": 5
+          },
+          "rounds": 24,
+          "reason": "第 24 輪裁決：白方士氣 17、黑方士氣 5，白方士氣較高。",
+          "elapsedMs": 53995.40815400006
+        }
+      ]
+    },
+    {
+      "id": "hard-vs-standard-general-104729",
+      "comparison": "hard-vs-standard",
+      "scenario": "general",
+      "seed": 104729,
+      "higherIdentity": "A",
+      "scoreHigher": 1,
+      "games": [
+        {
+          "file": "games/hard-vs-standard-general-104729-leg0.json",
+          "gameId": "hard-vs-standard-general-104729-leg0",
+          "leg": 0,
+          "scoreHigher": 1,
+          "winner": "white",
+          "winnerIdentity": "A",
+          "morale": {
+            "white": 39,
+            "black": 0
+          },
+          "rounds": 15,
+          "reason": "黑方士氣歸零。",
+          "elapsedMs": 31415.733303999994
+        },
+        {
+          "file": "games/hard-vs-standard-general-104729-leg1.json",
+          "gameId": "hard-vs-standard-general-104729-leg1",
+          "leg": 1,
+          "scoreHigher": 1,
+          "winner": "black",
+          "winnerIdentity": "A",
+          "morale": {
+            "white": 0,
+            "black": 57
+          },
+          "rounds": 17,
+          "reason": "白方士氣歸零。",
+          "elapsedMs": 28432.31799000001
+        }
+      ]
+    },
+    {
+      "id": "hard-vs-standard-general-130363",
+      "comparison": "hard-vs-standard",
+      "scenario": "general",
+      "seed": 130363,
+      "higherIdentity": "B",
+      "scoreHigher": 0,
+      "games": [
+        {
+          "file": "games/hard-vs-standard-general-130363-leg0.json",
+          "gameId": "hard-vs-standard-general-130363-leg0",
+          "leg": 0,
+          "scoreHigher": 0,
+          "winner": "white",
+          "winnerIdentity": "A",
+          "morale": {
+            "white": 34,
+            "black": 0
+          },
+          "rounds": 22,
+          "reason": "黑方士氣歸零。",
+          "elapsedMs": 38336.435832999996
+        },
+        {
+          "file": "games/hard-vs-standard-general-130363-leg1.json",
+          "gameId": "hard-vs-standard-general-130363-leg1",
+          "leg": 1,
+          "scoreHigher": 0,
+          "winner": "black",
+          "winnerIdentity": "A",
+          "morale": {
+            "white": 0,
+            "black": 13
+          },
+          "rounds": 21,
+          "reason": "白方士氣歸零。",
+          "elapsedMs": 38089.03032999998
+        }
+      ]
+    },
+    {
+      "id": "hard-vs-standard-general-155921",
+      "comparison": "hard-vs-standard",
+      "scenario": "general",
+      "seed": 155921,
+      "higherIdentity": "A",
+      "scoreHigher": 1,
+      "games": [
+        {
+          "file": "games/hard-vs-standard-general-155921-leg0.json",
+          "gameId": "hard-vs-standard-general-155921-leg0",
+          "leg": 0,
+          "scoreHigher": 1,
+          "winner": "white",
+          "winnerIdentity": "A",
+          "morale": {
+            "white": 30,
+            "black": 0
+          },
+          "rounds": 24,
+          "reason": "黑方士氣歸零。",
+          "elapsedMs": 52124.439059
+        },
+        {
+          "file": "games/hard-vs-standard-general-155921-leg1.json",
+          "gameId": "hard-vs-standard-general-155921-leg1",
+          "leg": 1,
+          "scoreHigher": 1,
+          "winner": "black",
+          "winnerIdentity": "A",
+          "morale": {
+            "white": 0,
+            "black": 44
+          },
+          "rounds": 17,
+          "reason": "白方士氣歸零。",
+          "elapsedMs": 26598.55537399999
+        }
+      ]
+    },
+    {
+      "id": "hard-vs-standard-endgame-104729",
+      "comparison": "hard-vs-standard",
+      "scenario": "endgame",
+      "seed": 104729,
+      "higherIdentity": "A",
+      "scoreHigher": 0.5,
+      "games": [
+        {
+          "file": "games/hard-vs-standard-endgame-104729-leg0.json",
+          "gameId": "hard-vs-standard-endgame-104729-leg0",
+          "leg": 0,
+          "scoreHigher": 1,
+          "winner": "white",
+          "winnerIdentity": "A",
+          "morale": {
+            "white": 25,
+            "black": 16
+          },
+          "rounds": 24,
+          "reason": "第 24 輪裁決：白方士氣 25、黑方士氣 16，白方士氣較高。",
+          "elapsedMs": 7962.133066999959
+        },
+        {
+          "file": "games/hard-vs-standard-endgame-104729-leg1.json",
+          "gameId": "hard-vs-standard-endgame-104729-leg1",
+          "leg": 1,
+          "scoreHigher": 0,
+          "winner": "white",
+          "winnerIdentity": "B",
+          "morale": {
+            "white": 21,
+            "black": 14
+          },
+          "rounds": 24,
+          "reason": "第 24 輪裁決：白方士氣 21、黑方士氣 14，白方士氣較高。",
+          "elapsedMs": 6695.783628000063
+        }
+      ]
+    },
+    {
+      "id": "hard-vs-standard-endgame-130363",
+      "comparison": "hard-vs-standard",
+      "scenario": "endgame",
+      "seed": 130363,
+      "higherIdentity": "B",
+      "scoreHigher": 0.5,
+      "games": [
+        {
+          "file": "games/hard-vs-standard-endgame-130363-leg0.json",
+          "gameId": "hard-vs-standard-endgame-130363-leg0",
+          "leg": 0,
+          "scoreHigher": 0,
+          "winner": "white",
+          "winnerIdentity": "A",
+          "morale": {
+            "white": 26,
+            "black": 22
+          },
+          "rounds": 24,
+          "reason": "第 24 輪裁決：白方士氣 26、黑方士氣 22，白方士氣較高。",
+          "elapsedMs": 7907.77374199999
+        },
+        {
+          "file": "games/hard-vs-standard-endgame-130363-leg1.json",
+          "gameId": "hard-vs-standard-endgame-130363-leg1",
+          "leg": 1,
+          "scoreHigher": 1,
+          "winner": "white",
+          "winnerIdentity": "B",
+          "morale": {
+            "white": 25,
+            "black": 21
+          },
+          "rounds": 24,
+          "reason": "第 24 輪裁決：白方士氣 25、黑方士氣 21，白方士氣較高。",
+          "elapsedMs": 7575.515906000044
+        }
+      ]
+    },
+    {
+      "id": "hard-vs-standard-general-196613",
+      "comparison": "hard-vs-standard",
+      "scenario": "general",
+      "seed": 196613,
+      "higherIdentity": "B",
+      "scoreHigher": 0,
+      "games": [
+        {
+          "file": "games/hard-vs-standard-general-196613-leg0.json",
+          "gameId": "hard-vs-standard-general-196613-leg0",
+          "leg": 0,
+          "scoreHigher": 0,
+          "winner": "white",
+          "winnerIdentity": "A",
+          "morale": {
+            "white": 14,
+            "black": 0
+          },
+          "rounds": 23,
+          "reason": "黑方士氣歸零。",
+          "elapsedMs": 42235.224665999995
+        },
+        {
+          "file": "games/hard-vs-standard-general-196613-leg1.json",
+          "gameId": "hard-vs-standard-general-196613-leg1",
+          "leg": 1,
+          "scoreHigher": 0,
+          "winner": "black",
+          "winnerIdentity": "A",
+          "morale": {
+            "white": 0,
+            "black": 7
+          },
+          "rounds": 19,
+          "reason": "白方士氣歸零。",
+          "elapsedMs": 24686.30770200002
+        }
+      ]
+    },
+    {
+      "id": "hard-vs-standard-endgame-155921",
+      "comparison": "hard-vs-standard",
+      "scenario": "endgame",
+      "seed": 155921,
+      "higherIdentity": "A",
+      "scoreHigher": 0,
+      "games": [
+        {
+          "file": "games/hard-vs-standard-endgame-155921-leg0.json",
+          "gameId": "hard-vs-standard-endgame-155921-leg0",
+          "leg": 0,
+          "scoreHigher": 0,
+          "winner": "black",
+          "winnerIdentity": "B",
+          "morale": {
+            "white": 0,
+            "black": 26
+          },
+          "rounds": 24,
+          "reason": "白方士氣歸零。",
+          "elapsedMs": 5829.886474999948
+        },
+        {
+          "file": "games/hard-vs-standard-endgame-155921-leg1.json",
+          "gameId": "hard-vs-standard-endgame-155921-leg1",
+          "leg": 1,
+          "scoreHigher": 0,
+          "winner": "white",
+          "winnerIdentity": "B",
+          "morale": {
+            "white": 25,
+            "black": 9
+          },
+          "rounds": 24,
+          "reason": "第 24 輪裁決：白方士氣 25、黑方士氣 9，白方士氣較高。",
+          "elapsedMs": 6073.901516000042
+        }
+      ]
+    },
+    {
+      "id": "hard-vs-standard-endgame-196613",
+      "comparison": "hard-vs-standard",
+      "scenario": "endgame",
+      "seed": 196613,
+      "higherIdentity": "B",
+      "scoreHigher": 1,
+      "games": [
+        {
+          "file": "games/hard-vs-standard-endgame-196613-leg0.json",
+          "gameId": "hard-vs-standard-endgame-196613-leg0",
+          "leg": 0,
+          "scoreHigher": 1,
+          "winner": "black",
+          "winnerIdentity": "B",
+          "morale": {
+            "white": 13,
+            "black": 29
+          },
+          "rounds": 24,
+          "reason": "第 24 輪裁決：白方士氣 13、黑方士氣 29，黑方士氣較高。",
+          "elapsedMs": 7593.945376000018
+        },
+        {
+          "file": "games/hard-vs-standard-endgame-196613-leg1.json",
+          "gameId": "hard-vs-standard-endgame-196613-leg1",
+          "leg": 1,
+          "scoreHigher": 1,
+          "winner": "white",
+          "winnerIdentity": "B",
+          "morale": {
+            "white": 24,
+            "black": 18
+          },
+          "rounds": 24,
+          "reason": "第 24 輪裁決：白方士氣 24、黑方士氣 18，白方士氣較高。",
+          "elapsedMs": 6681.726445999928
+        }
+      ]
+    }
+  ]
+}

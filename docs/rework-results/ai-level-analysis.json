@@ -1,0 +1,139 @@
+{
+  "engineOnly": true,
+  "sourceSha256": "ad26511b1195694d7b0e6b59dbcc625f5df04437ed3033d2ba2bd4de3921669c",
+  "completedGames": 120,
+  "roundsPlayed": 2038,
+  "actions": 4076,
+  "comparisons": [
+    {
+      "id": "advanced-vs-novice",
+      "higher": "advanced",
+      "lower": "novice",
+      "pairs": 20,
+      "games": 40,
+      "meanScoreHigher": 0.625,
+      "ci95": [
+        0.475,
+        0.775
+      ],
+      "bootstrapSamples": 20000,
+      "bootstrapUnit": "paired two-game cluster",
+      "bootstrapSeed": 4231445238,
+      "criteria": {
+        "meanAtLeast": 0.6,
+        "ciLowerStrictlyGreaterThan": 0.5
+      },
+      "status": "NOT VERIFIED",
+      "winsHigher": 25,
+      "draws": 0,
+      "lossesHigher": 15,
+      "endings": {
+        "zero": 26,
+        "hundred": 0,
+        "round24": 14
+      }
+    },
+    {
+      "id": "standard-vs-advanced",
+      "higher": "standard",
+      "lower": "advanced",
+      "pairs": 20,
+      "games": 40,
+      "meanScoreHigher": 0.525,
+      "ci95": [
+        0.35,
+        0.7
+      ],
+      "bootstrapSamples": 20000,
+      "bootstrapUnit": "paired two-game cluster",
+      "bootstrapSeed": 2351182752,
+      "criteria": {
+        "meanAtLeast": 0.6,
+        "ciLowerStrictlyGreaterThan": 0.5
+      },
+      "status": "NOT VERIFIED",
+      "winsHigher": 21,
+      "draws": 0,
+      "lossesHigher": 19,
+      "endings": {
+        "zero": 27,
+        "hundred": 0,
+        "round24": 13
+      }
+    },
+    {
+      "id": "hard-vs-standard",
+      "higher": "hard",
+      "lower": "standard",
+      "pairs": 20,
+      "games": 40,
+      "meanScoreHigher": 0.525,
+      "ci95": [
+        0.375,
+        0.675
+      ],
+      "bootstrapSamples": 20000,
+      "bootstrapUnit": "paired two-game cluster",
+      "bootstrapSeed": 840761096,
+      "criteria": {
+        "meanAtLeast": 0.6,
+        "ciLowerStrictlyGreaterThan": 0.5
+      },
+      "status": "NOT VERIFIED",
+      "winsHigher": 21,
+      "draws": 0,
+      "lossesHigher": 19,
+      "endings": {
+        "zero": 28,
+        "hundred": 0,
+        "round24": 12
+      }
+    }
+  ],
+  "skillsByDifficulty": {
+    "novice": {
+      "selected": 68,
+      "charge": 3,
+      "guard": 40,
+      "heal": 25,
+      "withdrawals": 24,
+      "redeploys": 21,
+      "activated": 68,
+      "cancelled": 0,
+      "fees": 300
+    },
+    "advanced": {
+      "selected": 222,
+      "charge": 10,
+      "guard": 148,
+      "heal": 64,
+      "withdrawals": 48,
+      "redeploys": 45,
+      "activated": 222,
+      "cancelled": 0,
+      "fees": 962
+    },
+    "standard": {
+      "selected": 244,
+      "charge": 8,
+      "guard": 185,
+      "heal": 51,
+      "withdrawals": 52,
+      "redeploys": 46,
+      "activated": 244,
+      "cancelled": 0,
+      "fees": 1035
+    },
+    "hard": {
+      "selected": 123,
+      "charge": 1,
+      "guard": 104,
+      "heal": 18,
+      "withdrawals": 24,
+      "redeploys": 22,
+      "activated": 123,
+      "cancelled": 0,
+      "fees": 511
+    }
+  }
+}

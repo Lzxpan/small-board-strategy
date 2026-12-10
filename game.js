@@ -91,6 +91,8 @@ function canAct(side = currentSide()) {
 }
 
 function startGame(mode = 'vs-ai', gameId = null) {
+  cancelAiSearch();
+  cancelPresentations();
   if (aiTimer) clearTimeout(aiTimer);
   aiTimer = null;
   aiTimerKey = null;
@@ -98,6 +100,7 @@ function startGame(mode = 'vs-ai', gameId = null) {
   const matchMode = Rules.normalizeMode(mode);
   $('#matchMode').value = matchMode;
   G = Rules.createState({ mode: matchMode, gameId:gameId || (matchMode==='vs-ai'?randomId():null), profile:NETWORK_PROFILE });
+  G.aiDifficulty=Object.hasOwn(Rules.AI_LEVELS,localStorage.getItem('fangcun.aiDifficulty'))?localStorage.getItem('fangcun.aiDifficulty'):'standard';
   inspectedUnitId = null;
   skillNotice = '';
   placementFeedback = null;
@@ -213,6 +216,7 @@ function chooseMoveSelection(selection) {
 }
 
 function chooseDeployType(type, unitId = null) {
+  const previous=draft.move?.kind==='deploy'?{x:draft.move.x,y:draft.move.y}:null;
   const interruptedSkill = !!draft.skillStage && !draft.skillChosen;
   const retainedSkill = draft.skillChosen && draft.skill ? draft.skill : null;
   draft.selection = 'deploy';
@@ -225,6 +229,10 @@ function chooseDeployType(type, unitId = null) {
   draft.skillChosen = true;
   draft.skill = retainedSkill;
   skillNotice = draftInterruptionNotice(interruptedSkill, '兵種');
+  if(previous){const move={kind:'deploy',unitType:type,...previous,...(unitId===null?{}:{unitId})};
+    const check=Rules.validateMove(G,currentSide(),move);
+    if(check.ok){draft.move=move;reconcileDraft();}else skillNotice=`原落點 ${String.fromCharCode(65+previous.x)}${previous.y+1} 已不合法：${check.reason}，請重選。`;
+  }
   render();
 }
 
@@ -278,6 +286,7 @@ function focusSkillChoices() {
 }
 
 function setDraftMove(move) {
+  window.FangcunBattleView?.skip(boardEl);
   const preview = Rules.projectMove(G, currentSide(), move);
   if (!preview) return;
   placementFeedback = null;
@@ -289,7 +298,6 @@ function setDraftMove(move) {
   draft.actorId = null;
   skillNotice = draftInterruptionNotice(interruptedSkill, '落點');
   reconcileDraft();
-  choicePanels.skill = true;
   if (matchMedia('(max-width: 760px)').matches) choicePanels.move = false;
   render();
 }
@@ -427,6 +435,7 @@ function renderBoard() {
         hp.textContent = String(unit.hp);
         hp.title = `HP ${unit.hp}/${Rules.maxHp(unit)}`;
         stone.append(hp);
+        const bar=document.createElement('i');bar.className='unit-hp-bar';bar.setAttribute('aria-hidden','true');bar.style.setProperty('--hp-percent',`${Math.max(0,Math.min(100,unit.hp/Rules.maxHp(unit)*100))}%`);stone.append(bar);
         cell.append(stone);
         const badge = document.createElement('span');
         badge.className = 'unit-state-tag';
@@ -589,7 +598,7 @@ function actionContent(side) {
   const skillButton = (skill, title, sub) => {
     const available = choices.some(choice => choice?.skill === skill);
     const reason = available ? '' : unavailableSkillReason(skill, view, side, moveValid);
-    return `<div class="skill-option"><button class="skill-btn ${draft.skillType === skill || draft.skill?.skill === skill ? 'active' : ''}" aria-pressed="${draft.skillType === skill || draft.skill?.skill === skill}" data-skill-choice="${skill}" ${!available ? 'disabled' : ''}><b>${title}</b><small>${sub}</small></button>${reason ? `<small class="skill-reason">${reason}</small>` : ''}</div>`;
+    return `<div class="skill-option"><button class="skill-btn ${draft.skillType === skill || draft.skill?.skill === skill ? 'active' : ''}" aria-pressed="${draft.skillType === skill || draft.skill?.skill === skill}" data-skill-choice="${skill}" ${!available ? 'disabled' : ''}><b>${title}</b><small>${sub}${available?`；${[...new Set(choices.filter(c=>c?.skill===skill).map(c=>coordForId(view,c.actorId)))].join('／')} 施放`:''}</small></button>${reason ? `<small class="skill-reason">${reason}</small>` : ''}</div>`;
   };
   const typeOptions = draft.selection === 'deploy'
     ? `<div class="unit-select">
@@ -713,6 +722,7 @@ function renderTurnDock() {
   warning.hidden = !active || !rules.attackMoraleBonus || (!withdrawal && !fee);
   if (!warning.hidden) warning.textContent = `${before}→${after} 士氣${fee && draft.skill?.skill !== 'heal' ? '（若技能發動）' : ''}；${before >= rules.attackMoraleThreshold && after < rules.attackMoraleThreshold ? '本輪全軍攻擊 +1 將失效' : after >= rules.attackMoraleThreshold ? '本輪全軍攻擊 +1 仍有效' : '未達全軍攻擊加成門檻'}。未結算收入不可付費。`;
   $('#leaveMatch').hidden = !isOnline() || !net;
+  $('#restartSolo').hidden=isOnline();
 }
 
 function escapeHtml(value) {
@@ -828,11 +838,14 @@ function render() {
           : '每輪完成佈陣 A 與技能 B，再按一次「確認本手」。';
   renderBattleLog();
   renderMatchExtras();
+  renderBattleDecision();
+  renderDifficulty();
+  renderBattlePresentation();
   renderWeather();
   const waiting = matchWaitingPresentation();
   if (waiting) $('#instructionLine').textContent = waiting.text;
   if ($('#result').open && !G.done) $('#result').close();
-  if (G.done && !resultDismissed) showResult();
+  if (G.done && !resultDismissed) showResultAfterPresentation();
   if (focusCell && !document.querySelector('dialog[open]')) boardEl.querySelector(`[data-x="${focusCell.x}"][data-y="${focusCell.y}"]`)?.focus({ preventScroll: true });
   else if (focusSelector && !document.querySelector('dialog[open]')) {
     const restored = $(focusSelector); if (restored && !restored.disabled) restored.focus({ preventScroll:true });
@@ -922,12 +935,17 @@ function scheduleAiTurn() {
   render();
 }
 
-function runAiTurn(expectedKey = aiTurnKey()) {
+async function runAiTurn(expectedKey = aiTurnKey()) {
   if (aiTimerKey === expectedKey) { aiTimer = null; aiTimerKey = null; }
   if (!G || G.done || !Rules.weatherReady(G) || !isComputer(currentSide()) || expectedKey !== aiTurnKey() || aiRunKeys.has(expectedKey)) return;
   aiRunKeys.add(expectedKey);
   const side = currentSide();
-  const turn = Rules.chooseAiTurn(G, side) || { move: { kind: 'skip' }, skill: null };
+  const game=G;let turn;
+  try{turn=await requestAiTurn(G,side,G.aiDifficulty||'standard');}catch{if(G===game&&expectedKey===aiTurnKey())turn=Rules.chooseAiTurn(G,side,Math.random,{difficulty:G.aiDifficulty||'standard'});}
+  if(G!==game||expectedKey!==aiTurnKey()||G.done)return;
+  await currentTurnPresentation();
+  if(G!==game||expectedKey!==aiTurnKey()||G.done)return;
+  turn ||= { move: { kind:'skip' }, skill:null };
   let selectedTurn = turn;
   let actionId = `ai-${randomId()}`;
   const applied = Rules.applyTurn(G, side, selectedTurn.move, { actionId });
@@ -1552,6 +1570,7 @@ async function receiveOnlineMessage(message, sender) {
 }
 
 function cleanupOnline(closeDialog = false) {
+  cancelPresentations();
   onlineGeneration++;
   cancelConnectionCheck?.();
   const context = net;
@@ -1735,8 +1754,9 @@ function handleActionClick(event) {
   if (button.id === 'resultLobby') { openOnlineLobby(false); return; }
   if (button.id === 'resultInspect') { resultDismissed = true; $('#result').close(); openBattleDrawer('history'); return; }
   if (button.id === 'rulesBtn') { $('#rules').showModal(); return; }
-  if (button.id === 'newGame') {
+  if (button.id === 'newGame' || button.id==='restartSolo') {
     if (isOnline()) { openOnlineLobby(); return; }
+    if(hasGameProgress()&&!window.confirm('重新開始會放棄本局棋步與骰果，不能返回。要重新開始嗎？'))return;
     startGame('vs-ai');
     return;
   }

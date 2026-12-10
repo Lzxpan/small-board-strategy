@@ -117,7 +117,7 @@ async function main() {
   const context = async width => {
     const result = await browser.newContext({ viewport: { width: width || 1365, height: 900 } });
     contexts.push(result);
-    await result.addInitScript(()=>{try{localStorage.setItem('fangcun.rulesProfile','A-fix-D5')}catch{}});
+    await result.addInitScript(()=>{try{localStorage.setItem('fangcun.rulesProfile','A-fix-D5');localStorage.setItem('fangcun.dice.fast-forward.v1','1')}catch{}});
     // Replace only external network settings in the test, retaining the real library.
     const networkConfig = encryptedRelay ? { transport: 'relay', relayUrls: [relayUrl] } : { transport: 'webrtc' };
     await result.route('**/online-config.js*', route => route.fulfill({ contentType: 'text/javascript', body: `window.FANGCUN_ONLINE_CONFIG = ${JSON.stringify(networkConfig)};` }));
@@ -190,6 +190,7 @@ async function main() {
     console.error('PASS: baseline combat synchronized');
     // Black's committed skill survives a refresh without being revealed to white.
     if(!await b.locator('[data-choice-panel="move"]').evaluate(el=>el.open))await b.locator('[data-choice-panel="move"] > summary').click(); await b.locator('[data-move-selection="skip"]').click();
+    if(!await b.locator('[data-choice-panel="skill"]').evaluate(e=>e.open))await b.locator('[data-choice-panel="skill"] > summary').click();
     await b.locator('[data-skill-choice="guard"]').click();
     await b.locator('#confirmTurn').click();
     await a.waitForFunction(() => !!G.confirmations.black, null, { timeout });
@@ -198,6 +199,7 @@ async function main() {
     await Promise.all([ready(a), ready(b)]);
     assert.equal(await b.evaluate(() => net.secretTurn?.skill?.skill), 'guard');
     if(!await a.locator('[data-choice-panel="move"]').evaluate(el=>el.open))await a.locator('[data-choice-panel="move"] > summary').click(); await a.locator('[data-move-selection="skip"]').click();
+    if(!await a.locator('[data-choice-panel="skill"]').evaluate(e=>e.open))await a.locator('[data-choice-panel="skill"] > summary').click();
     await a.locator('[data-skill-choice="charge"]').click();
     await a.locator('#confirmTurn').click();
     await Promise.all([a, b].map(p => p.waitForFunction(() => G.round === 3, null, { timeout })));

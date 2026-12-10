@@ -31,7 +31,7 @@ exports.startHarness=async function(output){
   const errors=[],warnings=[],contexts=[],network=[];
   async function context(viewport={width:1366,height:768},{profile='A-fix-D5'}={}){
     const c=await browser.newContext({viewport});contexts.push(c);
-    await c.addInitScript(p=>{try{if(!localStorage.getItem('fangcun.rulesProfile'))localStorage.setItem('fangcun.rulesProfile',p);}catch{}},profile);
+    await c.addInitScript(p=>{try{if(!localStorage.getItem('fangcun.rulesProfile'))localStorage.setItem('fangcun.rulesProfile',p);localStorage.setItem('fangcun.dice.fast-forward.v1','1');}catch{}},profile);
     await c.route('**/*',route=>{
       const url=route.request().url();
       if(url.startsWith(base+'/')||url.startsWith('data:'))return route.continue();

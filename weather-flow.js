@@ -83,7 +83,8 @@ function renderWeather(){
  const table=$('#diceRuleTable');if(table)table.textContent=Object.entries(Rules.CONFIG.dice.modifiers).map(([total,modifier])=>`${total}→${modifier>0?'+':''}${modifier}`).join('、');
  const root=$('#diceWeather');if(!root)return;const enabled=Rules.weatherEnabled(G);root.hidden=!enabled;
  document.body.classList.toggle('has-weather',enabled);$('#ruleVariant').value=NETWORK_PROFILE;
- if(enabled)window.FangcunDiceView?.render(root,{gameId:G.gameId,round:G.round,profile:G.profile,rolls:G.weather?.rolls,pending:!Rules.weatherReady(G),animate:!G.done});
+ if(enabled)window.FangcunDiceView?.render(root,{gameId:G.gameId,round:G.round,profile:G.profile,rolls:G.weather?.rolls,pending:!Rules.weatherReady(G),animate:false});
+ ensureTurnPresentation();
 }
 function handleRuleVariantChange(){
  const select=$('#ruleVariant'),next=select.value;if(!Rules.CONFIG.onlineProfiles.includes(next)||next===NETWORK_PROFILE)return;

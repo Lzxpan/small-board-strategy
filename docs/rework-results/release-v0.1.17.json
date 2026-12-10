@@ -1,0 +1,158 @@
+{
+  "version": "v0.1.17",
+  "rulesVersion": "fc-rules-7",
+  "roomProtocol": 2,
+  "dateTaipei": "2026-12-10",
+  "baseline": "d7ebe0517ab5c5e4f0dd813ff09a5943b4b8c235",
+  "evidenceLevel": "local engine / real Chromium / independent identities over encrypted private loopback; not public internet or physical mobile",
+  "sourceSha256": {
+    "rules.js": "e3ca11fd1102c2600039ac4189bca8f3634b76df2a6ffb42f30cd501b9a44983",
+    "game.js": "f7e342af29e57d1793aa348ba1544d57fcd28b91154372e4de24fb8e7afc07a6",
+    "online.mjs": "f6090719e997122a9adb15a6cc5683d74bbc8b64495cf7bc76fb027062733062",
+    "index.html": "3929f79d68d6d69dd784151e1451b493da8a671feebd49564ec2701cdebc720d",
+    "ai-ui.js": "0710bbdad2aa4bddec3720ccca4ea4fabc64da2a33726ddfa6e905fa09cf82c6",
+    "ai-worker.js": "72e79a92c01bb85f22c64e8ae832ace7453d4bff1d6757c20235c478733f086b",
+    "decision-ui.js": "c93e79f76187550b51e8f8460a51bd51bd56fbf6e86b9c4821073374f89d09fc",
+    "dice-view.js": "f36fcf69a57672f1f9aa66cfb69480bd1b4ba6cf2c025d83beeae0d7fcd3a46e",
+    "dice-view.css": "f8c58c7a30f9323915274c09adb4a4d32a8a9117ee8fdb127c3a8f2480fa04a6",
+    "battle-view.js": "b63d3c6885b5b4462097c87923db1a28e20403b5d8d921cc1a9a09ceb9342c1d",
+    "battle-view.css": "fccc919f2436d991e181c91689b8ff474465ce7f1089d72852391ab42fdb2ed2",
+    "presentation-flow.js": "ba1e516100e426fcd241298f2ee51f5e1c22332df6272e8bc40b869263c14cae",
+    "weather-flow.js": "f25a2d84dc3e6d0290389f3da6eab5e2c4ad5a22501ad31564abbea3ff732fde",
+    "match-ui.js": "6156bb52ddcb9dfb06f5b489d78bdaa6080626d4067b2148299ff327426cffff",
+    "style.css": "25f6664080a2bfa7ef8a504d3c753c0beeebb8f517618297ed8980df8ca36b86",
+    "package.json": "a8264a94ababa395d9de583f47ae51c60bfd8c6c3d7a46ec1d1ac2b0c3f95ace",
+    "package-lock.json": "dbc2dcbda3d0e3dcb51f90e1c7d4520227cf3ed21736cbc9c468c61259ecb158"
+  },
+  "checks": [
+    {
+      "name": "unit",
+      "command": [
+        "npm",
+        "test"
+      ],
+      "exit": 0,
+      "seconds": 40.27
+    },
+    {
+      "name": "rework",
+      "command": [
+        "npm",
+        "run",
+        "test:rework-browser",
+        "--",
+        "/workspace/fangcun-release-v0.1.17/rework"
+      ],
+      "exit": 0,
+      "seconds": 15.13
+    },
+    {
+      "name": "ai-browser",
+      "command": [
+        "npm",
+        "run",
+        "test:ai-browser",
+        "--",
+        "/workspace/fangcun-release-v0.1.17/ai-browser"
+      ],
+      "exit": 0,
+      "seconds": 6.54
+    },
+    {
+      "name": "cinematic",
+      "command": [
+        "npm",
+        "run",
+        "test:cinematic",
+        "--",
+        "/workspace/fangcun-release-v0.1.17/cinematic"
+      ],
+      "exit": 0,
+      "seconds": 13.59
+    },
+    {
+      "name": "weather-network",
+      "command": [
+        "npm",
+        "run",
+        "test:weather-network",
+        "--",
+        "/workspace/fangcun-release-v0.1.17/weather-network"
+      ],
+      "exit": 0,
+      "seconds": 21.48
+    },
+    {
+      "name": "weather-browser",
+      "command": [
+        "npm",
+        "run",
+        "test:weather-browser",
+        "--",
+        "/workspace/fangcun-release-v0.1.17/weather-browser"
+      ],
+      "exit": 0,
+      "seconds": 11.13
+    },
+    {
+      "name": "compact",
+      "command": [
+        "npm",
+        "run",
+        "test:compact-browser",
+        "--",
+        "/workspace/fangcun-release-v0.1.17/compact"
+      ],
+      "exit": 0,
+      "seconds": 15.13
+    },
+    {
+      "name": "decision",
+      "command": [
+        "npm",
+        "run",
+        "test:decision-browser",
+        "--",
+        "/workspace/fangcun-release-v0.1.17/decision"
+      ],
+      "exit": 0,
+      "seconds": 16.87
+    },
+    {
+      "name": "online-browser",
+      "command": [
+        "npm",
+        "run",
+        "test:online-browser",
+        "--",
+        "/workspace/fangcun-release-v0.1.17/online-browser"
+      ],
+      "exit": 0,
+      "seconds": 139.66
+    },
+    {
+      "name": "v0116-replay",
+      "command": [
+        "npm",
+        "run",
+        "replay:v0116"
+      ],
+      "exit": 0,
+      "seconds": 0.89
+    },
+    {
+      "name": "tactical",
+      "command": [
+        "npm",
+        "run",
+        "replay:tactical"
+      ],
+      "exit": 0,
+      "seconds": 0.31
+    }
+  ],
+  "publicCrossDevice": "NOT VERIFIED",
+  "physicalMobile": "NOT VERIFIED",
+  "humanReplayability": "NOT VERIFIED",
+  "aiStrengthOrdering": "NOT VERIFIED"
+}

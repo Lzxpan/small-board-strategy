@@ -1,0 +1,3868 @@
+{
+  "plan": {
+    "positions": [
+      "split",
+      "focus",
+      "corner",
+      "heal",
+      "guard"
+    ],
+    "levels": [
+      "novice",
+      "advanced",
+      "standard",
+      "hard"
+    ],
+    "assumption": "Evaluate the selected move under the same public board, enemy fixed skip/no skill. This is a conditional branch, not proof against every opponent response.",
+    "sourceSHA": "73eba8c8bf02304e61f34ebeb3a2161c083b340df0c2f21fde7fbe128ee32099"
+  },
+  "results": [
+    {
+      "position": "split",
+      "difficulty": "novice",
+      "choice": {
+        "move": {
+          "kind": "deploy",
+          "unitType": "general",
+          "x": 0,
+          "y": 1
+        },
+        "skill": null,
+        "value": 1.5499999999999994,
+        "outcomeRank": 0,
+        "coverage": "bounded-public-responses",
+        "rationale": "以公開棋面比較候選佈陣、技能與對手合理回應。",
+        "difficulty": "novice",
+        "search": {
+          "ownMoves": 4,
+          "choices": 8,
+          "simulations": 34
+        }
+      },
+      "elapsedMs": 145.448847,
+      "oldPieceRisks": [],
+      "target": {
+        "id": 1,
+        "owner": "white",
+        "type": "shield",
+        "coord": "A1",
+        "x": 0,
+        "y": 0,
+        "hp": 14,
+        "maxHp": 14,
+        "healing": 0,
+        "damage": 3,
+        "incoming": 6,
+        "sources": [
+          {
+            "id": 2,
+            "coord": "B1",
+            "owner": "black",
+            "type": "spear",
+            "share": 6,
+            "attack": {
+              "base": 6,
+              "weather": 0,
+              "support": 0,
+              "air": 0,
+              "skill": 0,
+              "morale": 0,
+              "total": 6
+            }
+          }
+        ],
+        "baseAttack": 3,
+        "weather": 0,
+        "attack": {
+          "base": 3,
+          "weather": 0,
+          "support": 1,
+          "air": 0,
+          "skill": 0,
+          "morale": 0,
+          "total": 4
+        },
+        "defense": 3,
+        "skillDefense": 0,
+        "flankBonus": 0,
+        "damageBefore": 3,
+        "expectedHp": 11,
+        "liberties": [
+          {
+            "x": 1,
+            "y": 1,
+            "coord": "B2",
+            "legal": true
+          },
+          {
+            "x": 0,
+            "y": 2,
+            "coord": "A3",
+            "legal": true
+          }
+        ],
+        "surroundScored": false,
+        "surround": null
+      },
+      "publicPosition": {
+        "rulesVersion": "fc-rules-7",
+        "profile": "A-fix-D5",
+        "gameId": "constructed-preview",
+        "matchMode": "online",
+        "weather": null,
+        "lastSettlement": null,
+        "roundHistory": [],
+        "roundStart": null,
+        "units": [
+          {
+            "id": 1,
+            "owner": "white",
+            "type": "shield",
+            "x": 0,
+            "y": 0,
+            "level": 0,
+            "hp": 14,
+            "alive": true,
+            "inReserve": false,
+            "enteredRound": 1,
+            "experience": 0,
+            "killIds": [],
+            "scoredBy": {
+              "white": false,
+              "black": false
+            }
+          },
+          {
+            "id": 2,
+            "owner": "black",
+            "type": "spear",
+            "x": 1,
+            "y": 0,
+            "level": 0,
+            "hp": 10,
+            "alive": true,
+            "inReserve": false,
+            "enteredRound": 1,
+            "experience": 0,
+            "killIds": [],
+            "scoredBy": {
+              "white": false,
+              "black": false
+            }
+          }
+        ],
+        "morale": {
+          "white": 50,
+          "black": 50
+        },
+        "reserve": {
+          "white": [],
+          "black": []
+        },
+        "generalUsed": {
+          "white": false,
+          "black": false
+        },
+        "round": 6,
+        "first": "white",
+        "order": [
+          "white",
+          "black"
+        ],
+        "turnIndex": 0,
+        "phase": "turn",
+        "revision": 0,
+        "actionIds": [],
+        "confirmations": {
+          "white": null,
+          "black": null
+        },
+        "log": [],
+        "done": false,
+        "result": null,
+        "nextId": 3
+      }
+    },
+    {
+      "position": "split",
+      "difficulty": "advanced",
+      "choice": {
+        "move": {
+          "kind": "deploy",
+          "unitType": "general",
+          "x": 0,
+          "y": 1
+        },
+        "skill": null,
+        "value": 1.5499999999999994,
+        "outcomeRank": 0,
+        "coverage": "bounded-public-responses",
+        "rationale": "以公開棋面比較候選佈陣、技能與對手合理回應。",
+        "difficulty": "advanced",
+        "search": {
+          "ownMoves": 6,
+          "choices": 12,
+          "simulations": 104
+        }
+      },
+      "elapsedMs": 158.984843,
+      "oldPieceRisks": [],
+      "target": {
+        "id": 1,
+        "owner": "white",
+        "type": "shield",
+        "coord": "A1",
+        "x": 0,
+        "y": 0,
+        "hp": 14,
+        "maxHp": 14,
+        "healing": 0,
+        "damage": 3,
+        "incoming": 6,
+        "sources": [
+          {
+            "id": 2,
+            "coord": "B1",
+            "owner": "black",
+            "type": "spear",
+            "share": 6,
+            "attack": {
+              "base": 6,
+              "weather": 0,
+              "support": 0,
+              "air": 0,
+              "skill": 0,
+              "morale": 0,
+              "total": 6
+            }
+          }
+        ],
+        "baseAttack": 3,
+        "weather": 0,
+        "attack": {
+          "base": 3,
+          "weather": 0,
+          "support": 1,
+          "air": 0,
+          "skill": 0,
+          "morale": 0,
+          "total": 4
+        },
+        "defense": 3,
+        "skillDefense": 0,
+        "flankBonus": 0,
+        "damageBefore": 3,
+        "expectedHp": 11,
+        "liberties": [
+          {
+            "x": 1,
+            "y": 1,
+            "coord": "B2",
+            "legal": true
+          },
+          {
+            "x": 0,
+            "y": 2,
+            "coord": "A3",
+            "legal": true
+          }
+        ],
+        "surroundScored": false,
+        "surround": null
+      },
+      "publicPosition": {
+        "rulesVersion": "fc-rules-7",
+        "profile": "A-fix-D5",
+        "gameId": "constructed-preview",
+        "matchMode": "online",
+        "weather": null,
+        "lastSettlement": null,
+        "roundHistory": [],
+        "roundStart": null,
+        "units": [
+          {
+            "id": 1,
+            "owner": "white",
+            "type": "shield",
+            "x": 0,
+            "y": 0,
+            "level": 0,
+            "hp": 14,
+            "alive": true,
+            "inReserve": false,
+            "enteredRound": 1,
+            "experience": 0,
+            "killIds": [],
+            "scoredBy": {
+              "white": false,
+              "black": false
+            }
+          },
+          {
+            "id": 2,
+            "owner": "black",
+            "type": "spear",
+            "x": 1,
+            "y": 0,
+            "level": 0,
+            "hp": 10,
+            "alive": true,
+            "inReserve": false,
+            "enteredRound": 1,
+            "experience": 0,
+            "killIds": [],
+            "scoredBy": {
+              "white": false,
+              "black": false
+            }
+          }
+        ],
+        "morale": {
+          "white": 50,
+          "black": 50
+        },
+        "reserve": {
+          "white": [],
+          "black": []
+        },
+        "generalUsed": {
+          "white": false,
+          "black": false
+        },
+        "round": 6,
+        "first": "white",
+        "order": [
+          "white",
+          "black"
+        ],
+        "turnIndex": 0,
+        "phase": "turn",
+        "revision": 0,
+        "actionIds": [],
+        "confirmations": {
+          "white": null,
+          "black": null
+        },
+        "log": [],
+        "done": false,
+        "result": null,
+        "nextId": 3
+      }
+    },
+    {
+      "position": "split",
+      "difficulty": "standard",
+      "choice": {
+        "move": {
+          "kind": "deploy",
+          "unitType": "general",
+          "x": 0,
+          "y": 1
+        },
+        "skill": null,
+        "value": 1.5499999999999994,
+        "outcomeRank": 0,
+        "coverage": "bounded-public-responses",
+        "rationale": "以公開棋面比較候選佈陣、技能與對手合理回應。",
+        "difficulty": "standard",
+        "search": {
+          "ownMoves": 8,
+          "choices": 16,
+          "simulations": 184
+        }
+      },
+      "elapsedMs": 161.687407,
+      "oldPieceRisks": [],
+      "target": {
+        "id": 1,
+        "owner": "white",
+        "type": "shield",
+        "coord": "A1",
+        "x": 0,
+        "y": 0,
+        "hp": 14,
+        "maxHp": 14,
+        "healing": 0,
+        "damage": 3,
+        "incoming": 6,
+        "sources": [
+          {
+            "id": 2,
+            "coord": "B1",
+            "owner": "black",
+            "type": "spear",
+            "share": 6,
+            "attack": {
+              "base": 6,
+              "weather": 0,
+              "support": 0,
+              "air": 0,
+              "skill": 0,
+              "morale": 0,
+              "total": 6
+            }
+          }
+        ],
+        "baseAttack": 3,
+        "weather": 0,
+        "attack": {
+          "base": 3,
+          "weather": 0,
+          "support": 1,
+          "air": 0,
+          "skill": 0,
+          "morale": 0,
+          "total": 4
+        },
+        "defense": 3,
+        "skillDefense": 0,
+        "flankBonus": 0,
+        "damageBefore": 3,
+        "expectedHp": 11,
+        "liberties": [
+          {
+            "x": 1,
+            "y": 1,
+            "coord": "B2",
+            "legal": true
+          },
+          {
+            "x": 0,
+            "y": 2,
+            "coord": "A3",
+            "legal": true
+          }
+        ],
+        "surroundScored": false,
+        "surround": null
+      },
+      "publicPosition": {
+        "rulesVersion": "fc-rules-7",
+        "profile": "A-fix-D5",
+        "gameId": "constructed-preview",
+        "matchMode": "online",
+        "weather": null,
+        "lastSettlement": null,
+        "roundHistory": [],
+        "roundStart": null,
+        "units": [
+          {
+            "id": 1,
+            "owner": "white",
+            "type": "shield",
+            "x": 0,
+            "y": 0,
+            "level": 0,
+            "hp": 14,
+            "alive": true,
+            "inReserve": false,
+            "enteredRound": 1,
+            "experience": 0,
+            "killIds": [],
+            "scoredBy": {
+              "white": false,
+              "black": false
+            }
+          },
+          {
+            "id": 2,
+            "owner": "black",
+            "type": "spear",
+            "x": 1,
+            "y": 0,
+            "level": 0,
+            "hp": 10,
+            "alive": true,
+            "inReserve": false,
+            "enteredRound": 1,
+            "experience": 0,
+            "killIds": [],
+            "scoredBy": {
+              "white": false,
+              "black": false
+            }
+          }
+        ],
+        "morale": {
+          "white": 50,
+          "black": 50
+        },
+        "reserve": {
+          "white": [],
+          "black": []
+        },
+        "generalUsed": {
+          "white": false,
+          "black": false
+        },
+        "round": 6,
+        "first": "white",
+        "order": [
+          "white",
+          "black"
+        ],
+        "turnIndex": 0,
+        "phase": "turn",
+        "revision": 0,
+        "actionIds": [],
+        "confirmations": {
+          "white": null,
+          "black": null
+        },
+        "log": [],
+        "done": false,
+        "result": null,
+        "nextId": 3
+      }
+    },
+    {
+      "position": "split",
+      "difficulty": "hard",
+      "choice": {
+        "move": {
+          "kind": "deploy",
+          "unitType": "general",
+          "x": 0,
+          "y": 1
+        },
+        "skill": null,
+        "value": 1.5499999999999994,
+        "outcomeRank": 0,
+        "coverage": "bounded-public-responses",
+        "rationale": "以公開棋面比較候選佈陣、技能與對手合理回應。",
+        "difficulty": "hard",
+        "search": {
+          "ownMoves": 11,
+          "choices": 22,
+          "simulations": 344
+        }
+      },
+      "elapsedMs": 245.49313600000005,
+      "oldPieceRisks": [],
+      "target": {
+        "id": 1,
+        "owner": "white",
+        "type": "shield",
+        "coord": "A1",
+        "x": 0,
+        "y": 0,
+        "hp": 14,
+        "maxHp": 14,
+        "healing": 0,
+        "damage": 3,
+        "incoming": 6,
+        "sources": [
+          {
+            "id": 2,
+            "coord": "B1",
+            "owner": "black",
+            "type": "spear",
+            "share": 6,
+            "attack": {
+              "base": 6,
+              "weather": 0,
+              "support": 0,
+              "air": 0,
+              "skill": 0,
+              "morale": 0,
+              "total": 6
+            }
+          }
+        ],
+        "baseAttack": 3,
+        "weather": 0,
+        "attack": {
+          "base": 3,
+          "weather": 0,
+          "support": 1,
+          "air": 0,
+          "skill": 0,
+          "morale": 0,
+          "total": 4
+        },
+        "defense": 3,
+        "skillDefense": 0,
+        "flankBonus": 0,
+        "damageBefore": 3,
+        "expectedHp": 11,
+        "liberties": [
+          {
+            "x": 1,
+            "y": 1,
+            "coord": "B2",
+            "legal": true
+          },
+          {
+            "x": 0,
+            "y": 2,
+            "coord": "A3",
+            "legal": true
+          }
+        ],
+        "surroundScored": false,
+        "surround": null
+      },
+      "publicPosition": {
+        "rulesVersion": "fc-rules-7",
+        "profile": "A-fix-D5",
+        "gameId": "constructed-preview",
+        "matchMode": "online",
+        "weather": null,
+        "lastSettlement": null,
+        "roundHistory": [],
+        "roundStart": null,
+        "units": [
+          {
+            "id": 1,
+            "owner": "white",
+            "type": "shield",
+            "x": 0,
+            "y": 0,
+            "level": 0,
+            "hp": 14,
+            "alive": true,
+            "inReserve": false,
+            "enteredRound": 1,
+            "experience": 0,
+            "killIds": [],
+            "scoredBy": {
+              "white": false,
+              "black": false
+            }
+          },
+          {
+            "id": 2,
+            "owner": "black",
+            "type": "spear",
+            "x": 1,
+            "y": 0,
+            "level": 0,
+            "hp": 10,
+            "alive": true,
+            "inReserve": false,
+            "enteredRound": 1,
+            "experience": 0,
+            "killIds": [],
+            "scoredBy": {
+              "white": false,
+              "black": false
+            }
+          }
+        ],
+        "morale": {
+          "white": 50,
+          "black": 50
+        },
+        "reserve": {
+          "white": [],
+          "black": []
+        },
+        "generalUsed": {
+          "white": false,
+          "black": false
+        },
+        "round": 6,
+        "first": "white",
+        "order": [
+          "white",
+          "black"
+        ],
+        "turnIndex": 0,
+        "phase": "turn",
+        "revision": 0,
+        "actionIds": [],
+        "confirmations": {
+          "white": null,
+          "black": null
+        },
+        "log": [],
+        "done": false,
+        "result": null,
+        "nextId": 3
+      }
+    },
+    {
+      "position": "focus",
+      "difficulty": "novice",
+      "choice": {
+        "move": {
+          "kind": "deploy",
+          "unitType": "general",
+          "x": 2,
+          "y": 4
+        },
+        "skill": null,
+        "value": -55.55,
+        "outcomeRank": 0,
+        "coverage": "bounded-public-responses",
+        "rationale": "以公開棋面比較候選佈陣、技能與對手合理回應。",
+        "difficulty": "novice",
+        "search": {
+          "ownMoves": 4,
+          "choices": 8,
+          "simulations": 28
+        }
+      },
+      "elapsedMs": 90.899989,
+      "oldPieceRisks": [],
+      "target": {
+        "id": 1,
+        "owner": "white",
+        "type": "shield",
+        "coord": "D4",
+        "x": 3,
+        "y": 3,
+        "hp": 8,
+        "maxHp": 14,
+        "healing": 0,
+        "damage": 5,
+        "incoming": 8,
+        "sources": [
+          {
+            "id": 2,
+            "coord": "C4",
+            "owner": "black",
+            "type": "spear",
+            "share": 3,
+            "attack": {
+              "base": 6,
+              "weather": 0,
+              "support": 0,
+              "air": 0,
+              "skill": 0,
+              "morale": 0,
+              "total": 6
+            }
+          },
+          {
+            "id": 3,
+            "coord": "D5",
+            "owner": "black",
+            "type": "spear",
+            "share": 3,
+            "attack": {
+              "base": 6,
+              "weather": 0,
+              "support": 0,
+              "air": 0,
+              "skill": 0,
+              "morale": 0,
+              "total": 6
+            }
+          }
+        ],
+        "baseAttack": 3,
+        "weather": 0,
+        "attack": {
+          "base": 3,
+          "weather": 0,
+          "support": 0,
+          "air": 0,
+          "skill": 0,
+          "morale": 0,
+          "total": 3
+        },
+        "defense": 3,
+        "skillDefense": 0,
+        "flankBonus": 2,
+        "damageBefore": 11,
+        "expectedHp": 3,
+        "liberties": [
+          {
+            "x": 3,
+            "y": 2,
+            "coord": "D3",
+            "legal": true
+          },
+          {
+            "x": 4,
+            "y": 3,
+            "coord": "E4",
+            "legal": true
+          }
+        ],
+        "surroundScored": false,
+        "surround": null
+      },
+      "publicPosition": {
+        "rulesVersion": "fc-rules-7",
+        "profile": "A-fix-D5",
+        "gameId": "constructed-preview",
+        "matchMode": "online",
+        "weather": null,
+        "lastSettlement": null,
+        "roundHistory": [],
+        "roundStart": null,
+        "units": [
+          {
+            "id": 1,
+            "owner": "white",
+            "type": "shield",
+            "x": 3,
+            "y": 3,
+            "level": 0,
+            "hp": 8,
+            "alive": true,
+            "inReserve": false,
+            "enteredRound": 1,
+            "experience": 0,
+            "killIds": [],
+            "scoredBy": {
+              "white": false,
+              "black": false
+            }
+          },
+          {
+            "id": 2,
+            "owner": "black",
+            "type": "spear",
+            "x": 2,
+            "y": 3,
+            "level": 0,
+            "hp": 10,
+            "alive": true,
+            "inReserve": false,
+            "enteredRound": 1,
+            "experience": 0,
+            "killIds": [],
+            "scoredBy": {
+              "white": false,
+              "black": false
+            }
+          },
+          {
+            "id": 3,
+            "owner": "black",
+            "type": "spear",
+            "x": 3,
+            "y": 4,
+            "level": 0,
+            "hp": 10,
+            "alive": true,
+            "inReserve": false,
+            "enteredRound": 1,
+            "experience": 0,
+            "killIds": [],
+            "scoredBy": {
+              "white": false,
+              "black": false
+            }
+          }
+        ],
+        "morale": {
+          "white": 50,
+          "black": 50
+        },
+        "reserve": {
+          "white": [],
+          "black": []
+        },
+        "generalUsed": {
+          "white": false,
+          "black": false
+        },
+        "round": 6,
+        "first": "white",
+        "order": [
+          "white",
+          "black"
+        ],
+        "turnIndex": 0,
+        "phase": "turn",
+        "revision": 0,
+        "actionIds": [],
+        "confirmations": {
+          "white": null,
+          "black": null
+        },
+        "log": [],
+        "done": false,
+        "result": null,
+        "nextId": 4
+      }
+    },
+    {
+      "position": "focus",
+      "difficulty": "advanced",
+      "choice": {
+        "move": {
+          "kind": "deploy",
+          "unitType": "general",
+          "x": 1,
+          "y": 3
+        },
+        "skill": {
+          "skill": "guard",
+          "actorId": 1
+        },
+        "value": -52.39999999999999,
+        "outcomeRank": 0,
+        "coverage": "bounded-public-responses",
+        "rationale": "以公開棋面比較候選佈陣、技能與對手合理回應。",
+        "difficulty": "advanced",
+        "search": {
+          "ownMoves": 6,
+          "choices": 12,
+          "simulations": 96
+        }
+      },
+      "elapsedMs": 141.74177400000008,
+      "oldPieceRisks": [],
+      "target": {
+        "id": 1,
+        "owner": "white",
+        "type": "shield",
+        "coord": "D4",
+        "x": 3,
+        "y": 3,
+        "hp": 8,
+        "maxHp": 14,
+        "healing": 0,
+        "damage": 5,
+        "incoming": 11,
+        "sources": [
+          {
+            "id": 2,
+            "coord": "C4",
+            "owner": "black",
+            "type": "spear",
+            "share": 3,
+            "attack": {
+              "base": 6,
+              "weather": 0,
+              "support": 0,
+              "air": 0,
+              "skill": 0,
+              "morale": 0,
+              "total": 6
+            }
+          },
+          {
+            "id": 3,
+            "coord": "D5",
+            "owner": "black",
+            "type": "spear",
+            "share": 6,
+            "attack": {
+              "base": 6,
+              "weather": 0,
+              "support": 0,
+              "air": 0,
+              "skill": 0,
+              "morale": 0,
+              "total": 6
+            }
+          }
+        ],
+        "baseAttack": 3,
+        "weather": 0,
+        "attack": {
+          "base": 3,
+          "weather": 0,
+          "support": 0,
+          "air": 0,
+          "skill": 0,
+          "morale": 0,
+          "total": 3
+        },
+        "defense": 3,
+        "skillDefense": 3,
+        "flankBonus": 2,
+        "damageBefore": 8,
+        "expectedHp": 3,
+        "liberties": [
+          {
+            "x": 3,
+            "y": 2,
+            "coord": "D3",
+            "legal": true
+          },
+          {
+            "x": 4,
+            "y": 3,
+            "coord": "E4",
+            "legal": true
+          }
+        ],
+        "surroundScored": false,
+        "surround": null
+      },
+      "publicPosition": {
+        "rulesVersion": "fc-rules-7",
+        "profile": "A-fix-D5",
+        "gameId": "constructed-preview",
+        "matchMode": "online",
+        "weather": null,
+        "lastSettlement": null,
+        "roundHistory": [],
+        "roundStart": null,
+        "units": [
+          {
+            "id": 1,
+            "owner": "white",
+            "type": "shield",
+            "x": 3,
+            "y": 3,
+            "level": 0,
+            "hp": 8,
+            "alive": true,
+            "inReserve": false,
+            "enteredRound": 1,
+            "experience": 0,
+            "killIds": [],
+            "scoredBy": {
+              "white": false,
+              "black": false
+            }
+          },
+          {
+            "id": 2,
+            "owner": "black",
+            "type": "spear",
+            "x": 2,
+            "y": 3,
+            "level": 0,
+            "hp": 10,
+            "alive": true,
+            "inReserve": false,
+            "enteredRound": 1,
+            "experience": 0,
+            "killIds": [],
+            "scoredBy": {
+              "white": false,
+              "black": false
+            }
+          },
+          {
+            "id": 3,
+            "owner": "black",
+            "type": "spear",
+            "x": 3,
+            "y": 4,
+            "level": 0,
+            "hp": 10,
+            "alive": true,
+            "inReserve": false,
+            "enteredRound": 1,
+            "experience": 0,
+            "killIds": [],
+            "scoredBy": {
+              "white": false,
+              "black": false
+            }
+          }
+        ],
+        "morale": {
+          "white": 50,
+          "black": 50
+        },
+        "reserve": {
+          "white": [],
+          "black": []
+        },
+        "generalUsed": {
+          "white": false,
+          "black": false
+        },
+        "round": 6,
+        "first": "white",
+        "order": [
+          "white",
+          "black"
+        ],
+        "turnIndex": 0,
+        "phase": "turn",
+        "revision": 0,
+        "actionIds": [],
+        "confirmations": {
+          "white": null,
+          "black": null
+        },
+        "log": [],
+        "done": false,
+        "result": null,
+        "nextId": 4
+      }
+    },
+    {
+      "position": "focus",
+      "difficulty": "standard",
+      "choice": {
+        "move": {
+          "kind": "deploy",
+          "unitType": "general",
+          "x": 1,
+          "y": 3
+        },
+        "skill": {
+          "skill": "guard",
+          "actorId": 1
+        },
+        "value": -52.5,
+        "outcomeRank": 0,
+        "coverage": "bounded-public-responses",
+        "rationale": "以公開棋面比較候選佈陣、技能與對手合理回應。",
+        "difficulty": "standard",
+        "search": {
+          "ownMoves": 8,
+          "choices": 16,
+          "simulations": 270
+        }
+      },
+      "elapsedMs": 231.16785900000002,
+      "oldPieceRisks": [],
+      "target": {
+        "id": 1,
+        "owner": "white",
+        "type": "shield",
+        "coord": "D4",
+        "x": 3,
+        "y": 3,
+        "hp": 8,
+        "maxHp": 14,
+        "healing": 0,
+        "damage": 5,
+        "incoming": 11,
+        "sources": [
+          {
+            "id": 2,
+            "coord": "C4",
+            "owner": "black",
+            "type": "spear",
+            "share": 3,
+            "attack": {
+              "base": 6,
+              "weather": 0,
+              "support": 0,
+              "air": 0,
+              "skill": 0,
+              "morale": 0,
+              "total": 6
+            }
+          },
+          {
+            "id": 3,
+            "coord": "D5",
+            "owner": "black",
+            "type": "spear",
+            "share": 6,
+            "attack": {
+              "base": 6,
+              "weather": 0,
+              "support": 0,
+              "air": 0,
+              "skill": 0,
+              "morale": 0,
+              "total": 6
+            }
+          }
+        ],
+        "baseAttack": 3,
+        "weather": 0,
+        "attack": {
+          "base": 3,
+          "weather": 0,
+          "support": 0,
+          "air": 0,
+          "skill": 0,
+          "morale": 0,
+          "total": 3
+        },
+        "defense": 3,
+        "skillDefense": 3,
+        "flankBonus": 2,
+        "damageBefore": 8,
+        "expectedHp": 3,
+        "liberties": [
+          {
+            "x": 3,
+            "y": 2,
+            "coord": "D3",
+            "legal": true
+          },
+          {
+            "x": 4,
+            "y": 3,
+            "coord": "E4",
+            "legal": true
+          }
+        ],
+        "surroundScored": false,
+        "surround": null
+      },
+      "publicPosition": {
+        "rulesVersion": "fc-rules-7",
+        "profile": "A-fix-D5",
+        "gameId": "constructed-preview",
+        "matchMode": "online",
+        "weather": null,
+        "lastSettlement": null,
+        "roundHistory": [],
+        "roundStart": null,
+        "units": [
+          {
+            "id": 1,
+            "owner": "white",
+            "type": "shield",
+            "x": 3,
+            "y": 3,
+            "level": 0,
+            "hp": 8,
+            "alive": true,
+            "inReserve": false,
+            "enteredRound": 1,
+            "experience": 0,
+            "killIds": [],
+            "scoredBy": {
+              "white": false,
+              "black": false
+            }
+          },
+          {
+            "id": 2,
+            "owner": "black",
+            "type": "spear",
+            "x": 2,
+            "y": 3,
+            "level": 0,
+            "hp": 10,
+            "alive": true,
+            "inReserve": false,
+            "enteredRound": 1,
+            "experience": 0,
+            "killIds": [],
+            "scoredBy": {
+              "white": false,
+              "black": false
+            }
+          },
+          {
+            "id": 3,
+            "owner": "black",
+            "type": "spear",
+            "x": 3,
+            "y": 4,
+            "level": 0,
+            "hp": 10,
+            "alive": true,
+            "inReserve": false,
+            "enteredRound": 1,
+            "experience": 0,
+            "killIds": [],
+            "scoredBy": {
+              "white": false,
+              "black": false
+            }
+          }
+        ],
+        "morale": {
+          "white": 50,
+          "black": 50
+        },
+        "reserve": {
+          "white": [],
+          "black": []
+        },
+        "generalUsed": {
+          "white": false,
+          "black": false
+        },
+        "round": 6,
+        "first": "white",
+        "order": [
+          "white",
+          "black"
+        ],
+        "turnIndex": 0,
+        "phase": "turn",
+        "revision": 0,
+        "actionIds": [],
+        "confirmations": {
+          "white": null,
+          "black": null
+        },
+        "log": [],
+        "done": false,
+        "result": null,
+        "nextId": 4
+      }
+    },
+    {
+      "position": "focus",
+      "difficulty": "hard",
+      "choice": {
+        "move": {
+          "kind": "deploy",
+          "unitType": "general",
+          "x": 2,
+          "y": 4
+        },
+        "skill": null,
+        "value": -55.55,
+        "outcomeRank": 0,
+        "coverage": "bounded-public-responses",
+        "rationale": "以公開棋面比較候選佈陣、技能與對手合理回應。",
+        "difficulty": "hard",
+        "search": {
+          "ownMoves": 14,
+          "choices": 28,
+          "simulations": 618
+        }
+      },
+      "elapsedMs": 415.918007,
+      "oldPieceRisks": [],
+      "target": {
+        "id": 1,
+        "owner": "white",
+        "type": "shield",
+        "coord": "D4",
+        "x": 3,
+        "y": 3,
+        "hp": 8,
+        "maxHp": 14,
+        "healing": 0,
+        "damage": 5,
+        "incoming": 8,
+        "sources": [
+          {
+            "id": 2,
+            "coord": "C4",
+            "owner": "black",
+            "type": "spear",
+            "share": 3,
+            "attack": {
+              "base": 6,
+              "weather": 0,
+              "support": 0,
+              "air": 0,
+              "skill": 0,
+              "morale": 0,
+              "total": 6
+            }
+          },
+          {
+            "id": 3,
+            "coord": "D5",
+            "owner": "black",
+            "type": "spear",
+            "share": 3,
+            "attack": {
+              "base": 6,
+              "weather": 0,
+              "support": 0,
+              "air": 0,
+              "skill": 0,
+              "morale": 0,
+              "total": 6
+            }
+          }
+        ],
+        "baseAttack": 3,
+        "weather": 0,
+        "attack": {
+          "base": 3,
+          "weather": 0,
+          "support": 0,
+          "air": 0,
+          "skill": 0,
+          "morale": 0,
+          "total": 3
+        },
+        "defense": 3,
+        "skillDefense": 0,
+        "flankBonus": 2,
+        "damageBefore": 11,
+        "expectedHp": 3,
+        "liberties": [
+          {
+            "x": 3,
+            "y": 2,
+            "coord": "D3",
+            "legal": true
+          },
+          {
+            "x": 4,
+            "y": 3,
+            "coord": "E4",
+            "legal": true
+          }
+        ],
+        "surroundScored": false,
+        "surround": null
+      },
+      "publicPosition": {
+        "rulesVersion": "fc-rules-7",
+        "profile": "A-fix-D5",
+        "gameId": "constructed-preview",
+        "matchMode": "online",
+        "weather": null,
+        "lastSettlement": null,
+        "roundHistory": [],
+        "roundStart": null,
+        "units": [
+          {
+            "id": 1,
+            "owner": "white",
+            "type": "shield",
+            "x": 3,
+            "y": 3,
+            "level": 0,
+            "hp": 8,
+            "alive": true,
+            "inReserve": false,
+            "enteredRound": 1,
+            "experience": 0,
+            "killIds": [],
+            "scoredBy": {
+              "white": false,
+              "black": false
+            }
+          },
+          {
+            "id": 2,
+            "owner": "black",
+            "type": "spear",
+            "x": 2,
+            "y": 3,
+            "level": 0,
+            "hp": 10,
+            "alive": true,
+            "inReserve": false,
+            "enteredRound": 1,
+            "experience": 0,
+            "killIds": [],
+            "scoredBy": {
+              "white": false,
+              "black": false
+            }
+          },
+          {
+            "id": 3,
+            "owner": "black",
+            "type": "spear",
+            "x": 3,
+            "y": 4,
+            "level": 0,
+            "hp": 10,
+            "alive": true,
+            "inReserve": false,
+            "enteredRound": 1,
+            "experience": 0,
+            "killIds": [],
+            "scoredBy": {
+              "white": false,
+              "black": false
+            }
+          }
+        ],
+        "morale": {
+          "white": 50,
+          "black": 50
+        },
+        "reserve": {
+          "white": [],
+          "black": []
+        },
+        "generalUsed": {
+          "white": false,
+          "black": false
+        },
+        "round": 6,
+        "first": "white",
+        "order": [
+          "white",
+          "black"
+        ],
+        "turnIndex": 0,
+        "phase": "turn",
+        "revision": 0,
+        "actionIds": [],
+        "confirmations": {
+          "white": null,
+          "black": null
+        },
+        "log": [],
+        "done": false,
+        "result": null,
+        "nextId": 4
+      }
+    },
+    {
+      "position": "corner",
+      "difficulty": "novice",
+      "choice": {
+        "move": {
+          "kind": "deploy",
+          "unitType": "general",
+          "x": 1,
+          "y": 0
+        },
+        "skill": null,
+        "value": 26.199999999999996,
+        "outcomeRank": 0,
+        "coverage": "bounded-public-responses",
+        "rationale": "以公開棋面比較候選佈陣、技能與對手合理回應。",
+        "difficulty": "novice",
+        "search": {
+          "ownMoves": 5,
+          "choices": 10,
+          "simulations": 42
+        }
+      },
+      "elapsedMs": 88.92453999999998,
+      "oldPieceRisks": [],
+      "target": {
+        "id": 1,
+        "owner": "black",
+        "type": "shield",
+        "coord": "A1",
+        "x": 0,
+        "y": 0,
+        "hp": 14,
+        "maxHp": 14,
+        "healing": 0,
+        "damage": 7,
+        "incoming": 10,
+        "sources": [
+          {
+            "id": 3,
+            "coord": "B1",
+            "owner": "white",
+            "type": "general",
+            "share": 5,
+            "attack": {
+              "base": 5,
+              "weather": 0,
+              "support": 0,
+              "air": 0,
+              "skill": 0,
+              "morale": 0,
+              "total": 5
+            }
+          },
+          {
+            "id": 2,
+            "coord": "A2",
+            "owner": "white",
+            "type": "shield",
+            "share": 3,
+            "attack": {
+              "base": 3,
+              "weather": 0,
+              "support": 0,
+              "air": 0,
+              "skill": 0,
+              "morale": 0,
+              "total": 3
+            }
+          }
+        ],
+        "baseAttack": 3,
+        "weather": 0,
+        "attack": {
+          "base": 3,
+          "weather": 0,
+          "support": 0,
+          "air": -2,
+          "skill": 0,
+          "morale": 0,
+          "total": 1
+        },
+        "defense": 3,
+        "skillDefense": 0,
+        "flankBonus": 2,
+        "damageBefore": 1,
+        "expectedHp": 7,
+        "liberties": [],
+        "surroundScored": false,
+        "surround": {
+          "side": "white",
+          "award": 5,
+          "reason": "eligible",
+          "perUnit": 5,
+          "cap": 10
+        }
+      },
+      "publicPosition": {
+        "rulesVersion": "fc-rules-7",
+        "profile": "A-fix-D5",
+        "gameId": "constructed-preview",
+        "matchMode": "online",
+        "weather": null,
+        "lastSettlement": null,
+        "roundHistory": [],
+        "roundStart": null,
+        "units": [
+          {
+            "id": 1,
+            "owner": "black",
+            "type": "shield",
+            "x": 0,
+            "y": 0,
+            "level": 0,
+            "hp": 14,
+            "alive": true,
+            "inReserve": false,
+            "enteredRound": 1,
+            "experience": 0,
+            "killIds": [],
+            "scoredBy": {
+              "white": false,
+              "black": false
+            }
+          },
+          {
+            "id": 2,
+            "owner": "white",
+            "type": "shield",
+            "x": 0,
+            "y": 1,
+            "level": 0,
+            "hp": 14,
+            "alive": true,
+            "inReserve": false,
+            "enteredRound": 1,
+            "experience": 0,
+            "killIds": [],
+            "scoredBy": {
+              "white": false,
+              "black": false
+            }
+          }
+        ],
+        "morale": {
+          "white": 50,
+          "black": 50
+        },
+        "reserve": {
+          "white": [],
+          "black": []
+        },
+        "generalUsed": {
+          "white": false,
+          "black": false
+        },
+        "round": 6,
+        "first": "white",
+        "order": [
+          "white",
+          "black"
+        ],
+        "turnIndex": 0,
+        "phase": "turn",
+        "revision": 0,
+        "actionIds": [],
+        "confirmations": {
+          "white": null,
+          "black": null
+        },
+        "log": [],
+        "done": false,
+        "result": null,
+        "nextId": 3
+      }
+    },
+    {
+      "position": "corner",
+      "difficulty": "advanced",
+      "choice": {
+        "move": {
+          "kind": "deploy",
+          "unitType": "general",
+          "x": 1,
+          "y": 0
+        },
+        "skill": null,
+        "value": 26.199999999999996,
+        "outcomeRank": 0,
+        "coverage": "bounded-public-responses",
+        "rationale": "以公開棋面比較候選佈陣、技能與對手合理回應。",
+        "difficulty": "advanced",
+        "search": {
+          "ownMoves": 7,
+          "choices": 14,
+          "simulations": 124
+        }
+      },
+      "elapsedMs": 126.85868099999993,
+      "oldPieceRisks": [],
+      "target": {
+        "id": 1,
+        "owner": "black",
+        "type": "shield",
+        "coord": "A1",
+        "x": 0,
+        "y": 0,
+        "hp": 14,
+        "maxHp": 14,
+        "healing": 0,
+        "damage": 7,
+        "incoming": 10,
+        "sources": [
+          {
+            "id": 3,
+            "coord": "B1",
+            "owner": "white",
+            "type": "general",
+            "share": 5,
+            "attack": {
+              "base": 5,
+              "weather": 0,
+              "support": 0,
+              "air": 0,
+              "skill": 0,
+              "morale": 0,
+              "total": 5
+            }
+          },
+          {
+            "id": 2,
+            "coord": "A2",
+            "owner": "white",
+            "type": "shield",
+            "share": 3,
+            "attack": {
+              "base": 3,
+              "weather": 0,
+              "support": 0,
+              "air": 0,
+              "skill": 0,
+              "morale": 0,
+              "total": 3
+            }
+          }
+        ],
+        "baseAttack": 3,
+        "weather": 0,
+        "attack": {
+          "base": 3,
+          "weather": 0,
+          "support": 0,
+          "air": -2,
+          "skill": 0,
+          "morale": 0,
+          "total": 1
+        },
+        "defense": 3,
+        "skillDefense": 0,
+        "flankBonus": 2,
+        "damageBefore": 1,
+        "expectedHp": 7,
+        "liberties": [],
+        "surroundScored": false,
+        "surround": {
+          "side": "white",
+          "award": 5,
+          "reason": "eligible",
+          "perUnit": 5,
+          "cap": 10
+        }
+      },
+      "publicPosition": {
+        "rulesVersion": "fc-rules-7",
+        "profile": "A-fix-D5",
+        "gameId": "constructed-preview",
+        "matchMode": "online",
+        "weather": null,
+        "lastSettlement": null,
+        "roundHistory": [],
+        "roundStart": null,
+        "units": [
+          {
+            "id": 1,
+            "owner": "black",
+            "type": "shield",
+            "x": 0,
+            "y": 0,
+            "level": 0,
+            "hp": 14,
+            "alive": true,
+            "inReserve": false,
+            "enteredRound": 1,
+            "experience": 0,
+            "killIds": [],
+            "scoredBy": {
+              "white": false,
+              "black": false
+            }
+          },
+          {
+            "id": 2,
+            "owner": "white",
+            "type": "shield",
+            "x": 0,
+            "y": 1,
+            "level": 0,
+            "hp": 14,
+            "alive": true,
+            "inReserve": false,
+            "enteredRound": 1,
+            "experience": 0,
+            "killIds": [],
+            "scoredBy": {
+              "white": false,
+              "black": false
+            }
+          }
+        ],
+        "morale": {
+          "white": 50,
+          "black": 50
+        },
+        "reserve": {
+          "white": [],
+          "black": []
+        },
+        "generalUsed": {
+          "white": false,
+          "black": false
+        },
+        "round": 6,
+        "first": "white",
+        "order": [
+          "white",
+          "black"
+        ],
+        "turnIndex": 0,
+        "phase": "turn",
+        "revision": 0,
+        "actionIds": [],
+        "confirmations": {
+          "white": null,
+          "black": null
+        },
+        "log": [],
+        "done": false,
+        "result": null,
+        "nextId": 3
+      }
+    },
+    {
+      "position": "corner",
+      "difficulty": "standard",
+      "choice": {
+        "move": {
+          "kind": "deploy",
+          "unitType": "general",
+          "x": 1,
+          "y": 0
+        },
+        "skill": null,
+        "value": 25.549999999999997,
+        "outcomeRank": 0,
+        "coverage": "bounded-public-responses",
+        "rationale": "以公開棋面比較候選佈陣、技能與對手合理回應。",
+        "difficulty": "standard",
+        "search": {
+          "ownMoves": 9,
+          "choices": 18,
+          "simulations": 212
+        }
+      },
+      "elapsedMs": 190.40339600000016,
+      "oldPieceRisks": [],
+      "target": {
+        "id": 1,
+        "owner": "black",
+        "type": "shield",
+        "coord": "A1",
+        "x": 0,
+        "y": 0,
+        "hp": 14,
+        "maxHp": 14,
+        "healing": 0,
+        "damage": 7,
+        "incoming": 10,
+        "sources": [
+          {
+            "id": 3,
+            "coord": "B1",
+            "owner": "white",
+            "type": "general",
+            "share": 5,
+            "attack": {
+              "base": 5,
+              "weather": 0,
+              "support": 0,
+              "air": 0,
+              "skill": 0,
+              "morale": 0,
+              "total": 5
+            }
+          },
+          {
+            "id": 2,
+            "coord": "A2",
+            "owner": "white",
+            "type": "shield",
+            "share": 3,
+            "attack": {
+              "base": 3,
+              "weather": 0,
+              "support": 0,
+              "air": 0,
+              "skill": 0,
+              "morale": 0,
+              "total": 3
+            }
+          }
+        ],
+        "baseAttack": 3,
+        "weather": 0,
+        "attack": {
+          "base": 3,
+          "weather": 0,
+          "support": 0,
+          "air": -2,
+          "skill": 0,
+          "morale": 0,
+          "total": 1
+        },
+        "defense": 3,
+        "skillDefense": 0,
+        "flankBonus": 2,
+        "damageBefore": 1,
+        "expectedHp": 7,
+        "liberties": [],
+        "surroundScored": false,
+        "surround": {
+          "side": "white",
+          "award": 5,
+          "reason": "eligible",
+          "perUnit": 5,
+          "cap": 10
+        }
+      },
+      "publicPosition": {
+        "rulesVersion": "fc-rules-7",
+        "profile": "A-fix-D5",
+        "gameId": "constructed-preview",
+        "matchMode": "online",
+        "weather": null,
+        "lastSettlement": null,
+        "roundHistory": [],
+        "roundStart": null,
+        "units": [
+          {
+            "id": 1,
+            "owner": "black",
+            "type": "shield",
+            "x": 0,
+            "y": 0,
+            "level": 0,
+            "hp": 14,
+            "alive": true,
+            "inReserve": false,
+            "enteredRound": 1,
+            "experience": 0,
+            "killIds": [],
+            "scoredBy": {
+              "white": false,
+              "black": false
+            }
+          },
+          {
+            "id": 2,
+            "owner": "white",
+            "type": "shield",
+            "x": 0,
+            "y": 1,
+            "level": 0,
+            "hp": 14,
+            "alive": true,
+            "inReserve": false,
+            "enteredRound": 1,
+            "experience": 0,
+            "killIds": [],
+            "scoredBy": {
+              "white": false,
+              "black": false
+            }
+          }
+        ],
+        "morale": {
+          "white": 50,
+          "black": 50
+        },
+        "reserve": {
+          "white": [],
+          "black": []
+        },
+        "generalUsed": {
+          "white": false,
+          "black": false
+        },
+        "round": 6,
+        "first": "white",
+        "order": [
+          "white",
+          "black"
+        ],
+        "turnIndex": 0,
+        "phase": "turn",
+        "revision": 0,
+        "actionIds": [],
+        "confirmations": {
+          "white": null,
+          "black": null
+        },
+        "log": [],
+        "done": false,
+        "result": null,
+        "nextId": 3
+      }
+    },
+    {
+      "position": "corner",
+      "difficulty": "hard",
+      "choice": {
+        "move": {
+          "kind": "deploy",
+          "unitType": "general",
+          "x": 1,
+          "y": 0
+        },
+        "skill": null,
+        "value": 25.549999999999997,
+        "outcomeRank": 0,
+        "coverage": "bounded-public-responses",
+        "rationale": "以公開棋面比較候選佈陣、技能與對手合理回應。",
+        "difficulty": "hard",
+        "search": {
+          "ownMoves": 12,
+          "choices": 24,
+          "simulations": 380
+        }
+      },
+      "elapsedMs": 244.59540300000003,
+      "oldPieceRisks": [],
+      "target": {
+        "id": 1,
+        "owner": "black",
+        "type": "shield",
+        "coord": "A1",
+        "x": 0,
+        "y": 0,
+        "hp": 14,
+        "maxHp": 14,
+        "healing": 0,
+        "damage": 7,
+        "incoming": 10,
+        "sources": [
+          {
+            "id": 3,
+            "coord": "B1",
+            "owner": "white",
+            "type": "general",
+            "share": 5,
+            "attack": {
+              "base": 5,
+              "weather": 0,
+              "support": 0,
+              "air": 0,
+              "skill": 0,
+              "morale": 0,
+              "total": 5
+            }
+          },
+          {
+            "id": 2,
+            "coord": "A2",
+            "owner": "white",
+            "type": "shield",
+            "share": 3,
+            "attack": {
+              "base": 3,
+              "weather": 0,
+              "support": 0,
+              "air": 0,
+              "skill": 0,
+              "morale": 0,
+              "total": 3
+            }
+          }
+        ],
+        "baseAttack": 3,
+        "weather": 0,
+        "attack": {
+          "base": 3,
+          "weather": 0,
+          "support": 0,
+          "air": -2,
+          "skill": 0,
+          "morale": 0,
+          "total": 1
+        },
+        "defense": 3,
+        "skillDefense": 0,
+        "flankBonus": 2,
+        "damageBefore": 1,
+        "expectedHp": 7,
+        "liberties": [],
+        "surroundScored": false,
+        "surround": {
+          "side": "white",
+          "award": 5,
+          "reason": "eligible",
+          "perUnit": 5,
+          "cap": 10
+        }
+      },
+      "publicPosition": {
+        "rulesVersion": "fc-rules-7",
+        "profile": "A-fix-D5",
+        "gameId": "constructed-preview",
+        "matchMode": "online",
+        "weather": null,
+        "lastSettlement": null,
+        "roundHistory": [],
+        "roundStart": null,
+        "units": [
+          {
+            "id": 1,
+            "owner": "black",
+            "type": "shield",
+            "x": 0,
+            "y": 0,
+            "level": 0,
+            "hp": 14,
+            "alive": true,
+            "inReserve": false,
+            "enteredRound": 1,
+            "experience": 0,
+            "killIds": [],
+            "scoredBy": {
+              "white": false,
+              "black": false
+            }
+          },
+          {
+            "id": 2,
+            "owner": "white",
+            "type": "shield",
+            "x": 0,
+            "y": 1,
+            "level": 0,
+            "hp": 14,
+            "alive": true,
+            "inReserve": false,
+            "enteredRound": 1,
+            "experience": 0,
+            "killIds": [],
+            "scoredBy": {
+              "white": false,
+              "black": false
+            }
+          }
+        ],
+        "morale": {
+          "white": 50,
+          "black": 50
+        },
+        "reserve": {
+          "white": [],
+          "black": []
+        },
+        "generalUsed": {
+          "white": false,
+          "black": false
+        },
+        "round": 6,
+        "first": "white",
+        "order": [
+          "white",
+          "black"
+        ],
+        "turnIndex": 0,
+        "phase": "turn",
+        "revision": 0,
+        "actionIds": [],
+        "confirmations": {
+          "white": null,
+          "black": null
+        },
+        "log": [],
+        "done": false,
+        "result": null,
+        "nextId": 3
+      }
+    },
+    {
+      "position": "heal",
+      "difficulty": "novice",
+      "choice": {
+        "move": {
+          "kind": "deploy",
+          "unitType": "shield",
+          "x": 2,
+          "y": 2
+        },
+        "skill": {
+          "skill": "heal",
+          "actorId": 1,
+          "targetId": 2
+        },
+        "value": -18.45,
+        "outcomeRank": 0,
+        "coverage": "bounded-public-responses",
+        "rationale": "以公開棋面比較候選佈陣、技能與對手合理回應。",
+        "difficulty": "novice",
+        "search": {
+          "ownMoves": 6,
+          "choices": 12,
+          "simulations": 42
+        }
+      },
+      "elapsedMs": 187.43483400000014,
+      "oldPieceRisks": [
+        "E4"
+      ],
+      "target": {
+        "id": 2,
+        "owner": "white",
+        "type": "spear",
+        "coord": "C4",
+        "x": 2,
+        "y": 3,
+        "hp": 1,
+        "maxHp": 10,
+        "healing": 4,
+        "damage": 2,
+        "incoming": 3,
+        "sources": [
+          {
+            "id": 4,
+            "coord": "D4",
+            "owner": "black",
+            "type": "spear",
+            "share": 3,
+            "attack": {
+              "base": 6,
+              "weather": 0,
+              "support": 1,
+              "air": 0,
+              "skill": 0,
+              "morale": 0,
+              "total": 7
+            }
+          }
+        ],
+        "baseAttack": 6,
+        "weather": 0,
+        "attack": {
+          "base": 6,
+          "weather": 0,
+          "support": 2,
+          "air": 0,
+          "skill": 0,
+          "morale": 0,
+          "total": 8
+        },
+        "defense": 1,
+        "skillDefense": 0,
+        "flankBonus": 0,
+        "damageBefore": 2,
+        "expectedHp": 3,
+        "liberties": [
+          {
+            "x": 2,
+            "y": 1,
+            "coord": "C2",
+            "legal": true
+          },
+          {
+            "x": 1,
+            "y": 2,
+            "coord": "B3",
+            "legal": true
+          },
+          {
+            "x": 0,
+            "y": 3,
+            "coord": "A4",
+            "legal": true
+          },
+          {
+            "x": 1,
+            "y": 4,
+            "coord": "B5",
+            "legal": true
+          },
+          {
+            "x": 2,
+            "y": 4,
+            "coord": "C5",
+            "legal": true
+          }
+        ],
+        "surroundScored": false,
+        "surround": null
+      },
+      "publicPosition": {
+        "rulesVersion": "fc-rules-7",
+        "profile": "A-fix-D5",
+        "gameId": "constructed-preview",
+        "matchMode": "online",
+        "weather": null,
+        "lastSettlement": null,
+        "roundHistory": [],
+        "roundStart": null,
+        "units": [
+          {
+            "id": 1,
+            "owner": "white",
+            "type": "general",
+            "x": 1,
+            "y": 3,
+            "level": 0,
+            "hp": 16,
+            "alive": true,
+            "inReserve": false,
+            "enteredRound": 1,
+            "experience": 0,
+            "killIds": [],
+            "scoredBy": {
+              "white": false,
+              "black": false
+            }
+          },
+          {
+            "id": 2,
+            "owner": "white",
+            "type": "spear",
+            "x": 2,
+            "y": 3,
+            "level": 0,
+            "hp": 1,
+            "alive": true,
+            "inReserve": false,
+            "enteredRound": 1,
+            "experience": 0,
+            "killIds": [],
+            "scoredBy": {
+              "white": false,
+              "black": false
+            }
+          },
+          {
+            "id": 3,
+            "owner": "white",
+            "type": "spear",
+            "x": 4,
+            "y": 3,
+            "level": 0,
+            "hp": 3,
+            "alive": true,
+            "inReserve": false,
+            "enteredRound": 1,
+            "experience": 0,
+            "killIds": [],
+            "scoredBy": {
+              "white": false,
+              "black": false
+            }
+          },
+          {
+            "id": 4,
+            "owner": "black",
+            "type": "spear",
+            "x": 3,
+            "y": 3,
+            "level": 0,
+            "hp": 10,
+            "alive": true,
+            "inReserve": false,
+            "enteredRound": 1,
+            "experience": 0,
+            "killIds": [],
+            "scoredBy": {
+              "white": false,
+              "black": false
+            }
+          },
+          {
+            "id": 5,
+            "owner": "black",
+            "type": "shield",
+            "x": 3,
+            "y": 2,
+            "level": 0,
+            "hp": 14,
+            "alive": true,
+            "inReserve": false,
+            "enteredRound": 1,
+            "experience": 0,
+            "killIds": [],
+            "scoredBy": {
+              "white": false,
+              "black": false
+            }
+          }
+        ],
+        "morale": {
+          "white": 50,
+          "black": 50
+        },
+        "reserve": {
+          "white": [],
+          "black": []
+        },
+        "generalUsed": {
+          "white": true,
+          "black": false
+        },
+        "round": 6,
+        "first": "white",
+        "order": [
+          "white",
+          "black"
+        ],
+        "turnIndex": 0,
+        "phase": "turn",
+        "revision": 0,
+        "actionIds": [],
+        "confirmations": {
+          "white": null,
+          "black": null
+        },
+        "log": [],
+        "done": false,
+        "result": null,
+        "nextId": 6
+      }
+    },
+    {
+      "position": "heal",
+      "difficulty": "advanced",
+      "choice": {
+        "move": {
+          "kind": "deploy",
+          "unitType": "shield",
+          "x": 1,
+          "y": 2
+        },
+        "skill": {
+          "skill": "heal",
+          "actorId": 1,
+          "targetId": 2
+        },
+        "value": -17.65,
+        "outcomeRank": 0,
+        "coverage": "bounded-public-responses",
+        "rationale": "以公開棋面比較候選佈陣、技能與對手合理回應。",
+        "difficulty": "advanced",
+        "search": {
+          "ownMoves": 9,
+          "choices": 27,
+          "simulations": 174
+        }
+      },
+      "elapsedMs": 349.472002,
+      "oldPieceRisks": [
+        "E4"
+      ],
+      "target": {
+        "id": 2,
+        "owner": "white",
+        "type": "spear",
+        "coord": "C4",
+        "x": 2,
+        "y": 3,
+        "hp": 1,
+        "maxHp": 10,
+        "healing": 4,
+        "damage": 2,
+        "incoming": 3,
+        "sources": [
+          {
+            "id": 4,
+            "coord": "D4",
+            "owner": "black",
+            "type": "spear",
+            "share": 3,
+            "attack": {
+              "base": 6,
+              "weather": 0,
+              "support": 1,
+              "air": 0,
+              "skill": 0,
+              "morale": 0,
+              "total": 7
+            }
+          }
+        ],
+        "baseAttack": 6,
+        "weather": 0,
+        "attack": {
+          "base": 6,
+          "weather": 0,
+          "support": 1,
+          "air": 0,
+          "skill": 0,
+          "morale": 0,
+          "total": 7
+        },
+        "defense": 1,
+        "skillDefense": 0,
+        "flankBonus": 0,
+        "damageBefore": 2,
+        "expectedHp": 3,
+        "liberties": [
+          {
+            "x": 1,
+            "y": 1,
+            "coord": "B2",
+            "legal": true
+          },
+          {
+            "x": 0,
+            "y": 2,
+            "coord": "A3",
+            "legal": true
+          },
+          {
+            "x": 2,
+            "y": 2,
+            "coord": "C3",
+            "legal": true
+          },
+          {
+            "x": 0,
+            "y": 3,
+            "coord": "A4",
+            "legal": true
+          },
+          {
+            "x": 1,
+            "y": 4,
+            "coord": "B5",
+            "legal": true
+          },
+          {
+            "x": 2,
+            "y": 4,
+            "coord": "C5",
+            "legal": true
+          }
+        ],
+        "surroundScored": false,
+        "surround": null
+      },
+      "publicPosition": {
+        "rulesVersion": "fc-rules-7",
+        "profile": "A-fix-D5",
+        "gameId": "constructed-preview",
+        "matchMode": "online",
+        "weather": null,
+        "lastSettlement": null,
+        "roundHistory": [],
+        "roundStart": null,
+        "units": [
+          {
+            "id": 1,
+            "owner": "white",
+            "type": "general",
+            "x": 1,
+            "y": 3,
+            "level": 0,
+            "hp": 16,
+            "alive": true,
+            "inReserve": false,
+            "enteredRound": 1,
+            "experience": 0,
+            "killIds": [],
+            "scoredBy": {
+              "white": false,
+              "black": false
+            }
+          },
+          {
+            "id": 2,
+            "owner": "white",
+            "type": "spear",
+            "x": 2,
+            "y": 3,
+            "level": 0,
+            "hp": 1,
+            "alive": true,
+            "inReserve": false,
+            "enteredRound": 1,
+            "experience": 0,
+            "killIds": [],
+            "scoredBy": {
+              "white": false,
+              "black": false
+            }
+          },
+          {
+            "id": 3,
+            "owner": "white",
+            "type": "spear",
+            "x": 4,
+            "y": 3,
+            "level": 0,
+            "hp": 3,
+            "alive": true,
+            "inReserve": false,
+            "enteredRound": 1,
+            "experience": 0,
+            "killIds": [],
+            "scoredBy": {
+              "white": false,
+              "black": false
+            }
+          },
+          {
+            "id": 4,
+            "owner": "black",
+            "type": "spear",
+            "x": 3,
+            "y": 3,
+            "level": 0,
+            "hp": 10,
+            "alive": true,
+            "inReserve": false,
+            "enteredRound": 1,
+            "experience": 0,
+            "killIds": [],
+            "scoredBy": {
+              "white": false,
+              "black": false
+            }
+          },
+          {
+            "id": 5,
+            "owner": "black",
+            "type": "shield",
+            "x": 3,
+            "y": 2,
+            "level": 0,
+            "hp": 14,
+            "alive": true,
+            "inReserve": false,
+            "enteredRound": 1,
+            "experience": 0,
+            "killIds": [],
+            "scoredBy": {
+              "white": false,
+              "black": false
+            }
+          }
+        ],
+        "morale": {
+          "white": 50,
+          "black": 50
+        },
+        "reserve": {
+          "white": [],
+          "black": []
+        },
+        "generalUsed": {
+          "white": true,
+          "black": false
+        },
+        "round": 6,
+        "first": "white",
+        "order": [
+          "white",
+          "black"
+        ],
+        "turnIndex": 0,
+        "phase": "turn",
+        "revision": 0,
+        "actionIds": [],
+        "confirmations": {
+          "white": null,
+          "black": null
+        },
+        "log": [],
+        "done": false,
+        "result": null,
+        "nextId": 6
+      }
+    },
+    {
+      "position": "heal",
+      "difficulty": "standard",
+      "choice": {
+        "move": {
+          "kind": "deploy",
+          "unitType": "shield",
+          "x": 1,
+          "y": 2
+        },
+        "skill": {
+          "skill": "heal",
+          "actorId": 1,
+          "targetId": 2
+        },
+        "value": -18,
+        "outcomeRank": 0,
+        "coverage": "bounded-public-responses",
+        "rationale": "以公開棋面比較候選佈陣、技能與對手合理回應。",
+        "difficulty": "standard",
+        "search": {
+          "ownMoves": 11,
+          "choices": 43,
+          "simulations": 657
+        }
+      },
+      "elapsedMs": 567.9776390000002,
+      "oldPieceRisks": [
+        "E4"
+      ],
+      "target": {
+        "id": 2,
+        "owner": "white",
+        "type": "spear",
+        "coord": "C4",
+        "x": 2,
+        "y": 3,
+        "hp": 1,
+        "maxHp": 10,
+        "healing": 4,
+        "damage": 2,
+        "incoming": 3,
+        "sources": [
+          {
+            "id": 4,
+            "coord": "D4",
+            "owner": "black",
+            "type": "spear",
+            "share": 3,
+            "attack": {
+              "base": 6,
+              "weather": 0,
+              "support": 1,
+              "air": 0,
+              "skill": 0,
+              "morale": 0,
+              "total": 7
+            }
+          }
+        ],
+        "baseAttack": 6,
+        "weather": 0,
+        "attack": {
+          "base": 6,
+          "weather": 0,
+          "support": 1,
+          "air": 0,
+          "skill": 0,
+          "morale": 0,
+          "total": 7
+        },
+        "defense": 1,
+        "skillDefense": 0,
+        "flankBonus": 0,
+        "damageBefore": 2,
+        "expectedHp": 3,
+        "liberties": [
+          {
+            "x": 1,
+            "y": 1,
+            "coord": "B2",
+            "legal": true
+          },
+          {
+            "x": 0,
+            "y": 2,
+            "coord": "A3",
+            "legal": true
+          },
+          {
+            "x": 2,
+            "y": 2,
+            "coord": "C3",
+            "legal": true
+          },
+          {
+            "x": 0,
+            "y": 3,
+            "coord": "A4",
+            "legal": true
+          },
+          {
+            "x": 1,
+            "y": 4,
+            "coord": "B5",
+            "legal": true
+          },
+          {
+            "x": 2,
+            "y": 4,
+            "coord": "C5",
+            "legal": true
+          }
+        ],
+        "surroundScored": false,
+        "surround": null
+      },
+      "publicPosition": {
+        "rulesVersion": "fc-rules-7",
+        "profile": "A-fix-D5",
+        "gameId": "constructed-preview",
+        "matchMode": "online",
+        "weather": null,
+        "lastSettlement": null,
+        "roundHistory": [],
+        "roundStart": null,
+        "units": [
+          {
+            "id": 1,
+            "owner": "white",
+            "type": "general",
+            "x": 1,
+            "y": 3,
+            "level": 0,
+            "hp": 16,
+            "alive": true,
+            "inReserve": false,
+            "enteredRound": 1,
+            "experience": 0,
+            "killIds": [],
+            "scoredBy": {
+              "white": false,
+              "black": false
+            }
+          },
+          {
+            "id": 2,
+            "owner": "white",
+            "type": "spear",
+            "x": 2,
+            "y": 3,
+            "level": 0,
+            "hp": 1,
+            "alive": true,
+            "inReserve": false,
+            "enteredRound": 1,
+            "experience": 0,
+            "killIds": [],
+            "scoredBy": {
+              "white": false,
+              "black": false
+            }
+          },
+          {
+            "id": 3,
+            "owner": "white",
+            "type": "spear",
+            "x": 4,
+            "y": 3,
+            "level": 0,
+            "hp": 3,
+            "alive": true,
+            "inReserve": false,
+            "enteredRound": 1,
+            "experience": 0,
+            "killIds": [],
+            "scoredBy": {
+              "white": false,
+              "black": false
+            }
+          },
+          {
+            "id": 4,
+            "owner": "black",
+            "type": "spear",
+            "x": 3,
+            "y": 3,
+            "level": 0,
+            "hp": 10,
+            "alive": true,
+            "inReserve": false,
+            "enteredRound": 1,
+            "experience": 0,
+            "killIds": [],
+            "scoredBy": {
+              "white": false,
+              "black": false
+            }
+          },
+          {
+            "id": 5,
+            "owner": "black",
+            "type": "shield",
+            "x": 3,
+            "y": 2,
+            "level": 0,
+            "hp": 14,
+            "alive": true,
+            "inReserve": false,
+            "enteredRound": 1,
+            "experience": 0,
+            "killIds": [],
+            "scoredBy": {
+              "white": false,
+              "black": false
+            }
+          }
+        ],
+        "morale": {
+          "white": 50,
+          "black": 50
+        },
+        "reserve": {
+          "white": [],
+          "black": []
+        },
+        "generalUsed": {
+          "white": true,
+          "black": false
+        },
+        "round": 6,
+        "first": "white",
+        "order": [
+          "white",
+          "black"
+        ],
+        "turnIndex": 0,
+        "phase": "turn",
+        "revision": 0,
+        "actionIds": [],
+        "confirmations": {
+          "white": null,
+          "black": null
+        },
+        "log": [],
+        "done": false,
+        "result": null,
+        "nextId": 6
+      }
+    },
+    {
+      "position": "heal",
+      "difficulty": "hard",
+      "choice": {
+        "move": {
+          "kind": "deploy",
+          "unitType": "shield",
+          "x": 1,
+          "y": 1
+        },
+        "skill": {
+          "skill": "heal",
+          "actorId": 1,
+          "targetId": 2
+        },
+        "value": -19,
+        "outcomeRank": 0,
+        "coverage": "bounded-public-responses",
+        "rationale": "以公開棋面比較候選佈陣、技能與對手合理回應。",
+        "difficulty": "hard",
+        "search": {
+          "ownMoves": 17,
+          "choices": 67,
+          "simulations": 1431
+        }
+      },
+      "elapsedMs": 958.0434729999997,
+      "oldPieceRisks": [
+        "E4"
+      ],
+      "target": {
+        "id": 2,
+        "owner": "white",
+        "type": "spear",
+        "coord": "C4",
+        "x": 2,
+        "y": 3,
+        "hp": 1,
+        "maxHp": 10,
+        "healing": 4,
+        "damage": 2,
+        "incoming": 3,
+        "sources": [
+          {
+            "id": 4,
+            "coord": "D4",
+            "owner": "black",
+            "type": "spear",
+            "share": 3,
+            "attack": {
+              "base": 6,
+              "weather": 0,
+              "support": 1,
+              "air": 0,
+              "skill": 0,
+              "morale": 0,
+              "total": 7
+            }
+          }
+        ],
+        "baseAttack": 6,
+        "weather": 0,
+        "attack": {
+          "base": 6,
+          "weather": 0,
+          "support": 1,
+          "air": 0,
+          "skill": 0,
+          "morale": 0,
+          "total": 7
+        },
+        "defense": 1,
+        "skillDefense": 0,
+        "flankBonus": 0,
+        "damageBefore": 2,
+        "expectedHp": 3,
+        "liberties": [
+          {
+            "x": 1,
+            "y": 2,
+            "coord": "B3",
+            "legal": true
+          },
+          {
+            "x": 2,
+            "y": 2,
+            "coord": "C3",
+            "legal": true
+          },
+          {
+            "x": 0,
+            "y": 3,
+            "coord": "A4",
+            "legal": true
+          },
+          {
+            "x": 1,
+            "y": 4,
+            "coord": "B5",
+            "legal": true
+          },
+          {
+            "x": 2,
+            "y": 4,
+            "coord": "C5",
+            "legal": true
+          }
+        ],
+        "surroundScored": false,
+        "surround": null
+      },
+      "publicPosition": {
+        "rulesVersion": "fc-rules-7",
+        "profile": "A-fix-D5",
+        "gameId": "constructed-preview",
+        "matchMode": "online",
+        "weather": null,
+        "lastSettlement": null,
+        "roundHistory": [],
+        "roundStart": null,
+        "units": [
+          {
+            "id": 1,
+            "owner": "white",
+            "type": "general",
+            "x": 1,
+            "y": 3,
+            "level": 0,
+            "hp": 16,
+            "alive": true,
+            "inReserve": false,
+            "enteredRound": 1,
+            "experience": 0,
+            "killIds": [],
+            "scoredBy": {
+              "white": false,
+              "black": false
+            }
+          },
+          {
+            "id": 2,
+            "owner": "white",
+            "type": "spear",
+            "x": 2,
+            "y": 3,
+            "level": 0,
+            "hp": 1,
+            "alive": true,
+            "inReserve": false,
+            "enteredRound": 1,
+            "experience": 0,
+            "killIds": [],
+            "scoredBy": {
+              "white": false,
+              "black": false
+            }
+          },
+          {
+            "id": 3,
+            "owner": "white",
+            "type": "spear",
+            "x": 4,
+            "y": 3,
+            "level": 0,
+            "hp": 3,
+            "alive": true,
+            "inReserve": false,
+            "enteredRound": 1,
+            "experience": 0,
+            "killIds": [],
+            "scoredBy": {
+              "white": false,
+              "black": false
+            }
+          },
+          {
+            "id": 4,
+            "owner": "black",
+            "type": "spear",
+            "x": 3,
+            "y": 3,
+            "level": 0,
+            "hp": 10,
+            "alive": true,
+            "inReserve": false,
+            "enteredRound": 1,
+            "experience": 0,
+            "killIds": [],
+            "scoredBy": {
+              "white": false,
+              "black": false
+            }
+          },
+          {
+            "id": 5,
+            "owner": "black",
+            "type": "shield",
+            "x": 3,
+            "y": 2,
+            "level": 0,
+            "hp": 14,
+            "alive": true,
+            "inReserve": false,
+            "enteredRound": 1,
+            "experience": 0,
+            "killIds": [],
+            "scoredBy": {
+              "white": false,
+              "black": false
+            }
+          }
+        ],
+        "morale": {
+          "white": 50,
+          "black": 50
+        },
+        "reserve": {
+          "white": [],
+          "black": []
+        },
+        "generalUsed": {
+          "white": true,
+          "black": false
+        },
+        "round": 6,
+        "first": "white",
+        "order": [
+          "white",
+          "black"
+        ],
+        "turnIndex": 0,
+        "phase": "turn",
+        "revision": 0,
+        "actionIds": [],
+        "confirmations": {
+          "white": null,
+          "black": null
+        },
+        "log": [],
+        "done": false,
+        "result": null,
+        "nextId": 6
+      }
+    },
+    {
+      "position": "guard",
+      "difficulty": "novice",
+      "choice": {
+        "move": {
+          "kind": "deploy",
+          "unitType": "general",
+          "x": 2,
+          "y": 4
+        },
+        "skill": null,
+        "value": 128.25,
+        "outcomeRank": 0,
+        "coverage": "bounded-public-responses",
+        "rationale": "以公開棋面比較候選佈陣、技能與對手合理回應。",
+        "difficulty": "novice",
+        "search": {
+          "ownMoves": 4,
+          "choices": 8,
+          "simulations": 32
+        }
+      },
+      "elapsedMs": 84.84961499999918,
+      "oldPieceRisks": [],
+      "target": {
+        "id": 1,
+        "owner": "white",
+        "type": "shield",
+        "coord": "D4",
+        "x": 3,
+        "y": 3,
+        "hp": 14,
+        "maxHp": 14,
+        "healing": 0,
+        "damage": 1,
+        "incoming": 3,
+        "sources": [
+          {
+            "id": 2,
+            "coord": "D5",
+            "owner": "black",
+            "type": "spear",
+            "share": 3,
+            "attack": {
+              "base": 6,
+              "weather": 0,
+              "support": 0,
+              "air": 0,
+              "skill": 0,
+              "morale": 0,
+              "total": 6
+            }
+          }
+        ],
+        "baseAttack": 3,
+        "weather": 0,
+        "attack": {
+          "base": 3,
+          "weather": 0,
+          "support": 0,
+          "air": 0,
+          "skill": 0,
+          "morale": 1,
+          "total": 4
+        },
+        "defense": 3,
+        "skillDefense": 0,
+        "flankBonus": 0,
+        "damageBefore": 3,
+        "expectedHp": 13,
+        "liberties": [
+          {
+            "x": 3,
+            "y": 2,
+            "coord": "D3",
+            "legal": true
+          },
+          {
+            "x": 2,
+            "y": 3,
+            "coord": "C4",
+            "legal": true
+          },
+          {
+            "x": 4,
+            "y": 3,
+            "coord": "E4",
+            "legal": true
+          }
+        ],
+        "surroundScored": false,
+        "surround": null
+      },
+      "publicPosition": {
+        "rulesVersion": "fc-rules-7",
+        "profile": "A-fix-D5",
+        "gameId": "constructed-preview",
+        "matchMode": "online",
+        "weather": null,
+        "lastSettlement": null,
+        "roundHistory": [],
+        "roundStart": null,
+        "units": [
+          {
+            "id": 1,
+            "owner": "white",
+            "type": "shield",
+            "x": 3,
+            "y": 3,
+            "level": 0,
+            "hp": 14,
+            "alive": true,
+            "inReserve": false,
+            "enteredRound": 1,
+            "experience": 0,
+            "killIds": [],
+            "scoredBy": {
+              "white": false,
+              "black": false
+            }
+          },
+          {
+            "id": 2,
+            "owner": "black",
+            "type": "spear",
+            "x": 3,
+            "y": 4,
+            "level": 0,
+            "hp": 10,
+            "alive": true,
+            "inReserve": false,
+            "enteredRound": 1,
+            "experience": 0,
+            "killIds": [],
+            "scoredBy": {
+              "white": false,
+              "black": false
+            }
+          }
+        ],
+        "morale": {
+          "white": 75,
+          "black": 50
+        },
+        "reserve": {
+          "white": [],
+          "black": []
+        },
+        "generalUsed": {
+          "white": false,
+          "black": false
+        },
+        "round": 6,
+        "first": "white",
+        "order": [
+          "white",
+          "black"
+        ],
+        "turnIndex": 0,
+        "phase": "turn",
+        "revision": 0,
+        "actionIds": [],
+        "confirmations": {
+          "white": null,
+          "black": null
+        },
+        "log": [],
+        "done": false,
+        "result": null,
+        "nextId": 3
+      }
+    },
+    {
+      "position": "guard",
+      "difficulty": "advanced",
+      "choice": {
+        "move": {
+          "kind": "deploy",
+          "unitType": "general",
+          "x": 2,
+          "y": 4
+        },
+        "skill": null,
+        "value": 128.25,
+        "outcomeRank": 0,
+        "coverage": "bounded-public-responses",
+        "rationale": "以公開棋面比較候選佈陣、技能與對手合理回應。",
+        "difficulty": "advanced",
+        "search": {
+          "ownMoves": 6,
+          "choices": 12,
+          "simulations": 96
+        }
+      },
+      "elapsedMs": 119.22587700000076,
+      "oldPieceRisks": [],
+      "target": {
+        "id": 1,
+        "owner": "white",
+        "type": "shield",
+        "coord": "D4",
+        "x": 3,
+        "y": 3,
+        "hp": 14,
+        "maxHp": 14,
+        "healing": 0,
+        "damage": 1,
+        "incoming": 3,
+        "sources": [
+          {
+            "id": 2,
+            "coord": "D5",
+            "owner": "black",
+            "type": "spear",
+            "share": 3,
+            "attack": {
+              "base": 6,
+              "weather": 0,
+              "support": 0,
+              "air": 0,
+              "skill": 0,
+              "morale": 0,
+              "total": 6
+            }
+          }
+        ],
+        "baseAttack": 3,
+        "weather": 0,
+        "attack": {
+          "base": 3,
+          "weather": 0,
+          "support": 0,
+          "air": 0,
+          "skill": 0,
+          "morale": 1,
+          "total": 4
+        },
+        "defense": 3,
+        "skillDefense": 0,
+        "flankBonus": 0,
+        "damageBefore": 3,
+        "expectedHp": 13,
+        "liberties": [
+          {
+            "x": 3,
+            "y": 2,
+            "coord": "D3",
+            "legal": true
+          },
+          {
+            "x": 2,
+            "y": 3,
+            "coord": "C4",
+            "legal": true
+          },
+          {
+            "x": 4,
+            "y": 3,
+            "coord": "E4",
+            "legal": true
+          }
+        ],
+        "surroundScored": false,
+        "surround": null
+      },
+      "publicPosition": {
+        "rulesVersion": "fc-rules-7",
+        "profile": "A-fix-D5",
+        "gameId": "constructed-preview",
+        "matchMode": "online",
+        "weather": null,
+        "lastSettlement": null,
+        "roundHistory": [],
+        "roundStart": null,
+        "units": [
+          {
+            "id": 1,
+            "owner": "white",
+            "type": "shield",
+            "x": 3,
+            "y": 3,
+            "level": 0,
+            "hp": 14,
+            "alive": true,
+            "inReserve": false,
+            "enteredRound": 1,
+            "experience": 0,
+            "killIds": [],
+            "scoredBy": {
+              "white": false,
+              "black": false
+            }
+          },
+          {
+            "id": 2,
+            "owner": "black",
+            "type": "spear",
+            "x": 3,
+            "y": 4,
+            "level": 0,
+            "hp": 10,
+            "alive": true,
+            "inReserve": false,
+            "enteredRound": 1,
+            "experience": 0,
+            "killIds": [],
+            "scoredBy": {
+              "white": false,
+              "black": false
+            }
+          }
+        ],
+        "morale": {
+          "white": 75,
+          "black": 50
+        },
+        "reserve": {
+          "white": [],
+          "black": []
+        },
+        "generalUsed": {
+          "white": false,
+          "black": false
+        },
+        "round": 6,
+        "first": "white",
+        "order": [
+          "white",
+          "black"
+        ],
+        "turnIndex": 0,
+        "phase": "turn",
+        "revision": 0,
+        "actionIds": [],
+        "confirmations": {
+          "white": null,
+          "black": null
+        },
+        "log": [],
+        "done": false,
+        "result": null,
+        "nextId": 3
+      }
+    },
+    {
+      "position": "guard",
+      "difficulty": "standard",
+      "choice": {
+        "move": {
+          "kind": "deploy",
+          "unitType": "general",
+          "x": 2,
+          "y": 4
+        },
+        "skill": null,
+        "value": 127.59999999999997,
+        "outcomeRank": 0,
+        "coverage": "bounded-public-responses",
+        "rationale": "以公開棋面比較候選佈陣、技能與對手合理回應。",
+        "difficulty": "standard",
+        "search": {
+          "ownMoves": 8,
+          "choices": 16,
+          "simulations": 180
+        }
+      },
+      "elapsedMs": 154.04074899999978,
+      "oldPieceRisks": [],
+      "target": {
+        "id": 1,
+        "owner": "white",
+        "type": "shield",
+        "coord": "D4",
+        "x": 3,
+        "y": 3,
+        "hp": 14,
+        "maxHp": 14,
+        "healing": 0,
+        "damage": 1,
+        "incoming": 3,
+        "sources": [
+          {
+            "id": 2,
+            "coord": "D5",
+            "owner": "black",
+            "type": "spear",
+            "share": 3,
+            "attack": {
+              "base": 6,
+              "weather": 0,
+              "support": 0,
+              "air": 0,
+              "skill": 0,
+              "morale": 0,
+              "total": 6
+            }
+          }
+        ],
+        "baseAttack": 3,
+        "weather": 0,
+        "attack": {
+          "base": 3,
+          "weather": 0,
+          "support": 0,
+          "air": 0,
+          "skill": 0,
+          "morale": 1,
+          "total": 4
+        },
+        "defense": 3,
+        "skillDefense": 0,
+        "flankBonus": 0,
+        "damageBefore": 3,
+        "expectedHp": 13,
+        "liberties": [
+          {
+            "x": 3,
+            "y": 2,
+            "coord": "D3",
+            "legal": true
+          },
+          {
+            "x": 2,
+            "y": 3,
+            "coord": "C4",
+            "legal": true
+          },
+          {
+            "x": 4,
+            "y": 3,
+            "coord": "E4",
+            "legal": true
+          }
+        ],
+        "surroundScored": false,
+        "surround": null
+      },
+      "publicPosition": {
+        "rulesVersion": "fc-rules-7",
+        "profile": "A-fix-D5",
+        "gameId": "constructed-preview",
+        "matchMode": "online",
+        "weather": null,
+        "lastSettlement": null,
+        "roundHistory": [],
+        "roundStart": null,
+        "units": [
+          {
+            "id": 1,
+            "owner": "white",
+            "type": "shield",
+            "x": 3,
+            "y": 3,
+            "level": 0,
+            "hp": 14,
+            "alive": true,
+            "inReserve": false,
+            "enteredRound": 1,
+            "experience": 0,
+            "killIds": [],
+            "scoredBy": {
+              "white": false,
+              "black": false
+            }
+          },
+          {
+            "id": 2,
+            "owner": "black",
+            "type": "spear",
+            "x": 3,
+            "y": 4,
+            "level": 0,
+            "hp": 10,
+            "alive": true,
+            "inReserve": false,
+            "enteredRound": 1,
+            "experience": 0,
+            "killIds": [],
+            "scoredBy": {
+              "white": false,
+              "black": false
+            }
+          }
+        ],
+        "morale": {
+          "white": 75,
+          "black": 50
+        },
+        "reserve": {
+          "white": [],
+          "black": []
+        },
+        "generalUsed": {
+          "white": false,
+          "black": false
+        },
+        "round": 6,
+        "first": "white",
+        "order": [
+          "white",
+          "black"
+        ],
+        "turnIndex": 0,
+        "phase": "turn",
+        "revision": 0,
+        "actionIds": [],
+        "confirmations": {
+          "white": null,
+          "black": null
+        },
+        "log": [],
+        "done": false,
+        "result": null,
+        "nextId": 3
+      }
+    },
+    {
+      "position": "guard",
+      "difficulty": "hard",
+      "choice": {
+        "move": {
+          "kind": "deploy",
+          "unitType": "general",
+          "x": 2,
+          "y": 4
+        },
+        "skill": null,
+        "value": 127.59999999999997,
+        "outcomeRank": 0,
+        "coverage": "bounded-public-responses",
+        "rationale": "以公開棋面比較候選佈陣、技能與對手合理回應。",
+        "difficulty": "hard",
+        "search": {
+          "ownMoves": 14,
+          "choices": 28,
+          "simulations": 436
+        }
+      },
+      "elapsedMs": 274.9549569999999,
+      "oldPieceRisks": [],
+      "target": {
+        "id": 1,
+        "owner": "white",
+        "type": "shield",
+        "coord": "D4",
+        "x": 3,
+        "y": 3,
+        "hp": 14,
+        "maxHp": 14,
+        "healing": 0,
+        "damage": 1,
+        "incoming": 3,
+        "sources": [
+          {
+            "id": 2,
+            "coord": "D5",
+            "owner": "black",
+            "type": "spear",
+            "share": 3,
+            "attack": {
+              "base": 6,
+              "weather": 0,
+              "support": 0,
+              "air": 0,
+              "skill": 0,
+              "morale": 0,
+              "total": 6
+            }
+          }
+        ],
+        "baseAttack": 3,
+        "weather": 0,
+        "attack": {
+          "base": 3,
+          "weather": 0,
+          "support": 0,
+          "air": 0,
+          "skill": 0,
+          "morale": 1,
+          "total": 4
+        },
+        "defense": 3,
+        "skillDefense": 0,
+        "flankBonus": 0,
+        "damageBefore": 3,
+        "expectedHp": 13,
+        "liberties": [
+          {
+            "x": 3,
+            "y": 2,
+            "coord": "D3",
+            "legal": true
+          },
+          {
+            "x": 2,
+            "y": 3,
+            "coord": "C4",
+            "legal": true
+          },
+          {
+            "x": 4,
+            "y": 3,
+            "coord": "E4",
+            "legal": true
+          }
+        ],
+        "surroundScored": false,
+        "surround": null
+      },
+      "publicPosition": {
+        "rulesVersion": "fc-rules-7",
+        "profile": "A-fix-D5",
+        "gameId": "constructed-preview",
+        "matchMode": "online",
+        "weather": null,
+        "lastSettlement": null,
+        "roundHistory": [],
+        "roundStart": null,
+        "units": [
+          {
+            "id": 1,
+            "owner": "white",
+            "type": "shield",
+            "x": 3,
+            "y": 3,
+            "level": 0,
+            "hp": 14,
+            "alive": true,
+            "inReserve": false,
+            "enteredRound": 1,
+            "experience": 0,
+            "killIds": [],
+            "scoredBy": {
+              "white": false,
+              "black": false
+            }
+          },
+          {
+            "id": 2,
+            "owner": "black",
+            "type": "spear",
+            "x": 3,
+            "y": 4,
+            "level": 0,
+            "hp": 10,
+            "alive": true,
+            "inReserve": false,
+            "enteredRound": 1,
+            "experience": 0,
+            "killIds": [],
+            "scoredBy": {
+              "white": false,
+              "black": false
+            }
+          }
+        ],
+        "morale": {
+          "white": 75,
+          "black": 50
+        },
+        "reserve": {
+          "white": [],
+          "black": []
+        },
+        "generalUsed": {
+          "white": false,
+          "black": false
+        },
+        "round": 6,
+        "first": "white",
+        "order": [
+          "white",
+          "black"
+        ],
+        "turnIndex": 0,
+        "phase": "turn",
+        "revision": 0,
+        "actionIds": [],
+        "confirmations": {
+          "white": null,
+          "black": null
+        },
+        "log": [],
+        "done": false,
+        "result": null,
+        "nextId": 3
+      }
+    }
+  ],
+  "level": "Fixed public engine positions, not browser or human difficulty"
+}

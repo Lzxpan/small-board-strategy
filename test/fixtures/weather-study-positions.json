@@ -1,0 +1,981 @@
+{
+  "schemaVersion": 1,
+  "rulesProfile": "TianShi-D5",
+  "kind": "Preregistered isolated one-round fixed-public-reply engine study; not played alternatives, humans, retention or complete games",
+  "samples": [
+    {
+      "id": "2-vs-12",
+      "whiteTotal": 2,
+      "blackTotal": 12
+    },
+    {
+      "id": "3-vs-11",
+      "whiteTotal": 3,
+      "blackTotal": 11
+    },
+    {
+      "id": "4-vs-10",
+      "whiteTotal": 4,
+      "blackTotal": 10
+    },
+    {
+      "id": "7-vs-7",
+      "whiteTotal": 7,
+      "blackTotal": 7
+    },
+    {
+      "id": "10-vs-4",
+      "whiteTotal": 10,
+      "blackTotal": 4
+    },
+    {
+      "id": "12-vs-2",
+      "whiteTotal": 12,
+      "blackTotal": 2
+    }
+  ],
+  "unknownOpponentSkill": null,
+  "positions": [
+    {
+      "id": "P01",
+      "title": "逆風保將：撤回與前方支援",
+      "round": 8,
+      "first": "white",
+      "actor": "white",
+      "goalId": 1,
+      "morale": {
+        "white": 50,
+        "black": 50
+      },
+      "units": [
+        {
+          "id": 1,
+          "owner": "white",
+          "type": "general",
+          "at": "D4",
+          "hp": 5
+        },
+        {
+          "id": 2,
+          "owner": "black",
+          "type": "spear",
+          "at": "D5",
+          "hp": 10
+        },
+        {
+          "id": 3,
+          "owner": "black",
+          "type": "shield",
+          "at": "C4",
+          "hp": 14
+        }
+      ],
+      "opponent": {
+        "move": {
+          "kind": "skip"
+        },
+        "skill": null,
+        "visibility": "Fixed public diagnostic reply; not an inferred private action or universal opponent response"
+      },
+      "branches": [
+        {
+          "id": "withdraw",
+          "label": "撤回舊將",
+          "move": {
+            "kind": "withdraw",
+            "unitId": 1
+          },
+          "skill": null
+        },
+        {
+          "id": "support",
+          "label": "D3盾支援留將",
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "at": "D3"
+          },
+          "skill": null
+        }
+      ]
+    },
+    {
+      "id": "P02",
+      "title": "順風出槍：增加第二打點或盾線",
+      "round": 8,
+      "first": "white",
+      "actor": "white",
+      "goalId": 1,
+      "morale": {
+        "white": 50,
+        "black": 50
+      },
+      "units": [
+        {
+          "id": 1,
+          "owner": "white",
+          "type": "shield",
+          "at": "C4",
+          "hp": 10
+        },
+        {
+          "id": 2,
+          "owner": "black",
+          "type": "shield",
+          "at": "D4",
+          "hp": 8
+        }
+      ],
+      "opponent": {
+        "move": {
+          "kind": "skip"
+        },
+        "skill": null,
+        "visibility": "Fixed public diagnostic reply; not an inferred private action or universal opponent response"
+      },
+      "branches": [
+        {
+          "id": "spear",
+          "label": "D3槍夾擊",
+          "move": {
+            "kind": "deploy",
+            "unitType": "spear",
+            "at": "D3"
+          },
+          "skill": null
+        },
+        {
+          "id": "shield",
+          "label": "C3盾接線",
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "at": "C3"
+          },
+          "skill": null
+        }
+      ]
+    },
+    {
+      "id": "P03",
+      "title": "封最後一氣：角落目標仍可存活",
+      "round": 8,
+      "first": "white",
+      "actor": "white",
+      "goalId": 1,
+      "morale": {
+        "white": 50,
+        "black": 50
+      },
+      "units": [
+        {
+          "id": 1,
+          "owner": "white",
+          "type": "shield",
+          "at": "A2",
+          "hp": 14
+        },
+        {
+          "id": 2,
+          "owner": "black",
+          "type": "shield",
+          "at": "A1",
+          "hp": 14
+        }
+      ],
+      "opponent": {
+        "move": {
+          "kind": "skip"
+        },
+        "skill": null,
+        "visibility": "Fixed public diagnostic reply; not an inferred private action or universal opponent response"
+      },
+      "branches": [
+        {
+          "id": "close",
+          "label": "B1盾封口",
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "at": "B1"
+          },
+          "skill": null
+        },
+        {
+          "id": "pressure",
+          "label": "B2槍接線",
+          "move": {
+            "kind": "deploy",
+            "unitType": "spear",
+            "at": "B2"
+          },
+          "skill": null
+        }
+      ]
+    },
+    {
+      "id": "P04",
+      "title": "封口但同輪死亡：不疊領包圍收入",
+      "round": 8,
+      "first": "white",
+      "actor": "white",
+      "goalId": 1,
+      "morale": {
+        "white": 50,
+        "black": 50
+      },
+      "units": [
+        {
+          "id": 1,
+          "owner": "white",
+          "type": "spear",
+          "at": "A2",
+          "hp": 10
+        },
+        {
+          "id": 2,
+          "owner": "black",
+          "type": "spear",
+          "at": "A1",
+          "hp": 1
+        }
+      ],
+      "opponent": {
+        "move": {
+          "kind": "skip"
+        },
+        "skill": null,
+        "visibility": "Fixed public diagnostic reply; not an inferred private action or universal opponent response"
+      },
+      "branches": [
+        {
+          "id": "close",
+          "label": "B1盾封口",
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "at": "B1"
+          },
+          "skill": null
+        },
+        {
+          "id": "support",
+          "label": "B2盾支援",
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "at": "B2"
+          },
+          "skill": null
+        }
+      ]
+    },
+    {
+      "id": "P05",
+      "title": "支援與解圍：救角落一氣或側翼反擊",
+      "round": 8,
+      "first": "white",
+      "actor": "white",
+      "goalId": 1,
+      "morale": {
+        "white": 50,
+        "black": 50
+      },
+      "units": [
+        {
+          "id": 1,
+          "owner": "white",
+          "type": "shield",
+          "at": "A1",
+          "hp": 8
+        },
+        {
+          "id": 2,
+          "owner": "black",
+          "type": "shield",
+          "at": "B1",
+          "hp": 14
+        }
+      ],
+      "opponent": {
+        "move": {
+          "kind": "skip"
+        },
+        "skill": null,
+        "visibility": "Fixed public diagnostic reply; not an inferred private action or universal opponent response"
+      },
+      "branches": [
+        {
+          "id": "escape",
+          "label": "A2盾救氣",
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "at": "A2"
+          },
+          "skill": null
+        },
+        {
+          "id": "counter",
+          "label": "B2槍反擊",
+          "move": {
+            "kind": "deploy",
+            "unitType": "spear",
+            "at": "B2"
+          },
+          "skill": null
+        }
+      ]
+    },
+    {
+      "id": "P06",
+      "title": "架盾跨75：付費後失去本輪加攻",
+      "round": 8,
+      "first": "white",
+      "actor": "white",
+      "goalId": 1,
+      "morale": {
+        "white": 75,
+        "black": 50
+      },
+      "units": [
+        {
+          "id": 1,
+          "owner": "white",
+          "type": "shield",
+          "at": "D4",
+          "hp": 4
+        },
+        {
+          "id": 2,
+          "owner": "black",
+          "type": "spear",
+          "at": "D5",
+          "hp": 10
+        }
+      ],
+      "opponent": {
+        "move": {
+          "kind": "skip"
+        },
+        "skill": null,
+        "visibility": "Fixed public diagnostic reply; not an inferred private action or universal opponent response"
+      },
+      "branches": [
+        {
+          "id": "guard",
+          "label": "C4盾＋D4架盾",
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "at": "C4"
+          },
+          "skill": {
+            "skill": "guard",
+            "actorId": 1
+          }
+        },
+        {
+          "id": "free",
+          "label": "C4盾且不放技",
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "at": "C4"
+          },
+          "skill": null
+        }
+      ]
+    },
+    {
+      "id": "P07",
+      "title": "架盾保命：同一部署只比較技能",
+      "round": 8,
+      "first": "white",
+      "actor": "white",
+      "goalId": 1,
+      "morale": {
+        "white": 50,
+        "black": 50
+      },
+      "units": [
+        {
+          "id": 1,
+          "owner": "white",
+          "type": "shield",
+          "at": "D4",
+          "hp": 2
+        },
+        {
+          "id": 2,
+          "owner": "black",
+          "type": "spear",
+          "at": "D5",
+          "hp": 10
+        }
+      ],
+      "opponent": {
+        "move": {
+          "kind": "skip"
+        },
+        "skill": null,
+        "visibility": "Fixed public diagnostic reply; not an inferred private action or universal opponent response"
+      },
+      "branches": [
+        {
+          "id": "guard",
+          "label": "C4盾＋D4架盾",
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "at": "C4"
+          },
+          "skill": {
+            "skill": "guard",
+            "actorId": 1
+          }
+        },
+        {
+          "id": "free",
+          "label": "C4盾且不放技",
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "at": "C4"
+          },
+          "skill": null
+        }
+      ]
+    },
+    {
+      "id": "P08",
+      "title": "救援改餘數：先補血再建立同時攻擊",
+      "round": 6,
+      "first": "white",
+      "actor": "white",
+      "goalId": 2,
+      "morale": {
+        "white": 50,
+        "black": 50
+      },
+      "units": [
+        {
+          "id": 1,
+          "owner": "white",
+          "type": "general",
+          "at": "B4",
+          "hp": 16
+        },
+        {
+          "id": 2,
+          "owner": "white",
+          "type": "spear",
+          "at": "C4",
+          "hp": 1
+        },
+        {
+          "id": 3,
+          "owner": "white",
+          "type": "spear",
+          "at": "E4",
+          "hp": 3
+        },
+        {
+          "id": 4,
+          "owner": "black",
+          "type": "spear",
+          "at": "D4",
+          "hp": 10
+        },
+        {
+          "id": 5,
+          "owner": "black",
+          "type": "shield",
+          "at": "D3",
+          "hp": 14
+        }
+      ],
+      "opponent": {
+        "move": {
+          "kind": "skip"
+        },
+        "skill": null,
+        "visibility": "Fixed public diagnostic reply; not an inferred private action or universal opponent response"
+      },
+      "branches": [
+        {
+          "id": "heal",
+          "label": "略過＋B4救C4",
+          "move": {
+            "kind": "skip"
+          },
+          "skill": {
+            "skill": "heal",
+            "actorId": 1,
+            "targetId": 2
+          }
+        },
+        {
+          "id": "free",
+          "label": "略過且不放技",
+          "move": {
+            "kind": "skip"
+          },
+          "skill": null
+        }
+      ]
+    },
+    {
+      "id": "P09",
+      "title": "末輪：官方勝負優先於局部換子",
+      "round": 24,
+      "first": "white",
+      "actor": "white",
+      "goalId": 1,
+      "morale": {
+        "white": 6,
+        "black": 4
+      },
+      "units": [
+        {
+          "id": 1,
+          "owner": "white",
+          "type": "spear",
+          "at": "D4",
+          "hp": 5
+        },
+        {
+          "id": 2,
+          "owner": "black",
+          "type": "shield",
+          "at": "D5",
+          "hp": 5
+        }
+      ],
+      "opponent": {
+        "move": {
+          "kind": "skip"
+        },
+        "skill": null,
+        "visibility": "Fixed public diagnostic reply; not an inferred private action or universal opponent response"
+      },
+      "branches": [
+        {
+          "id": "kill",
+          "label": "C5槍追加打點",
+          "move": {
+            "kind": "deploy",
+            "unitType": "spear",
+            "at": "C5"
+          },
+          "skill": null
+        },
+        {
+          "id": "support",
+          "label": "D3盾支援",
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "at": "D3"
+          },
+          "skill": null
+        }
+      ]
+    },
+    {
+      "id": "P10",
+      "title": "低士氣：突刺與保留成本",
+      "round": 8,
+      "first": "white",
+      "actor": "white",
+      "goalId": 1,
+      "morale": {
+        "white": 8,
+        "black": 8
+      },
+      "units": [
+        {
+          "id": 1,
+          "owner": "white",
+          "type": "spear",
+          "at": "D4",
+          "hp": 5
+        },
+        {
+          "id": 2,
+          "owner": "black",
+          "type": "spear",
+          "at": "D5",
+          "hp": 5
+        }
+      ],
+      "opponent": {
+        "move": {
+          "kind": "skip"
+        },
+        "skill": null,
+        "visibility": "Fixed public diagnostic reply; not an inferred private action or universal opponent response"
+      },
+      "branches": [
+        {
+          "id": "charge",
+          "label": "C4盾＋D4突刺",
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "at": "C4"
+          },
+          "skill": {
+            "skill": "charge",
+            "actorId": 1
+          }
+        },
+        {
+          "id": "free",
+          "label": "C4盾且不放技",
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "at": "C4"
+          },
+          "skill": null
+        }
+      ]
+    },
+    {
+      "id": "P11",
+      "title": "安全重派：保留將軍HP且本輪無技能",
+      "round": 8,
+      "first": "white",
+      "actor": "white",
+      "goalId": 2,
+      "morale": {
+        "white": 50,
+        "black": 50
+      },
+      "units": [
+        {
+          "id": 1,
+          "owner": "white",
+          "type": "general",
+          "at": null,
+          "hp": 8,
+          "inReserve": true,
+          "level": 0,
+          "experience": 0
+        },
+        {
+          "id": 2,
+          "owner": "white",
+          "type": "shield",
+          "at": "D4",
+          "hp": 4
+        },
+        {
+          "id": 3,
+          "owner": "black",
+          "type": "shield",
+          "at": "D5",
+          "hp": 14
+        }
+      ],
+      "opponent": {
+        "move": {
+          "kind": "skip"
+        },
+        "skill": null,
+        "visibility": "Fixed public diagnostic reply; not an inferred private action or universal opponent response"
+      },
+      "branches": [
+        {
+          "id": "general",
+          "label": "C4重派原將",
+          "move": {
+            "kind": "deploy",
+            "unitType": "general",
+            "at": "C4",
+            "unitId": 1
+          },
+          "skill": null
+        },
+        {
+          "id": "spear",
+          "label": "C4槍且讓將備戰",
+          "move": {
+            "kind": "deploy",
+            "unitType": "spear",
+            "at": "C4"
+          },
+          "skill": null
+        }
+      ]
+    },
+    {
+      "id": "P12",
+      "title": "既有pair8 R6：C7盾與D5槍",
+      "actor": "white",
+      "goalId": 4,
+      "publicStart": {
+        "rulesVersion": "fc-rules-7",
+        "profile": "TianShi-D5",
+        "gameId": "eadb7a2f-bfc6-4e5b-8011-e2ccd6d04de4",
+        "matchMode": "vs-ai",
+        "weather": {
+          "round": 6,
+          "status": "pending",
+          "rolls": null,
+          "proof": null
+        },
+        "lastSettlement": null,
+        "roundHistory": [],
+        "units": [
+          {
+            "id": 1,
+            "owner": "white",
+            "type": "shield",
+            "x": 6,
+            "y": 6,
+            "level": 0,
+            "hp": 1,
+            "alive": true,
+            "inReserve": false,
+            "enteredRound": 1,
+            "experience": 0,
+            "killIds": [],
+            "scoredBy": {
+              "white": false,
+              "black": true
+            }
+          },
+          {
+            "id": 2,
+            "owner": "black",
+            "type": "general",
+            "x": 3,
+            "y": 5,
+            "level": 0,
+            "hp": 5,
+            "alive": true,
+            "inReserve": false,
+            "enteredRound": 6,
+            "experience": 0,
+            "killIds": [],
+            "scoredBy": {
+              "white": true,
+              "black": false
+            }
+          },
+          {
+            "id": 3,
+            "owner": "black",
+            "type": "shield",
+            "x": 6,
+            "y": 5,
+            "level": 0,
+            "hp": 1,
+            "alive": true,
+            "inReserve": false,
+            "enteredRound": 2,
+            "experience": 0,
+            "killIds": [],
+            "scoredBy": {
+              "white": true,
+              "black": false
+            }
+          },
+          {
+            "id": 4,
+            "owner": "white",
+            "type": "general",
+            "x": 4,
+            "y": 6,
+            "level": 0,
+            "hp": 8,
+            "alive": true,
+            "inReserve": false,
+            "enteredRound": 2,
+            "experience": 0,
+            "killIds": [],
+            "scoredBy": {
+              "white": false,
+              "black": false
+            }
+          },
+          {
+            "id": 5,
+            "owner": "white",
+            "type": "shield",
+            "x": 5,
+            "y": 5,
+            "level": 0,
+            "hp": 7,
+            "alive": true,
+            "inReserve": false,
+            "enteredRound": 3,
+            "experience": 0,
+            "killIds": [],
+            "scoredBy": {
+              "white": false,
+              "black": false
+            }
+          },
+          {
+            "id": 6,
+            "owner": "black",
+            "type": "shield",
+            "x": 4,
+            "y": 5,
+            "level": 0,
+            "hp": 3,
+            "alive": true,
+            "inReserve": false,
+            "enteredRound": 3,
+            "experience": 0,
+            "killIds": [],
+            "scoredBy": {
+              "white": false,
+              "black": false
+            }
+          },
+          {
+            "id": 7,
+            "owner": "white",
+            "type": "shield",
+            "x": 6,
+            "y": 4,
+            "level": 0,
+            "hp": 14,
+            "alive": true,
+            "inReserve": false,
+            "enteredRound": 4,
+            "experience": 0,
+            "killIds": [],
+            "scoredBy": {
+              "white": false,
+              "black": false
+            }
+          },
+          {
+            "id": 8,
+            "owner": "white",
+            "type": "shield",
+            "x": 4,
+            "y": 4,
+            "level": 0,
+            "hp": 14,
+            "alive": true,
+            "inReserve": false,
+            "enteredRound": 5,
+            "experience": 0,
+            "killIds": [],
+            "scoredBy": {
+              "white": false,
+              "black": false
+            }
+          },
+          {
+            "id": 9,
+            "owner": "black",
+            "type": "shield",
+            "x": 3,
+            "y": 6,
+            "level": 0,
+            "hp": 13,
+            "alive": true,
+            "inReserve": false,
+            "enteredRound": 5,
+            "experience": 0,
+            "killIds": [],
+            "scoredBy": {
+              "white": false,
+              "black": false
+            }
+          }
+        ],
+        "morale": {
+          "white": 60,
+          "black": 50
+        },
+        "reserve": {
+          "white": [],
+          "black": []
+        },
+        "generalUsed": {
+          "white": true,
+          "black": true
+        },
+        "round": 6,
+        "first": "black",
+        "order": [
+          "black",
+          "white"
+        ],
+        "turnIndex": 1,
+        "phase": "turn",
+        "revision": 22,
+        "actionIds": [
+          "f1395b7b-7b8e-47d4-89e4-c7b8ef3c0bd2",
+          "ai-9f284693-7b8d-4196-aade-f668762d0f19",
+          "ai-d828d2d6-7403-45e3-8751-afcd1ad9326e",
+          "8afac6b1-48e2-4356-bf51-3efd55cb3638",
+          "f8819311-98b8-42ba-9f15-b368fd8a34e3",
+          "ai-0965f455-fbc2-4bad-9803-5c5f1e5c05b3",
+          "ai-e479afb2-b727-4604-963d-ecb16ded6f7c",
+          "23e420a2-9b72-4688-87b6-83381ca81054",
+          "c3da3732-5799-4b60-bdf8-f61e1df964f7",
+          "ai-c46980f4-365f-43e4-bb90-2635d7d4b93b",
+          "ai-3bb7b5f8-babf-4b0b-a2fb-a38d6ad0d148"
+        ],
+        "confirmations": {
+          "white": null,
+          "black": {
+            "actionId": "ai-3bb7b5f8-babf-4b0b-a2fb-a38d6ad0d148",
+            "move": {
+              "kind": "deploy",
+              "unitType": "general",
+              "x": 3,
+              "y": 5,
+              "unitId": 2
+            },
+            "commitment": null
+          }
+        },
+        "log": [],
+        "done": false,
+        "result": null,
+        "nextId": 10,
+        "roundStart": null
+      },
+      "source": "test/fixtures/dice-decision-branches-v0.1.16.json pair=8 round=6; public board after black redeployed general; historical outcomes are not copied",
+      "opponent": {
+        "alreadyConfirmed": true,
+        "skill": null,
+        "visibility": "Black D6 general redeployment is already public; unknown skill=null"
+      },
+      "branches": [
+        {
+          "id": "C7-shield",
+          "label": "C7盾",
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "x": 2,
+            "y": 6
+          },
+          "skill": null
+        },
+        {
+          "id": "D5-spear",
+          "label": "D5槍",
+          "move": {
+            "kind": "deploy",
+            "unitType": "spear",
+            "x": 3,
+            "y": 4
+          },
+          "skill": null
+        }
+      ]
+    }
+  ]
+}
