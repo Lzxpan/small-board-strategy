@@ -1,0 +1,23 @@
+'use strict';
+let turnPresentation=null;
+const presentationGames=new Set();
+let lastBattleKey=null;
+function cancelPresentations(){turnPresentation=null;lastBattleKey=null;window.FangcunDiceView?.cancelPresentation('leave');window.FangcunBattleView?.destroy(boardEl);}
+function renderBattlePresentation(){
+ const s=G.lastSettlement,initial=!presentationGames.has(G.gameId);presentationGames.add(G.gameId);
+ const battleKey=s?`${G.gameId}:${s.round}`:null;if(battleKey&&lastBattleKey!==battleKey){window.FangcunDiceView?.cancelPresentation('settlement');lastBattleKey=battleKey;}
+ const visual=s?.visual;
+ const enriched=s?{...s,hp:s.hp.map(row=>({...row,maxHp:Rules.maxHp(Rules.unitById(G,row.id))})),attackEvents:(visual?.attacks||[]).map(([sourceId,targetId,share,flank])=>{const a=Rules.unitById(G,sourceId),b=Rules.unitById(G,targetId);return{sourceId,targetId,share,flank,from:Rules.coord(a),to:Rules.coord(b),side:a.owner};})}:null;
+ const meaningful=s&&(s.hp.some(u=>u.before!==u.healed||u.healed!==u.after)||s.skills.some(k=>k.status==='activated')||s.promotions.length||Rules.SIDES.some(side=>s.morale[side].net!==0));
+ window.FangcunBattleView?.render(boardEl,{gameId:G.gameId,profile:G.profile,settlement:enriched,units:G.units,animate:!initial&&!!meaningful});
+}
+function ensureTurnPresentation(){
+ if(!Rules.weatherEnabled(G)||G.done||G.phase!=='turn'||!Rules.weatherReady(G)||isOnline()&&(!net?.ready||!playingMatch(net)))return Promise.resolve();
+ const gameId=G.gameId,side=currentSide(),key=`${G.gameId}:${G.round}:${side}`;if(turnPresentation?.key===key)return turnPresentation.promise;
+ const round=G.round;
+ const promise=(async()=>{await window.FangcunBattleView?.whenIdle(boardEl);if(G.gameId!==gameId||G.round!==round||currentSide()!==side||G.done)return;
+  await window.FangcunDiceView?.presentTurn({gameId:G.gameId,round,actor:side,profile:G.profile,roll:G.weather.rolls[side],label:isComputer(side)?'電腦（黑方）天時':`${sideName(side)}天時`,enabled:true,animate:true});})();
+ turnPresentation={key,promise};return promise;
+}
+function currentTurnPresentation(){return ensureTurnPresentation();}
+function showResultAfterPresentation(){if($('#result').open||!Rules.resultPresentation(G)||!window.FangcunBattleView?.getTiming(boardEl)?.playing){showResult();return;}const game=G,round=G.round;Promise.resolve(window.FangcunBattleView?.whenIdle(boardEl)).then(()=>{if(G===game&&G.round===round&&G.done&&!resultDismissed)showResult();});}

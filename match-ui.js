@@ -22,9 +22,7 @@ function openBattleDrawer(tab = 'preview') {
 
 function renderCompactInfo() {
   const row = previewFocus(turnPreview), inspected = Rules.unitById(G, inspectedUnitId);
-  $('#compactRisk').textContent = row ? `${row.coord}${unitTypeName(row.type)}：依目前盤面預估剩 ${row.expectedHp} HP · ${row.liberties.length} 氣`
-    : Rules.onBoard(inspected) ? `${Rules.coord(inspected)}${unitTypeName(inspected.type)} · ${Rules.libertyPoints(G, Rules.group(G, inspected)).size} 氣；查看棋群`
-      : G.done ? '查看末盤棋群與條件' : '查看棋群、來傷與包圍條件';
+  $('#compactRisk').textContent = row ? '展開攻擊來源與氣位' : Rules.onBoard(inspected) ? `${Rules.coord(inspected)}棋群與氣位` : G.done?'末盤與戰報':'展開戰鬥明細';
 }
 async function ensureMatchFlow() {
   matchFlowLoad ||= import(new URL(`./match-flow.mjs?v=${GAME_VERSION}`, location.href).href);
@@ -251,7 +249,7 @@ function renderPublicRisk() {
   add(details,'summary','查看攻擊來源與包圍條件');
   const list=add(details,'ul','');list.dataset.hint='damage';
   if(!row.sources.length)add(list,'li','目前沒有相鄰敵棋來襲，預估傷害 0。');
-  for(const source of row.sources)add(list,'li',`${sideName(source.owner)} ${source.coord}${unitTypeName(source.type)}：分配 ${source.share} 攻擊。`);
+  for(const source of row.sources){add(list,'li',`${sideName(source.owner)} ${source.coord}${unitTypeName(source.type)}：分配 ${source.share} 攻擊份額（不是目標實扣HP）。`);if(source.attack){const a=source.attack;add(list,'li',`來源總攻：基攻 ${a.base}＋天時 ${a.weather}＋支援 ${a.support}＋氣 ${a.air}＋技能 ${a.skill}＋士氣 ${a.morale}，最低1後 ${a.total}，再分火。`);}}
   add(details,'p',`來襲份額 ${row.sources.reduce((sum,source)=>sum+source.share,0)}＋夾擊合計 ${row.flankBonus}＝${row.incoming}；防禦 ${row.defense}＋架盾 ${row.skillDefense}，只扣一次。正值來襲至少造成 1 傷害，零來襲不扣血。`).dataset.hint='damage';
   if(points.length)add(details,'p',`現有氣位：${points.join('、')}；可部署判定依目前棋面。`).dataset.hint='liberty';
   const rules=Rules.settingsFor(G),surround=row.surround,scorer=other(row.owner);
@@ -269,30 +267,7 @@ function renderPublicRisk() {
   assumption.id='publicRiskAssumption';panel.setAttribute('aria-describedby',assumption.id);
 }
 
-function renderTurningPoints() {
-  const container = $('#resultTurningPoints');
-  container.replaceChildren();
-  const history = G?.roundHistory || [];
-  const score = r => Math.abs((r.morale.white.final-r.morale.black.final)-(r.morale.white.start-r.morale.black.start));
-  const selected = [...history].sort((a,b)=>score(b)-score(a)||a.round-b.round).slice(0,2);
-  for (const entry of selected) {
-    const details = document.createElement('details'), title = document.createElement('summary');
-    title.textContent = `轉折第 ${entry.round} 輪：白 ${entry.morale.white.start}→${entry.morale.white.final}／黑 ${entry.morale.black.start}→${entry.morale.black.final}`;
-    details.append(title);
-    for (const r of history.filter(x=>Math.abs(x.round-entry.round)<=1)) {
-      const line = document.createElement('p');
-      line.textContent = `第 ${r.round} 輪：` + Rules.SIDES.map(side => `${sideName(side)} ${moveWithCoordinate(r.moves?.[side])}；技能費 ${r.morale[side].skill}、擊殺 +${r.morale[side].kills}、陣亡 ${r.morale[side].losses}、包圍 +${r.morale[side].surround}、撤回 ${r.morale[side].withdrawal}`).join('／');
-      details.append(line);
-      const changes = document.createElement('p');
-      changes.textContent = `陣亡：${r.deaths.map(u=>`${sideName(u.owner)}${u.coord}${unitTypeName(u.type)}`).join('、')||'無'}。` + (r.hp || []).filter(u=>u.before!==u.after || u.before!==u.healed).map(u=>`${sideName(u.owner)}${u.coord} HP ${u.before}→治療後${u.healed}→交戰後${u.after}`).join('；');
-      details.append(changes);
-    }
-    container.append(details);
-  }
-  const hint = document.createElement('p');
-  hint.textContent = selected.length ? '以上依已發生的士氣差變化排序，不代表最佳或最差手。下一局你想改哪次部署、撤回或技能？可展開前後輪比較。' : '本局沒有已結算的回合紀錄。';
-  container.append(hint);
-}
+function renderTurningPoints() { renderDecisionTurningPoints(); }
 
 document.addEventListener('click', event => {
   const button = event.target.closest('button'); if (!button) return;

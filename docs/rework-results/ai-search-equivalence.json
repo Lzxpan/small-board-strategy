@@ -1,0 +1,125 @@
+{
+  "kind": "Fixed-intent replay plus four predetermined search-equivalence checks; not 120 new AI games, not renewed strength-order validation",
+  "loadedEngine": "/workspace/small-board-strategy/rules.js",
+  "sourceSha256": "73eba8c8bf02304e61f34ebeb3a2161c083b340df0c2f21fde7fbe128ee32099",
+  "originalBatchSourceSha256": "ad26511b1195694d7b0e6b59dbcc625f5df04437ed3033d2ba2bd4de3921669c",
+  "originalBenchmarkUnchanged": true,
+  "games": 120,
+  "actions": 4076,
+  "rounds": 2038,
+  "replayPassed": true,
+  "selectionRule": "For each difficulty, first round24/turnIndex1 public position in plan.jobs order, leg0 then leg1, chronological actions; never select by outcome",
+  "searchCases": [
+    {
+      "difficulty": "novice",
+      "gameId": "advanced-vs-novice-center-130363-leg0",
+      "round": 24,
+      "color": "white",
+      "publicInputHash": "3f0717cdc05569b9b0b79476cdef1d5add9080f20a4ebb07b4a8627e2fd9a29c",
+      "move": {
+        "kind": "skip"
+      },
+      "skill": null,
+      "value": -100000,
+      "outcomeRank": -1,
+      "oldSearch": {
+        "ownMoves": 40,
+        "choices": 599,
+        "simulations": 10183
+      },
+      "newSearch": {
+        "ownMoves": 40,
+        "choices": 239,
+        "simulations": 1602
+      },
+      "recordedTwoWorkerElapsedMs": 3771.9639210000005,
+      "currentSingleProcessElapsedMs": 623.11103,
+      "passed": true
+    },
+    {
+      "difficulty": "advanced",
+      "gameId": "advanced-vs-novice-center-130363-leg1",
+      "round": 24,
+      "color": "white",
+      "publicInputHash": "b2c3db7ffdb0730680b5744b3a987c79b28a073c849ad9034168658ac7309423",
+      "move": {
+        "kind": "skip"
+      },
+      "skill": null,
+      "value": 100000,
+      "outcomeRank": 1,
+      "oldSearch": {
+        "ownMoves": 38,
+        "choices": 682,
+        "simulations": 10912
+      },
+      "newSearch": {
+        "ownMoves": 38,
+        "choices": 264,
+        "simulations": 1404
+      },
+      "recordedTwoWorkerElapsedMs": 4115.828363999997,
+      "currentSingleProcessElapsedMs": 396.26339499999995,
+      "passed": true
+    },
+    {
+      "difficulty": "standard",
+      "gameId": "standard-vs-advanced-center-130363-leg1",
+      "round": 24,
+      "color": "white",
+      "publicInputHash": "ef63088e1c065fe04ef3f78c6ec6452e19625451c0dbb64aa69b211103b00425",
+      "move": {
+        "kind": "deploy",
+        "unitType": "shield",
+        "x": 2,
+        "y": 2
+      },
+      "skill": null,
+      "value": 100000,
+      "outcomeRank": 1,
+      "oldSearch": {
+        "ownMoves": 46,
+        "choices": 597,
+        "simulations": 8955
+      },
+      "newSearch": {
+        "ownMoves": 46,
+        "choices": 229,
+        "simulations": 847
+      },
+      "recordedTwoWorkerElapsedMs": 2808.265471999999,
+      "currentSingleProcessElapsedMs": 303.2389210000001,
+      "passed": true
+    },
+    {
+      "difficulty": "hard",
+      "gameId": "hard-vs-standard-center-104729-leg0",
+      "round": 24,
+      "color": "white",
+      "publicInputHash": "61745768c445e232f62b0dc1692da9fd70258e05436b566fedd9d136b4ccccfa",
+      "move": {
+        "kind": "skip"
+      },
+      "skill": null,
+      "value": 100000,
+      "outcomeRank": 1,
+      "oldSearch": {
+        "ownMoves": 40,
+        "choices": 639,
+        "simulations": 639
+      },
+      "newSearch": {
+        "ownMoves": 40,
+        "choices": 199,
+        "simulations": 199
+      },
+      "recordedTwoWorkerElapsedMs": 238.11443100002361,
+      "currentSingleProcessElapsedMs": 69.81933600000048,
+      "passed": true
+    }
+  ],
+  "missingLevels": [],
+  "elapsedMs": 4520.986752,
+  "timingLimit": "Recorded timings used two simulation workers; current checks use a warmed single process. Do not call the ratio a controlled performance gain or a phone benchmark.",
+  "passed": true
+}

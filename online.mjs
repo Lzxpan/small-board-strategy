@@ -159,6 +159,10 @@ export function validPublicState(state, config) {
   })) return false;
   const ids = new Set(state.units.map(unit => unit.id));
   if (ids.size !== state.units.length) return false;
+  const occupied=state.units.filter(u=>u.alive&&!u.inReserve).map(u=>`${u.x},${u.y}`);
+  if(new Set(occupied).size!==occupied.length)return false;
+  const reviewBoard=value=>Array.isArray(value)&&value.length<=51&&value.every(t=>Array.isArray(t)&&t.length===8&&integer(t[0],1,10000)&&integer(t[1],0,1)&&integer(t[2],0,2)&&integer(t[5],1,100)&&integer(t[6],1,100)&&t[5]<=t[6]&&integer(t[7],0,1)&&(t[7]?t[2]===0&&t[3]===-1&&t[4]===-1:integer(t[3],0,6)&&integer(t[4],0,6)))&&new Set(value.map(t=>t[0])).size===value.length;
+  if(state.roundStart!=null&&!reviewBoard(state.roundStart))return false;
   function validSettlement(settlement) {
     if (!settlement) return false;
     const coord = value => typeof value === 'string' && /^[A-G][1-7]$/.test(value);
@@ -168,6 +172,8 @@ export function validPublicState(state, config) {
       || !Array.isArray(settlement.promotions) || settlement.promotions.length>2
       || !Array.isArray(settlement.surrounds) || settlement.surrounds.length>49) return false;
     if (!validWeather(settlement.weather,settlement.round,true)) return false;
+    const v=settlement.visual;
+    if(v!=null&&(!v||Object.keys(v).some(k=>!['before','attacks','reserve'].includes(k))||(v.before!=null&&!reviewBoard(v.before))||!reviewBoard(v.reserve)||v.reserve.some(t=>!t[7])||(v.attacks!=null&&(!Array.isArray(v.attacks)||v.attacks.length>196||v.attacks.some(t=>!Array.isArray(t)||t.length!==4||!ids.has(t[0])||!ids.has(t[1])||!integer(t[2],0,100)||!integer(t[3],0,1))))))return false;
     for (const player of ['white','black']) {
       const ledger=settlement.morale?.[player];
       if (!ledger || ['start','withdrawal','skill','battle','surround','kills','losses','net','unclamped','final'].some(key=>!integer(ledger[key],-1000,1000))) return false;
@@ -181,7 +187,7 @@ export function validPublicState(state, config) {
     if (settlement.promotions.some(item=>!side(item.owner)||!coord(item.coord)||['level','hp','oldMax','maxHp','oldHeal','heal','experience'].some(key=>!integer(item[key],0,100)))) return false;
     if (settlement.surrounds.some(item=>!side(item.side)||!coord(item.coord)||!integer(item.id,1,10000)||!integer(item.award,0,100)||typeof item.reason!=='string'||item.reason.length>200)) return false;
     if (!settlement.moves || ['white','black'].some(player=>!move(settlement.moves[player]))) return false;
-    if (!Array.isArray(settlement.hp) || settlement.hp.length>49 || settlement.hp.some(item=>!integer(item.id,1,10000)||!side(item.owner)||!coord(item.coord)||!Object.hasOwn(config.units,item.type)||['before','healed','after'].some(key=>!integer(item[key],0,100)))) return false;
+    if (!Array.isArray(settlement.hp) || settlement.hp.length>49 || settlement.hp.some(item=>!ids.has(item.id)||!integer(item.id,1,10000)||!side(item.owner)||!coord(item.coord)||!Object.hasOwn(config.units,item.type)||['before','healed','after'].some(key=>!integer(item[key],0,100)))) return false;
     return true;
   }
   if (state.lastSettlement != null && !validSettlement(state.lastSettlement)) return false;

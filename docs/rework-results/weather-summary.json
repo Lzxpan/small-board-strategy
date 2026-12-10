@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 1,
+  "evidenceLevel": "Engine-only fixed-public-reply diagnostics; not browser games, humans, global balance or retention",
+  "planSha256": "c2e00c8021635dd5781e935d1e608f3643788a2e29519e0700a09d7aa4d9ef91",
+  "rulesSourceSha256": "ad26511b1195694d7b0e6b59dbcc625f5df04437ed3033d2ba2bd4de3921669c",
+  "modifiedSourceHashes": {
+    "O": "ad26511b1195694d7b0e6b59dbcc625f5df04437ed3033d2ba2bd4de3921669c",
+    "C": "db331a34bde207fb73a054340c12ee48232f5fa2a66dd602343380e752623478",
+    "M": "c7380a3255de537c1c1f0a1201f4dfb82ff3e14611d35fdc9d6d46a9a01769ca"
+  },
+  "math": {
+    "O": {
+      "outcomes": 36,
+      "sum": 10,
+      "squaredSum": 70,
+      "mean": 0.2777777777777778,
+      "variance": 1.867283950617284,
+      "zeroCount": 20,
+      "zeroProbability": 0.5555555555555556,
+      "modifierCounts": {
+        "0": 20,
+        "1": 4,
+        "2": 3,
+        "3": 2,
+        "4": 1,
+        "-3": 1,
+        "-2": 2,
+        "-1": 3
+      },
+      "absoluteGapAtLeast3Count": 264,
+      "whiteMinusBlackAtLeast3Count": 132,
+      "absoluteGapAtLeast3Probability": 0.2037037037037037,
+      "whiteMinusBlackAtLeast3Probability": 0.10185185185185185
+    },
+    "C": {
+      "outcomes": 36,
+      "sum": 7,
+      "squaredSum": 43,
+      "mean": 0.19444444444444445,
+      "variance": 1.1566358024691357,
+      "zeroCount": 20,
+      "zeroProbability": 0.5555555555555556,
+      "modifierCounts": {
+        "0": 20,
+        "1": 4,
+        "2": 6,
+        "-2": 3,
+        "-1": 3
+      },
+      "absoluteGapAtLeast3Count": 96,
+      "whiteMinusBlackAtLeast3Count": 48,
+      "absoluteGapAtLeast3Probability": 0.07407407407407407,
+      "whiteMinusBlackAtLeast3Probability": 0.037037037037037035
+    },
+    "M": {
+      "outcomes": 36,
+      "sum": 10,
+      "squaredSum": 40,
+      "mean": 0.2777777777777778,
+      "variance": 1.0339506172839505,
+      "zeroCount": 23,
+      "zeroProbability": 0.6388888888888888,
+      "modifierCounts": {
+        "0": 23,
+        "1": 4,
+        "2": 6,
+        "-2": 3
+      },
+      "absoluteGapAtLeast3Count": 60,
+      "whiteMinusBlackAtLeast3Count": 30,
+      "absoluteGapAtLeast3Probability": 0.046296296296296294,
+      "whiteMinusBlackAtLeast3Probability": 0.023148148148148147
+    }
+  },
+  "tables": {
+    "O": {
+      "samples": 72,
+      "noSolutionSamples": 0,
+      "usefulReversalPositions": [],
+      "aiChangedFromO": 0
+    },
+    "C": {
+      "samples": 72,
+      "noSolutionSamples": 0,
+      "usefulReversalPositions": [],
+      "aiChangedFromO": 15
+    },
+    "M": {
+      "samples": 72,
+      "noSolutionSamples": 0,
+      "usefulReversalPositions": [],
+      "aiChangedFromO": 20
+    }
+  },
+  "branches": 432,
+  "enumerationSettlements": 61542,
+  "aiSimulations": 45881,
+  "elapsedMs": 115426,
+  "gates": {
+    "noSolutionReduction": null,
+    "reversalRetention": null,
+    "numericPass": false,
+    "globalExchangedDiceSequences": "NOT VERIFIED",
+    "humanReplayIntent": "NOT VERIFIED",
+    "adoption": "NOT RECOMMENDED / NOT VERIFIED; keep official O"
+  }
+}

@@ -1,6 +1,6 @@
 {
   "name": "small-board-strategy",
-  "version": "0.1.16",
+  "version": "0.1.17",
   "private": true,
   "scripts": {
     "test": "node --test test/*.test.cjs test/*.test.mjs",
@@ -25,7 +25,16 @@
     "test:weather-view": "node scripts/check-weather-view.cjs",
     "playtest:dice": "node scripts/play-dice-comparison-browser.cjs",
     "test:weather-network": "node scripts/check-weather-network.cjs",
-    "replay:dice": "node scripts/replay-dice-branches.cjs"
+    "replay:dice": "node scripts/replay-dice-branches.cjs",
+    "test:rework-browser": "node scripts/check-rework-browser.cjs",
+    "test:ai-browser": "node scripts/check-ai-difficulty-browser.cjs",
+    "test:turn-dice": "node scripts/check-turn-dice-view.cjs",
+    "test:battle-view": "node scripts/check-battle-view.cjs",
+    "test:cinematic": "node scripts/check-cinematic-integration.cjs",
+    "compare:ai-levels": "node scripts/compare-ai-levels.cjs",
+    "compare:south-wall": "node scripts/compare-south-wall.cjs",
+    "study:weather": "node scripts/analyze-weather-candidates.cjs",
+    "replay:v0116": "node scripts/replay-v0116-contract.cjs"
   },
   "devDependencies": {
     "esbuild": "0.28.2",

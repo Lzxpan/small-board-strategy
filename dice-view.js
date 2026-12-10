@@ -7,15 +7,25 @@
   const active = new Set();
   const storageKey = 'fangcun.dice-view.shown.v1';
   const duration = 1100;
+  const turnStorageKey = 'fangcun.dice-turn.shown.v1';
+  const fastStorageKey = 'fangcun.dice.fast-forward.v1';
+  const turnRollMs = 1900, turnHoldMs = 800;
   const pips = { 1:[5], 2:[1,9], 3:[1,5,9], 4:[1,3,7,9], 5:[1,3,5,7,9], 6:[1,3,4,6,7,9] };
   const orientation = { 1:[0,0], 2:[-90,0], 3:[0,-90], 4:[0,90], 5:[90,0], 6:[0,180] };
   const names = { white:'白方', black:'黑方' };
   let sequence = 0;
   let shown = [];
+  let turnShown = [], fastForward = false, turnActive = null, turnContext = null;
+  const turnQueue = [], turnRequests = new Map(), idleWaiters = new Set();
   try {
     const value = JSON.parse(global.sessionStorage.getItem(storageKey) || '[]');
     if (Array.isArray(value)) shown = value.filter(key => typeof key === 'string').slice(-96);
   } catch { /* Storage may be disabled; current-document deduplication remains. */ }
+  try {
+    const value = JSON.parse(global.sessionStorage.getItem(turnStorageKey) || '[]');
+    if (Array.isArray(value)) turnShown = value.filter(key => typeof key === 'string').slice(-192);
+  } catch { /* The in-memory turn list remains available. */ }
+  try { fastForward = global.localStorage.getItem(fastStorageKey) === '1'; } catch { /* Preference is still usable for this document. */ }
   const motion = typeof global.matchMedia === 'function' ? global.matchMedia('(prefers-reduced-motion: reduce)') : null;
 
   function remember(key) {
@@ -23,6 +33,33 @@
     shown.push(key);
     shown = shown.slice(-96);
     try { global.sessionStorage.setItem(storageKey, JSON.stringify(shown)); } catch { /* No game state is stored here. */ }
+  }
+
+  function rememberTurn(key) {
+    if (turnShown.includes(key)) return;
+    turnShown.push(key);
+    turnShown = turnShown.slice(-192);
+    try { global.sessionStorage.setItem(turnStorageKey, JSON.stringify(turnShown)); } catch { /* Rendering remains deterministic without storage. */ }
+  }
+
+  function setFastForward(enabled, persist = true) {
+    fastForward = !!enabled;
+    if (persist) try { global.localStorage.setItem(fastStorageKey, fastForward ? '1' : '0'); } catch { /* Use document preference. */ }
+    global.document?.querySelectorAll('[data-fc-dice-fast-forward]').forEach(input => { input.checked = fastForward; });
+    if (fastForward) {
+      [...active].forEach(settle);
+      cancelPresentation('fast-forward');
+    }
+  }
+
+  function fastForwardControl(document) {
+    const label = element(document, 'label', 'fc-dice-fast-setting');
+    const input = element(document, 'input');
+    input.type = 'checkbox'; input.checked = fastForward;
+    input.dataset.fcDiceFastForward = '';
+    input.addEventListener('change', () => setFastForward(input.checked));
+    label.append(input, element(document, 'span', '', '快轉：之後直接顯示結果'));
+    return label;
   }
 
   function element(document, tag, className, text) {
@@ -198,9 +235,9 @@
       announcements.push(`${names[owner]}${roll.faces[0]}加${roll.faces[1]}共${roll.total}點，${readableModifier(roll.modifier)}`);
     }
     const explanation = element(state.document, 'p', 'fc-dice-explanation', '只影響各自本輪全軍攻擊；下輪重擲、不累積。攻擊加總後最低為1；HP、技能費及士氣不變。');
-    state.stage.append(explanation);
+    state.stage.append(explanation, fastForwardControl(state.document));
     state.status.textContent = `第${round}輪天時已確定。${announcements.join('；')}。`;
-    const shouldAnimate = data.animate !== false && !shown.includes(key) && threeD && !motion?.matches && !state.document.hidden;
+    const shouldAnimate = data.animate !== false && !shown.includes(key) && threeD && !motion?.matches && !state.document.hidden && !fastForward && !turnActive;
     remember(key);
     if (shouldAnimate) {
       root.dataset.diceState = 'rolling';
@@ -227,7 +264,214 @@
     root.removeAttribute('aria-label');
     for (const name of ['diceKey','round','diceState','renderMode']) delete root.dataset[name];
   }
-  motion?.addEventListener?.('change', event => { if (event.matches) [...active].forEach(settle); });
-  global.document?.addEventListener('visibilitychange', () => { if (global.document.hidden) [...active].forEach(settle); });
-  global.FangcunDiceView = Object.freeze({ render, skip, destroy });
+
+  // Full-screen, one-actor turn presentation. Its promises describe rendering
+  // only: callers must never use their outcomes as dice or network authority.
+  function isPresenting() { return !!turnActive || turnQueue.length > 0; }
+  function whenIdle() { return isPresenting() ? new Promise(resolve => idleWaiters.add(resolve)) : Promise.resolve(); }
+  function notifyIdle() {
+    if (isPresenting()) return;
+    for (const resolve of idleWaiters) resolve();
+    idleWaiters.clear();
+  }
+  function announceTurn(text) {
+    const document = global.document;
+    if (!document?.body) return;
+    let live = document.querySelector('#fc-turn-dice-announcer');
+    if (!live) {
+      live = element(document, 'p', 'fc-turn-dice-announcer');
+      live.id = 'fc-turn-dice-announcer';
+      live.setAttribute('role', 'status'); live.setAttribute('aria-live', 'polite'); live.setAttribute('aria-atomic', 'true');
+      document.body.append(live);
+    }
+    live.textContent = text;
+  }
+  function resultAnnouncement(entry) {
+    const {roll,label,round} = entry.data;
+    return `第${round}輪，${label}：${roll.faces[0]}加${roll.faces[1]}共${roll.total}點，${readableModifier(roll.modifier)}。`;
+  }
+  function presentationResult(entry, status, reason) {
+    return {status,reason,key:entry.key,gameId:entry.data.gameId,profile:entry.data.profile,round:entry.data.round,actor:entry.data.actor,
+      elapsedMs:entry.startedAt === undefined ? 0 : Math.round(global.performance.now() - entry.startedAt)};
+  }
+  function canRestoreFocus(node) {
+    return !!node?.isConnected && !node.disabled && !node.closest?.('[hidden],[inert]') && node.getClientRects().length > 0;
+  }
+  function restoreTurnFocus(entry, previous) {
+    const document = global.document;
+    if (!document) return;
+    // The overlay never moves focus on entry. Restore only its own controls,
+    // or body focus produced by removing/clicking those controls.
+    if (previous && previous !== document.body && previous !== document.documentElement && !entry.overlay?.contains(previous)) return;
+    const fallback = document.querySelector('#confirmTurn:not(:disabled)')
+      || document.querySelector('#diceWeather .fc-dice-toggle:not([hidden])')
+      || document.querySelector('#board .cell[tabindex="0"]');
+    const target = canRestoreFocus(entry.opener) ? entry.opener : canRestoreFocus(fallback) ? fallback : null;
+    target?.focus({preventScroll:true});
+  }
+  function scheduleTurn(entry, callback, ms) {
+    const timer = global.setTimeout(() => {
+      entry.timers.delete(timer);
+      if (turnActive === entry && !entry.finished) callback();
+    }, ms);
+    entry.timers.add(timer);
+    return timer;
+  }
+  function finishTurn(entry, status = 'completed', reason = 'duration', drain = true) {
+    if (!entry || entry.finished) return;
+    entry.finished = true;
+    for (const timer of entry.timers) global.clearTimeout(timer);
+    entry.timers.clear();
+    const wasActive = turnActive === entry;
+    if (wasActive) {
+      const focused = global.document.activeElement;
+      if (status !== 'completed' && entry.phase === 'rolling') announceTurn(`演出已略過。${resultAnnouncement(entry)}`);
+      turnActive = null;
+      entry.overlay?.remove();
+      global.document.body.classList.remove('fc-turn-dice-active');
+      restoreTurnFocus(entry, focused);
+    }
+    turnRequests.delete(entry.key);
+    entry.resolve(presentationResult(entry, status, reason));
+    if (drain) startNextTurn();
+    notifyIdle();
+  }
+  function cancelPresentation(reason = 'cancelled') {
+    const pending = turnQueue.splice(0);
+    const count = pending.length + (turnActive ? 1 : 0);
+    const status = reason === 'fast-forward' ? 'skipped' : 'cancelled';
+    if (turnActive) finishTurn(turnActive, status, reason, false);
+    for (const entry of pending) finishTurn(entry, status, reason, false);
+    notifyIdle();
+    return count;
+  }
+  function revealTurnResult(entry) {
+    if (turnActive !== entry || entry.finished || entry.phase === 'result') return;
+    if (entry.rollTimer) {
+      global.clearTimeout(entry.rollTimer); entry.timers.delete(entry.rollTimer); entry.rollTimer = null;
+    }
+    entry.phase = 'result';
+    entry.overlay.dataset.phase = 'result';
+    entry.overlay.classList.remove('fc-turn-is-rolling');
+    entry.overlay.classList.add('fc-turn-is-result');
+    entry.result.hidden = false;
+    entry.subtitle.textContent = '天時已落定';
+    announceTurn(resultAnnouncement(entry));
+    scheduleTurn(entry, () => finishTurn(entry), turnHoldMs);
+  }
+  function startNextTurn() {
+    if (turnActive || !turnQueue.length) { notifyIdle(); return; }
+    const entry = turnQueue.shift();
+    const document = global.document;
+    if (!document?.body || document.hidden || document.querySelector('dialog[open]')) {
+      finishTurn(entry, 'skipped', document?.hidden ? 'background' : 'dialog-open');
+      return;
+    }
+    if (fastForward) { finishTurn(entry, 'skipped', 'fast-forward'); return; }
+    turnActive = entry;
+    entry.startedAt = global.performance.now();
+    entry.opener = document.activeElement;
+    const {actor,label,round,roll} = entry.data;
+    const threeD = supports3d();
+    const animate = entry.data.animate !== false && threeD && !motion?.matches;
+    const overlay = element(document, 'div', `fc-turn-dice-overlay fc-dice-${actor}${animate ? ' fc-turn-is-rolling' : ''}`);
+    overlay.dataset.phase = animate ? 'rolling' : 'result';
+    overlay.dataset.actor = actor; overlay.dataset.round = String(round); overlay.dataset.turnKey = entry.key;
+    overlay.dataset.renderMode = threeD ? '3d' : '2d';
+    overlay.setAttribute('role', 'region');
+    const backdrop = element(document, 'div', 'fc-turn-dice-backdrop'); backdrop.setAttribute('aria-hidden', 'true');
+    const panel = element(document, 'section', 'fc-turn-dice-panel');
+    const header = element(document, 'header', 'fc-turn-dice-heading');
+    const headingCopy = element(document, 'div', 'fc-turn-dice-heading-copy');
+    const eyebrow = element(document, 'p', 'fc-turn-dice-round', `第 ${round} 輪 · 天時`);
+    const title = element(document, 'h2', 'fc-turn-dice-title', `${label}擲骰`);
+    title.id = `fc-turn-dice-title-${++sequence}`;
+    overlay.setAttribute('aria-labelledby', title.id);
+    const subtitle = element(document, 'p', 'fc-turn-dice-subtitle', animate ? '兩顆點數，決定本輪天時' : '天時已落定');
+    headingCopy.append(eyebrow,title,subtitle);
+    const skipButton = element(document, 'button', 'fc-turn-dice-skip', '立即略過');
+    skipButton.type = 'button'; skipButton.dataset.fcTurnSkip = '';
+    skipButton.addEventListener('click', () => finishTurn(entry, 'skipped', 'skip'));
+    header.append(headingCopy,skipButton);
+    const scene = element(document, 'div', `fc-turn-dice-scene fc-dice-${actor}`);
+    const tray = element(document, 'div', 'fc-turn-dice-tray');
+    for (let index = 0; index < 2; index++) {
+      const cube = die(document,actor,roll.faces[index],index,threeD);
+      cube.style.setProperty('--die-delay', `${index * 100}ms`);
+      tray.append(cube);
+    }
+    scene.append(tray);
+    const result = element(document, 'div', 'fc-turn-dice-result');
+    result.hidden = animate;
+    result.append(element(document, 'p', 'fc-turn-dice-equation', `${roll.faces[0]} ＋ ${roll.faces[1]} ＝ ${roll.total}`),
+      element(document, 'p', `fc-turn-dice-effect ${roll.modifier > 0 ? 'fc-turn-positive' : roll.modifier < 0 ? 'fc-turn-negative' : 'fc-turn-neutral'}`, `本輪全軍${readableModifier(roll.modifier)}`));
+    const footer = element(document, 'footer', 'fc-turn-dice-footer');
+    const instructions = element(document, 'p', 'fc-turn-dice-instructions', 'Esc 或 Enter 略過；Tab 選擇演出控制。');
+    instructions.id = `fc-turn-dice-instructions-${sequence}`;
+    overlay.setAttribute('aria-describedby', instructions.id);
+    footer.append(fastForwardControl(document),instructions);
+    panel.append(header,scene,result,footer);
+    overlay.append(backdrop,panel);
+    entry.overlay = overlay; entry.result = result; entry.subtitle = subtitle; entry.phase = animate ? 'rolling' : 'initial';
+    document.body.append(overlay); document.body.classList.add('fc-turn-dice-active');
+    // No focus() or modal dialog here: an arriving network presentation must
+    // not steal the board focus. Tab explicitly enters its two controls.
+    if (animate) {
+      announceTurn(`第${round}輪，${label}擲骰。按 Esc 或 Enter 可立即略過。`);
+      entry.rollTimer = scheduleTurn(entry, () => revealTurnResult(entry), turnRollMs);
+    } else revealTurnResult(entry);
+  }
+  function presentTurn(data = {}) {
+    if (data.enabled !== true) {
+      cancelPresentation('disabled'); turnContext = null;
+      return Promise.resolve({status:'skipped',reason:'disabled'});
+    }
+    const actor = data.actor;
+    if (typeof data.gameId !== 'string' || !data.gameId || data.gameId.length > 256
+      || typeof data.profile !== 'string' || !data.profile || data.profile.length > 128
+      || !Number.isSafeInteger(data.round) || data.round < 1 || !names[actor]) return Promise.resolve({status:'skipped',reason:'invalid-context'});
+    const context = {gameId:data.gameId,profile:data.profile,round:data.round};
+    if (turnContext && turnContext.gameId === context.gameId && turnContext.profile === context.profile && context.round < turnContext.round) return Promise.resolve({status:'skipped',reason:'stale-round'});
+    if (turnContext && (turnContext.gameId !== context.gameId || turnContext.profile !== context.profile || turnContext.round !== context.round)) cancelPresentation('superseded');
+    turnContext = context;
+    const checked = data.roll && checkedRoll({...data.roll,id:data.roll.id || 'presentation-only'});
+    if (!checked) return Promise.resolve({status:'skipped',reason:'unavailable-roll'});
+    const key = JSON.stringify([context.gameId,context.profile,context.round,actor]);
+    // The new sequence replaces decorative compact-row tumbling, but leaves
+    // its four authoritative dice and numbers intact.
+    [...active].forEach(settle);
+    if (turnRequests.has(key)) return turnRequests.get(key).promise;
+    if (turnShown.includes(key)) return Promise.resolve({status:'skipped',reason:'duplicate',key});
+    rememberTurn(key);
+    if (fastForward) return Promise.resolve({status:'skipped',reason:'fast-forward',key});
+    const entry = {key,data:{...context,actor,label:typeof data.label === 'string' && data.label.trim() ? data.label.trim().slice(0,80) : names[actor],
+      animate:data.animate,roll:{faces:[...checked.faces],total:checked.total,modifier:checked.modifier}},timers:new Set(),finished:false};
+    entry.promise = new Promise(resolve => { entry.resolve = resolve; });
+    turnRequests.set(key,entry); turnQueue.push(entry); startNextTurn();
+    return entry.promise;
+  }
+  global.document?.addEventListener('keydown', event => {
+    const entry = turnActive;
+    if (!entry?.overlay) return;
+    const inside = entry.overlay.contains(global.document.activeElement);
+    if (event.key === 'Escape' || (!inside && ['Enter',' '].includes(event.key))) {
+      event.preventDefault(); event.stopImmediatePropagation(); finishTurn(entry,'skipped','keyboard-skip'); return;
+    }
+    if (event.key === 'Tab') {
+      event.preventDefault(); event.stopImmediatePropagation();
+      const controls = [...entry.overlay.querySelectorAll('button,input')].filter(canRestoreFocus);
+      const index = controls.indexOf(global.document.activeElement);
+      const next = index < 0 ? (event.shiftKey ? controls.length - 1 : 0) : (index + (event.shiftKey ? -1 : 1) + controls.length) % controls.length;
+      controls[next]?.focus({preventScroll:true});
+    }
+  },true);
+  motion?.addEventListener?.('change', event => {
+    if (event.matches) { [...active].forEach(settle); if (turnActive) revealTurnResult(turnActive); }
+  });
+  global.document?.addEventListener('visibilitychange', () => {
+    if (global.document.hidden) { [...active].forEach(settle); cancelPresentation('background'); }
+  });
+  global.addEventListener?.('storage', event => { if (event.key === fastStorageKey) setFastForward(event.newValue === '1',false); });
+  global.FangcunDiceView = Object.freeze({render,skip,destroy,presentTurn,isPresenting,whenIdle,cancelPresentation,
+    setFastForward:enabled => setFastForward(enabled),getFastForward:() => fastForward});
 })(typeof window === 'undefined' ? globalThis : window);

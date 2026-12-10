@@ -1,0 +1,11 @@
+import test from 'node:test';import assert from 'node:assert/strict';import R from '../rules.js';import {validPublicState} from '../online.mjs';
+test('formal attack presentation appears only after resolution and preserves the once-only HP ledger',()=>{
+ const s=R.createState({mode:'online',gameId:'public-visual'});R.applyTurn(s,'white',{kind:'deploy',unitType:'spear',x:3,y:3},{actionId:'w',commitment:'sealed'});const pending=R.publicSnapshot(s);assert.equal(pending.lastSettlement,null);assert.doesNotMatch(JSON.stringify(pending),/actorId|targetId/);R.applyTurn(s,'black',{kind:'deploy',unitType:'shield',x:3,y:4},{actionId:'b',commitment:'sealed'});R.resolveRound(s);
+ assert.deepEqual(s.units.map(u=>u.hp),[8,11]);assert.deepEqual([...s.lastSettlement.visual.attacks].sort((a,b)=>a[0]-b[0]),[[1,2,6,0],[2,1,3,0]]);assert.deepEqual(s.lastSettlement.visual.before,[]);assert.equal(validPublicState(R.publicSnapshot(s),R.CONFIG),true);const before=JSON.stringify(s);assert.equal(R.resolveRound(s).ok,false);assert.equal(JSON.stringify(s),before);
+});
+test('public state rejects overlapping living pieces and forged visual tuples',()=>{
+ const s=R.createState({mode:'online',gameId:'no-overlap'});R.addUnit(s,'white','shield',0,0);R.addUnit(s,'black','shield',6,6);const valid=R.publicSnapshot(s);assert.equal(validPublicState(valid,R.CONFIG),true);const overlap=structuredClone(valid);overlap.units[1].x=0;overlap.units[1].y=0;assert.equal(validPublicState(overlap,R.CONFIG),false);const bad=structuredClone(valid);bad.roundStart=[[1,0,1,'<img>',0,14,14,0]];assert.equal(validPublicState(bad,R.CONFIG),false);
+});
+test('indexed chain traversal never connects across a board edge and matches uncached liberties',()=>{
+ const s=R.createState({round:6});R.addUnit(s,'white','shield',6,0);R.addUnit(s,'white','shield',0,1);R.addUnit(s,'black','shield',5,0);const preview=R.analyzeMovePreview(s,'white',{kind:'skip'});assert.equal(R.group(s,s.units[0]).length,1);for(const chain of preview.changedChains||[])assert.ok(chain.beforeAir>=0);const combat=R.combatSnapshot(s);assert.equal(combat.damage.get(s.units[1].id),0,'G1 cannot attack across the wrap to A2');assert.deepEqual([...R.libertyPoints(s,R.group(s,s.units[0]))].sort(),['6,1']);
+});
