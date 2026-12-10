@@ -7,8 +7,8 @@ function renderBattlePresentation(){
  const s=G.lastSettlement,initial=!presentationGames.has(G.gameId);presentationGames.add(G.gameId);
  const battleKey=s?`${G.gameId}:${s.round}`:null;if(battleKey&&lastBattleKey!==battleKey){window.FangcunDiceView?.cancelPresentation('settlement');lastBattleKey=battleKey;}
  const visual=s?.visual;
- const enriched=s?{...s,hp:s.hp.map(row=>({...row,maxHp:Rules.maxHp(Rules.unitById(G,row.id))})),attackEvents:(visual?.attacks||[]).map(([sourceId,targetId,share,flank])=>{const a=Rules.unitById(G,sourceId),b=Rules.unitById(G,targetId);return{sourceId,targetId,share,flank,from:Rules.coord(a),to:Rules.coord(b),side:a.owner};})}:null;
- const meaningful=s&&(s.hp.some(u=>u.before!==u.healed||u.healed!==u.after)||s.skills.some(k=>k.status==='activated')||s.promotions.length||Rules.SIDES.some(side=>s.morale[side].net!==0));
+ const enriched=s?{...s,hp:s.hp.map(row=>({...row,maxHp:Rules.maxHp(Rules.unitById(G,row.id))})),attackEvents:(visual?.attacks||[]).filter(([, ,share])=>share>0).flatMap(([sourceId,targetId,share,flank])=>{const a=Rules.unitById(G,sourceId),b=Rules.unitById(G,targetId);return a&&b?[{sourceId,targetId,share,flank,from:Rules.coord(a),to:Rules.coord(b),side:a.owner}]:[];})}:null;
+ const meaningful=s&&(s.hp.some(u=>u.before!==u.healed||u.healed!==u.after)||s.skills.some(k=>k.status==='activated')||s.promotions.length||enriched.attackEvents.length);
  window.FangcunBattleView?.render(boardEl,{gameId:G.gameId,profile:G.profile,settlement:enriched,units:G.units,animate:!initial&&!!meaningful});
 }
 function ensureTurnPresentation(){
@@ -16,7 +16,7 @@ function ensureTurnPresentation(){
  const gameId=G.gameId,side=currentSide(),key=`${G.gameId}:${G.round}:${side}`;if(turnPresentation?.key===key)return turnPresentation.promise;
  const round=G.round;
  const promise=(async()=>{await window.FangcunBattleView?.whenIdle(boardEl);if(G.gameId!==gameId||G.round!==round||currentSide()!==side||G.done)return;
-  await window.FangcunDiceView?.presentTurn({gameId:G.gameId,round,actor:side,profile:G.profile,roll:G.weather.rolls[side],label:isComputer(side)?'電腦（黑方）天時':`${sideName(side)}天時`,enabled:true,animate:true});})();
+  await window.FangcunDiceView?.presentTurn({gameId:G.gameId,round,actor:side,profile:G.profile,roll:G.weather.rolls[side],label:isComputer(side)?'黑方（電腦）':sideName(side),board:boardEl,enabled:true,animate:true});})();
  turnPresentation={key,promise};return promise;
 }
 function currentTurnPresentation(){return ensureTurnPresentation();}

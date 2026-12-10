@@ -1,6 +1,6 @@
 {
   "name": "small-board-strategy",
-  "version": "0.1.17",
+  "version": "0.1.18",
   "private": true,
   "scripts": {
     "test": "node --test test/*.test.cjs test/*.test.mjs",
@@ -34,7 +34,9 @@
     "compare:ai-levels": "node scripts/compare-ai-levels.cjs",
     "compare:south-wall": "node scripts/compare-south-wall.cjs",
     "study:weather": "node scripts/analyze-weather-candidates.cjs",
-    "replay:v0116": "node scripts/replay-v0116-contract.cjs"
+    "replay:v0116": "node scripts/replay-v0116-contract.cjs",
+    "test:board-cinematics": "node scripts/check-board-cinematics.cjs",
+    "test:battle-window-network": "node scripts/check-battle-window-network.cjs"
   },
   "devDependencies": {
     "esbuild": "0.28.2",
