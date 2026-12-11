@@ -582,8 +582,10 @@ test('the AI avoids a charge that would spend its last safe morale before its sp
 
 test('the AI varies near-equal early opening positions without changing their value', () => {
   const state = Rules.createState({ first: 'black' });
-  const upperLeft = Rules.chooseAiTurn(state, 'black', () => 0);
-  const lowerRight = Rules.chooseAiTurn(state, 'black', () => 0.999999);
+  // Characterize equal-value opening variation at one round; deeper planning
+  // may legitimately distinguish these positions instead of randomizing them.
+  const upperLeft = Rules.chooseAiTurn(state, 'black', () => 0, {roundDepth:1});
+  const lowerRight = Rules.chooseAiTurn(state, 'black', () => 0.999999, {roundDepth:1});
   assert.notDeepEqual(upperLeft.move, lowerRight.move);
   assert.equal(upperLeft.move.kind, 'deploy');
   assert.equal(lowerRight.move.kind, 'deploy');

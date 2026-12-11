@@ -1,0 +1,13 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),zlib=require('node:zlib'),assert=require('node:assert/strict'),crypto=require('node:crypto');
+const R=require('../rules.js'),out=process.argv[2]||'/tmp/fangcun-ai-depth-tactics';fs.mkdirSync(out,{recursive:true});
+const plan=JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(__dirname,'../test/fixtures/novice-study-public-positions.json.gz')))),results=[];
+for(const [index,position]of plan.positions.entries()){
+ const s=position.state,before=JSON.stringify(s),levels={};
+ for(const difficulty of Object.keys(R.AI_LEVELS)){const t=performance.now(),choice=R.chooseAiTurn(s,'black',()=>.99,{difficulty});assert.equal(JSON.stringify(s),before);assert.equal(R.validateMove(s,'black',choice.move).ok,true);assert.equal(choice.decision.mistake,false);levels[difficulty]={choice,elapsedMs:performance.now()-t};}
+ const ablations={};for(const difficulty of['standard','hard']){const shallow=R.chooseAiTurn(s,'black',()=>.99,{difficulty,roundDepth:1}),full=levels[difficulty].choice;ablations[difficulty]={oneRound:shallow,changed:JSON.stringify([shallow.move,shallow.skill])!==JSON.stringify([full.move,full.skill])};}
+ results.push({index,archivePair:position.archivePair,round:position.round,levels,ablations});
+}
+const changed={};for(const [a,b]of[['novice','advanced'],['advanced','standard'],['standard','hard']])changed[a+'-'+b]=results.filter(r=>JSON.stringify([r.levels[a].choice.move,r.levels[a].choice.skill])!==JSON.stringify([r.levels[b].choice.move,r.levels[b].choice.skill])).length;
+const mistakeRates={};for(const difficulty of Object.keys(R.AI_LEVELS)){const pool=[{move:{kind:'deploy',unitType:'shield',x:0,y:0},skill:null,value:20,immediateRank:0,outcomeRank:0},{move:{kind:'deploy',unitType:'spear',x:1,y:0},skill:null,value:10,immediateRank:0,outcomeRank:0}],random=R.aiRandom({gameId:'frequency',round:1,revision:0},'black');let mistakes=0;for(let i=0;i<10000;i++)mistakes+=R.pickAiChoice(pool,random,{difficulty}).decision.mistake?1:0;mistakeRates[difficulty]={eligibleSamples:10000,mistakes,rate:mistakes/10000};}
+const report={kind:'20 fixed public positions from previous v0.1.16 archive, not new games; no hidden skills supplied',sourceSha256:crypto.createHash('sha256').update(fs.readFileSync(path.join(__dirname,'../rules.js'))).digest('hex'),positions:results.length,changed,depthAblations:Object.fromEntries(['standard','hard'].map(d=>[d,results.filter(r=>r.ablations[d].changed).length])),mistakeRates,results};fs.writeFileSync(path.join(out,'report.json'),JSON.stringify(report,null,2));console.log(JSON.stringify({positions:report.positions,changed,depthAblations:report.depthAblations,mistakeRates}));
