@@ -1,6 +1,6 @@
 {
   "name": "small-board-strategy",
-  "version": "0.1.18",
+  "version": "0.1.19",
   "private": true,
   "scripts": {
     "test": "node --test test/*.test.cjs test/*.test.mjs",
@@ -36,7 +36,15 @@
     "study:weather": "node scripts/analyze-weather-candidates.cjs",
     "replay:v0116": "node scripts/replay-v0116-contract.cjs",
     "test:board-cinematics": "node scripts/check-board-cinematics.cjs",
-    "test:battle-window-network": "node scripts/check-battle-window-network.cjs"
+    "test:battle-window-network": "node scripts/check-battle-window-network.cjs",
+    "test:ai-tabs": "node scripts/check-difficulty-tabs.cjs",
+    "study:novice": "node scripts/analyze-novice-followup.cjs",
+    "test:ai-depth": "node --test test/ai-depth.test.cjs",
+    "test:ai-repeatability": "node scripts/check-ai-repeatability-browser.cjs",
+    "study:ai-depth": "node scripts/analyze-ai-depth-tactics.cjs",
+    "compare:ai-depth": "node scripts/compare-ai-depth-minimax.cjs",
+    "playtest:ai-depth": "node scripts/play-ai-depth-browser.cjs",
+    "replay:ai-depth": "node scripts/replay-ai-depth.cjs"
   },
   "devDependencies": {
     "esbuild": "0.28.2",

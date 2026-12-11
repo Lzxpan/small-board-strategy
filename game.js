@@ -90,7 +90,8 @@ function canAct(side = currentSide()) {
   return !!net && net.stage === 'match' && net.ready && playingMatch(net) && !!net.partnerId && !net.outbox && side === net.color;
 }
 
-function startGame(mode = 'vs-ai', gameId = null) {
+function startGame(mode = 'vs-ai', gameId = null, difficulty = null) {
+  const selectedDifficulty=normalizeAiDifficulty(difficulty||G?.aiDifficulty||localStorage.getItem('fangcun.aiDifficulty'));
   cancelAiSearch();
   cancelPresentations();
   if (aiTimer) clearTimeout(aiTimer);
@@ -100,7 +101,8 @@ function startGame(mode = 'vs-ai', gameId = null) {
   const matchMode = Rules.normalizeMode(mode);
   $('#matchMode').value = matchMode;
   G = Rules.createState({ mode: matchMode, gameId:gameId || (matchMode==='vs-ai'?randomId():null), profile:NETWORK_PROFILE });
-  G.aiDifficulty=Object.hasOwn(Rules.AI_LEVELS,localStorage.getItem('fangcun.aiDifficulty'))?localStorage.getItem('fangcun.aiDifficulty'):'standard';
+  G.aiDifficulty=selectedDifficulty;
+  if(matchMode==='vs-ai')localStorage.setItem('fangcun.aiDifficulty',selectedDifficulty);
   inspectedUnitId = null;
   skillNotice = '';
   placementFeedback = null;
@@ -941,7 +943,7 @@ async function runAiTurn(expectedKey = aiTurnKey()) {
   aiRunKeys.add(expectedKey);
   const side = currentSide();
   const game=G;let turn;
-  try{turn=await requestAiTurn(G,side,G.aiDifficulty||'standard');}catch{if(G===game&&expectedKey===aiTurnKey())turn=Rules.chooseAiTurn(G,side,Math.random,{difficulty:G.aiDifficulty||'standard'});}
+  try{turn=await requestAiTurn(G,side,G.aiDifficulty||'standard');}catch{if(G===game&&expectedKey===aiTurnKey())turn=Rules.chooseAiTurn(G,side,Rules.aiRandom(G,side),{difficulty:G.aiDifficulty||'standard'});}
   if(G!==game||expectedKey!==aiTurnKey()||G.done)return;
   await currentTurnPresentation();
   if(G!==game||expectedKey!==aiTurnKey()||G.done)return;
@@ -1763,7 +1765,7 @@ function handleActionClick(event) {
   if (button.id === 'resultRestart') {
     $('#result').close();
     if (isOnline()) { quickMatch(); return; }
-    startGame('vs-ai');
+    startGame('vs-ai',null,$('#nextAiDifficulty').value);
     return;
   }
   if ((button.dataset.moveSelection || button.dataset.unitType || button.dataset.skillChoice || ['noSkill','cancelSkillPick','cancelMovePreview'].includes(button.id)) && !canAct()) return;

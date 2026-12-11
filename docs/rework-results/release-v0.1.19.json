@@ -1,0 +1,177 @@
+{
+  "version": "v0.1.19",
+  "rulesVersion": "fc-rules-7",
+  "roomProtocol": 2,
+  "dateTaipei": "2026-12-11",
+  "baseCommit": "4ac19d611f4f068f0e6f94b6669d6841cf26eb37",
+  "FINAL_MUTATION_COMPLETE": "YES",
+  "checks": [
+    {
+      "name": "ai-worker",
+      "command": [
+        "npm",
+        "run",
+        "test:ai-browser",
+        "--",
+        "/workspace/fangcun-release-v0.1.19/ai-worker"
+      ],
+      "exitCode": 0,
+      "seconds": 9.95
+    },
+    {
+      "name": "ai-repeatability",
+      "command": [
+        "npm",
+        "run",
+        "test:ai-repeatability",
+        "--",
+        "/workspace/fangcun-release-v0.1.19/ai-repeatability"
+      ],
+      "exitCode": 0,
+      "seconds": 5.39
+    },
+    {
+      "name": "ai-tabs",
+      "command": [
+        "npm",
+        "run",
+        "test:ai-tabs",
+        "--",
+        "/workspace/fangcun-release-v0.1.19/ai-tabs"
+      ],
+      "exitCode": 0,
+      "seconds": 13.27
+    },
+    {
+      "name": "unit",
+      "command": [
+        "npm",
+        "test"
+      ],
+      "exitCode": 0,
+      "seconds": 41.55
+    },
+    {
+      "name": "rework",
+      "command": [
+        "npm",
+        "run",
+        "test:rework-browser",
+        "--",
+        "/workspace/fangcun-release-v0.1.19/rework"
+      ],
+      "exitCode": 0,
+      "seconds": 19.81
+    },
+    {
+      "name": "cinematic",
+      "command": [
+        "npm",
+        "run",
+        "test:cinematic",
+        "--",
+        "/workspace/fangcun-release-v0.1.19/cinematic"
+      ],
+      "exitCode": 0,
+      "seconds": 16.1
+    },
+    {
+      "name": "two-browsers",
+      "command": [
+        "npm",
+        "run",
+        "test:battle-window-network",
+        "--",
+        "/workspace/fangcun-release-v0.1.19/two-browsers"
+      ],
+      "exitCode": 0,
+      "seconds": 9.28
+    },
+    {
+      "name": "decision",
+      "command": [
+        "npm",
+        "run",
+        "test:decision-browser",
+        "--",
+        "/workspace/fangcun-release-v0.1.19/decision"
+      ],
+      "exitCode": 0,
+      "seconds": 19.06
+    },
+    {
+      "name": "v16-replay",
+      "command": [
+        "npm",
+        "run",
+        "replay:v0116"
+      ],
+      "exitCode": 0,
+      "seconds": 0.81
+    },
+    {
+      "name": "weather-network",
+      "command": [
+        "npm",
+        "run",
+        "test:weather-network",
+        "--",
+        "/workspace/fangcun-release-v0.1.19/weather-network"
+      ],
+      "exitCode": 0,
+      "seconds": 23.97
+    }
+  ],
+  "unitTests": 152,
+  "sourceSha256": {
+    "docs/AI_DEPTH_MINIMAX_PREREGISTERED.md": "c219169945b7b228ac2962c6903c317d67eec4cb0738cee5f2224fb40307bc35",
+    "docs/AI_DEPTH_PREREGISTERED.md": "83208c3f587c2ef2f9e2eb62aed06aa4afb6763405686a874323a16538f730a0",
+    "docs/AI_DEPTH_QA.md": "96dc43519df1145342b4606bd24079d7d8bbd7155ca807b1c7326ee2d8402c25",
+    "docs/DIFFICULTY_FOLLOWUP_v0.1.18.md": "2468a59f4219c50965e09327db9057129f62d6b692e1ef85434e287483448c93",
+    "docs/NOVICE_BEHAVIOR_STUDY.md": "5dd443cfe24ceac072443ddb36e377cc55f6f95f1c30a361993421d70ad1c17a",
+    "docs/RELEASE_QA_v0.1.19.md": "aa218719090287427db0d1e0f5f46c4d1bda737615ca8edd45295cdbb7a58aab",
+    "docs/rework-results/ai-depth-qa.json": "f45732762aa855d530296fb824175475359d05ce06ed9864aca20c8051cc559b",
+    "docs/rework-results/difficulty-followup.json": "b0559936ed2aff038be0cc7a9b7f4f2be3d84211afc1c9eb80bfe2b067ecd2a1",
+    "docs/rework-results/novice-weak-chase.json": "b5028f821268bfbe799c28921b12237c22abcf83823dc1f951fab92e4b8eb095",
+    "scripts/analyze-ai-depth-tactics.cjs": "5a5f322aa1d652545561a704692ef27f3e22cf422e240ed540c0b260eff564f1",
+    "scripts/analyze-novice-followup.cjs": "908c8b98b93bbc9d7ae315f3a158afdce9025d12c03143ed644d89f135171f75",
+    "scripts/check-ai-repeatability-browser.cjs": "b3db431281cf7dfe359a21c994dff40adcd2375dbc610da83ff4e42e40046570",
+    "scripts/check-difficulty-tabs.cjs": "66223e644acd61072737051f35bd131f9ca5808324caadff76a9b6aeb864511e",
+    "scripts/compare-ai-depth-minimax.cjs": "0bd1c3db97e4ff459eaf4e5b54409bc11a6949e1770b29df03a64e245374282c",
+    "scripts/compare-ai-depth.cjs": "f36d5f53b90cc8eecc635f1ade190c5039298b567d45be7364afa3b9670036ba",
+    "scripts/play-ai-depth-browser.cjs": "87f7a03b41fd3341de86f8454c821df6031ee86e41dc5f9271835d2582245575",
+    "scripts/replay-ai-depth.cjs": "da35151ebe7945307ab433dacabf0fe1e89fd66a25a8222516e66a4d56ce3d6c",
+    "test/ai-depth.test.cjs": "cb6f63bc1b6c0062e60fd8ff7a463e940926e3c2cae32063046cc15d9aa221f9",
+    "test/fixtures/novice-study-public-positions.json.gz": "0a7f731c5e5cdca445c963d47f887aa7e6ef3d98109fe7ed94243260c47947de",
+    "CHANGELOG.md": "11cdd8f7d3ccee004c56d78cdcafb3a875573f1f3df5b199fbc7b43db18c50d7",
+    "README.md": "115010a3a3c286146fce1618f396f62e00f21aa5a9271975752003a115046365",
+    "ai-ui.js": "671fb94682e367646fbe7320c76aba031f70afa9dd21ca92d33d7fb97ed8cc33",
+    "ai-worker.js": "6d95e8b27f4a2b1b7fca31e680a7d6f59c3b790460f2edd585f46af73596cf74",
+    "game.js": "768940d6593dabe457d01c1a33af50b992aa5149bcc84080fffb1480b42b7a4a",
+    "index.html": "b40ba182c2ff367b59f0550a3f4d912f518da5890953657e3d2d3ef2fc653541",
+    "package-lock.json": "55a3486eeedb2bd8e2feb24fafb2b60b45baf5fb20680afb8f47d4c3cadf6e1d",
+    "package.json": "5a97d61e6105ebcaaec9e7a9db584b913dfa4122eeb2da2f36e238f364d19282",
+    "rules.js": "939f5ba5fab9b396c4b462223722af34e2bd5a9ec8166b1bec8533321de495fd",
+    "scripts/check-ai-difficulty-browser.cjs": "bfe144b73ef079ee60252f4b46931050c6a536674b4c54547681f64efe549deb",
+    "test/ai-counterplay.test.cjs": "802425808505040c48dfa531b3320a24e25413c1a575fc6208d89cf71053a9e6",
+    "test/rules.test.cjs": "e6049112b7d06ded0a1be55708f4432714998de4b3f297979999a6171a529e96"
+  },
+  "versionOnlyEquivalentToLocal": [
+    "rules.js",
+    "ai-worker.js",
+    "index.html",
+    "package.json",
+    "package-lock.json"
+  ],
+  "localAiSourceSha256": "75371eb293e1dad31a597a6ebae358ab49f107169f7b6862f0fa104f9f990dfa",
+  "strengthOrder": "Only advanced-vs-novice verified in the preregistered 120-game engine run; standard-vs-advanced and hard-vs-standard NOT VERIFIED. User explicitly authorized release for playtesting.",
+  "networkEvidence": "Controlled encrypted loopback; two separate Chromium processes plus identity-isolated contexts",
+  "publicCrossDevice": "NOT VERIFIED",
+  "physicalMobile": "NOT VERIFIED",
+  "humanDifficulty": "NOT VERIFIED",
+  "voluntaryReplayability": "NOT VERIFIED",
+  "protectedFilesExcluded": {
+    "docs/RULES_REVIEW_HANDOFF_2026-12-04.md": "279360da8a5565fc73a7aeec5a4420b8f0ebcc490453ef911a9a9b5c36f6e9e2",
+    "scripts/check-turn-rejection-browser.cjs": "f2ae09ec1cf5372bc4cb12d9598e429fa488fe6480bbf2449559614a4a183a94"
+  }
+}

@@ -6,7 +6,7 @@
   if (root) root.FangcunRules = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   const CONFIG = freeze({
-    gameVersion: 'v0.1.18',
+    gameVersion: 'v0.1.19',
     networkVersion: 'fc-rules-7',
     profileId: 'A-fix-D5',
     onlineProfiles: ['A-fix-D5', 'TianShi-D5'],
@@ -86,10 +86,10 @@
   });
   // Search settings only. Every level uses the same units, costs and dice.
   const AI_LEVELS=freeze({
-    novice:{name:'新手',moveLimit:3,replyLimit:1,skillLimit:2,replySkillLimit:1,style:{pressure:0.6,rescue:1.35,combat:0.5,skills:0.7},description:'接氣與保將優先；只比較一個公開回應。'},
-    advanced:{name:'進階',moveLimit:5,replyLimit:2,skillLimit:3,replySkillLimit:2,style:{pressure:1,rescue:1.1,combat:0.9},description:'基本集火、分火與封氣；較少後續反制。'},
-    standard:{name:'標準',moveLimit:7,replyLimit:4,skillLimit:4,replySkillLimit:3,style:{},description:'保留現版搜尋預算，修正官方終局排序。'},
-    hard:{name:'困難',moveLimit:10,replyLimit:6,skillLimit:6,replySkillLimit:4,criticalMoves:4,style:{pressure:1.25,rescue:1.25,combat:1.1},description:'擴充保將、斬將及兩翼候選，預演更多反制。'},
+    novice:{name:'新手',roundDepth:1,mistakeRate:.35,mistakeMaxLoss:30,planningCandidates:4,responseSamples:1,moveLimit:3,replyLimit:1,skillLimit:2,replySkillLimit:1,style:{},description:'短線預演1輪；有合適次佳手時35%選擇它。'},
+    advanced:{name:'進階',roundDepth:2,mistakeRate:.15,mistakeMaxLoss:20,planningCandidates:4,responseSamples:1,moveLimit:5,replyLimit:2,skillLimit:3,replySkillLimit:2,style:{},description:'預演2輪；有合適次佳手時15%選擇它。'},
+    standard:{name:'標準',roundDepth:3,mistakeRate:0,mistakeMaxLoss:0,planningCandidates:5,responseSamples:2,moveLimit:7,replyLimit:4,skillLimit:4,replySkillLimit:3,style:{},description:'預演3輪反制，不刻意失誤。'},
+    hard:{name:'困難',roundDepth:4,mistakeRate:0,mistakeMaxLoss:0,planningCandidates:6,responseSamples:2,moveLimit:10,replyLimit:6,skillLimit:6,replySkillLimit:4,criticalMoves:4,style:{},description:'預演4輪，保留更多戰術候選，不刻意失誤。'},
   });
   const settingsFor = state => PROFILES[state?.profile] || CONFIG;
 
@@ -1094,7 +1094,8 @@
       selected = [];
       const add = move => { if (move && !selected.some(item => sameMove(item, move))) selected.push(move); };
       const bestByType = new Map();
-      for (const item of closeDeployments) {
+      // Preserve each recruit type before applying the near-tie filter.
+      for (const item of scored.filter(item=>item.move.kind==='deploy')) {
         const key = item.move.unitId !== undefined ? `reserve:${item.move.unitId}` : `new:${item.move.unitType}`;
         if (!bestByType.has(key)) bestByType.set(key, item.move);
       }
@@ -1109,7 +1110,7 @@
         if (selected.length >= Math.min(limit, CONFIG.ai.openingCandidateCount)) break;
         add(sectors.get(sector));
       }
-      selected = selected.slice(0, Math.min(limit, CONFIG.ai.openingCandidateCount));
+      selected = selected.slice(0, Math.max(bestByType.size, Math.min(limit, CONFIG.ai.openingCandidateCount)));
     } else {
       const add = move => { if (move && !selected.some(item => sameMove(item, move))) selected.push(move); };
       selected = scored.slice(0, Math.max(0, limit - 3)).map(item => item.move);
@@ -1220,7 +1221,23 @@
     return Math.max(general.hp <= 2 ? 18 : 0, likelyRepeatCost);
   }
 
-  function chooseAiTurn(state, side, random = Math.random, options = {}) {
+  // Cheap future candidate ordering; all resulting combat still uses resolveRound.
+  // Keep every recruit type instead of re-running the full root preview at
+  // every forecast node. These are local priorities, not a damage formula.
+  function forecastMoves(state,side){
+    const index=boardIndex(state),all=listLegalMoves(state,side),scored=all.map(move=>{
+      if(move.kind!=='deploy')return{move,score:move.kind==='skip'?-2:-3};
+      const near=DELTAS.map(([dx,dy])=>indexedAt(state,move.x+dx,move.y+dy,index)).filter(Boolean),friends=near.filter(u=>u.owner===side),enemies=near.filter(u=>u.owner!==side);
+      const injured=friends.filter(u=>u.hp<maxHp(u)).length,weak=enemies.filter(u=>u.hp<=4).length;
+      const contact=move.unitType==='general'?-6*enemies.length+3*injured+friends.length:move.unitType==='spear'?4*enemies.length+2*weak:3*enemies.length+friends.length;
+      const crowd=Math.abs(move.x-3)+Math.abs(move.y-3);
+      return{move,score:contact+friends.length*.5-crowd*.15};
+    }).sort((a,b)=>b.score-a.score);
+    const best=new Map();for(const item of scored){const m=item.move,key=m.kind==='deploy'?(m.unitId!=null?'reserve':m.unitType):m.kind;if(!best.has(key))best.set(key,item);}
+    return [...best.values()].sort((a,b)=>b.score-a.score).map(x=>x.move);
+  }
+
+  function rankAiRound(state, side, options = {}) {
     if (state.done || !weatherReady(state) || state.phase !== 'turn' || state.order[state.turnIndex] !== side) return null;
     // Search copies need the position, not megabytes of presentation history.
     state = { ...state, roundHistory: [], lastSettlement: null };
@@ -1231,7 +1248,7 @@
     const replyLimit = Math.max(1, Number(options.replyLimit) || level.replyLimit);
     const replySkillLimit = Math.max(1, Number(options.replySkillLimit) || level.replySkillLimit);
     const exactFinal = state.round === settingsFor(state).roundLimit && (state.turnIndex === 1 || options.exhaustive);
-    const enemy = other(side), ownMoves = exactFinal || options.exhaustive ? listLegalMoves(state,side) : rankedMoves(state, side, moveLimit, style);
+    const enemy = other(side), ownMoves = exactFinal || options.exhaustive ? listLegalMoves(state,side) : options.forecast?forecastMoves(state,side):rankedMoves(state, side, moveLimit, style);
     if(level.criticalMoves&&!exactFinal&&!options.exhaustive){
       const probes=listLegalMoves(state,side).map(move=>{const view=projectMove(state,side,move),c=combatSnapshot(view);let priority=0;
         for(const u of view.units.filter(onBoard)){const damage=c.damage.get(u.id)||0;if(u.type==='general')priority+=(u.owner===side?-1:1)*(damage>=u.hp?40:damage*2);}
@@ -1242,6 +1259,7 @@
     const evaluate = outcome => ({rank: outcome.done && outcome.result ? outcome.result.winner===side?1:outcome.result.winner===enemy?-1:0 : 0, value:scorePosition(outcome,side)});
     const compare = (a,b) => a.rank-b.rank || a.value-b.value;
     const choices = [];let simulations=0;
+    const responseSamples=Math.max(1,Number(options.responseSamples)||level.responseSamples);
     for (const move of ownMoves) {
       const afterOwn = projectMove(state, side, move);
       if (!afterOwn) continue;
@@ -1249,8 +1267,9 @@
       const ownSkills = exactFinal || options.exhaustive ? (afterOwn.phase==='reveal'?finalSkillEffects(afterOwn,side):listSkillChoices(afterOwn,side)) : rankedSkills(afterOwn, side, skillLimit, style);
       for (const skill of ownSkills) {
         const ownIntent = { [side]: skill, [enemy]: null };
-        let worst = null;
-        const consider = outcome => {simulations++;const value=evaluate(outcome);if(!worst||compare(value,worst)<0)worst=value;};
+        let worst = null;const responses=[];
+        const consider = outcome => {simulations++;const value=evaluate(outcome);if(!worst||compare(value,worst)<0)worst=value;
+          responses.push({...value,state:{...outcome,roundHistory:[],lastSettlement:null,roundStart:null}});responses.sort(compare);if(responses.length>responseSamples)responses.pop();};
         if (afterOwn.phase === 'reveal') {
           for (const enemySkill of exactFinal || options.exhaustive ? finalSkillEffects(afterOwn,enemy) : rankedSkills(afterOwn, enemy, replySkillLimit, style)) {
             const outcome = copyState(afterOwn);
@@ -1258,8 +1277,8 @@
             consider(outcome);
           }
         } else {
-          const responses = options.exhaustive ? listLegalMoves(afterOwn,enemy) : rankedMoves(afterOwn, enemy, replyLimit, style);
-          for (const reply of responses) {
+          const replyMoves = options.exhaustive ? listLegalMoves(afterOwn,enemy) : options.forecast?forecastMoves(afterOwn,enemy):rankedMoves(afterOwn, enemy, replyLimit, style);
+          for (const reply of options.greedyResponse?replyMoves.slice(0,2):replyMoves) {
             const afterReply = projectMove(afterOwn, enemy, reply);
             if (!afterReply || afterReply.phase !== 'reveal') continue;
             for (const enemySkill of options.exhaustive ? finalSkillEffects(afterReply,enemy) : rankedSkills(afterReply, enemy, replySkillLimit, style)) {
@@ -1270,33 +1289,89 @@
           }
         }
         if(!worst)continue;
-        const choice = { move, skill, value: worst.value - cyclePenalty, outcomeRank:worst.rank,
+        const choice = { move, skill, value: worst.value - cyclePenalty, outcomeRank:worst.rank,immediateRank:worst.rank,
+          expense:(skill?settingsFor(state).skills[skill.skill].cost:0)+(move.kind==='withdraw'?settingsFor(state).withdrawalCost:0),
+          _responses:responses,_cyclePenalty:cyclePenalty,
           coverage:options.exhaustive?'all-legal-responses':exactFinal?'all-own-actions-and-enemy-skills':'bounded-public-responses',
           rationale: cyclePenalty ? '評估重派後接敵風險、下輪救援與再次撤回的成本。' : '以公開棋面比較候選佈陣、技能與對手合理回應。' };
         choices.push(choice);
       }
     }
-    if (!choices.length) return { move: { kind: 'skip' }, skill: null, value: -Infinity, rationale: '沒有其他合法佈陣。' };
-    const bestRank=Math.max(...choices.map(choice=>choice.outcomeRank));
-    const bestValue = Math.max(...choices.filter(choice=>choice.outcomeRank===bestRank).map(choice => choice.value));
-    const expense = choice => (choice.skill ? settingsFor(state).skills[choice.skill.skill].cost : 0)
-      + (choice.move.kind === 'withdraw' ? settingsFor(state).withdrawalCost : 0);
-    const best = choices.filter(choice => choice.outcomeRank===bestRank && choice.value === bestValue).sort((a,b)=>expense(a)-expense(b))[0];
-    for(const choice of choices)Object.assign(choice,{difficulty,search:{ownMoves:ownMoves.length,choices:choices.length,simulations}});
-    if (isOpeningPosition(state)) {
-      const bestByMove = new Map();
-      for (const choice of choices) {
-        if (choice.outcomeRank!==bestRank || choice.move.kind !== 'deploy' || choice.value < bestValue - CONFIG.ai.openingNearTieMargin) continue;
-        const key = JSON.stringify(choice.move), previous = bestByMove.get(key);
-        if (!previous || choice.value > previous.value || (choice.value === previous.value && !choice.skill)) bestByMove.set(key, choice);
+    return {choices,ownMoves,simulations,exactFinal};
+  }
+
+  // A page's game/round seed is independent of private skills and future dice.
+  function aiRandom(state,side){
+    const key=[state.gameId||'offline',state.rulesVersion,state.profile,state.round,state.revision,side].join(':');let seed=2166136261;
+    for(let i=0;i<key.length;i++){seed^=key.charCodeAt(i);seed=Math.imul(seed,16777619);}
+    seed=seed>>>0||0x9e3779b9;return()=>{seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;return(seed>>>0)/4294967296;};
+  }
+  function compareAiChoices(a,b){return (b.immediateRank??b.outcomeRank??0)-(a.immediateRank??a.outcomeRank??0)
+    || (b.outcomeRank??0)-(a.outcomeRank??0) || b.value-a.value || (a.expense||0)-(b.expense||0);}
+  function pickAiChoice(choices,random,options={}){
+    if(!choices.length)return null;const level=AI_LEVELS[options.difficulty]||AI_LEVELS.standard,ranked=[...choices].sort(compareAiChoices),best=ranked[0];
+    const sameRank=c=>(c.immediateRank??c.outcomeRank??0)===(best.immediateRank??best.outcomeRank??0)&&c.outcomeRank===best.outcomeRank;
+    const mistakes=ranked.filter(c=>sameRank(c)&&c.move.kind==='deploy'&&best.value-c.value>=2&&best.value-c.value<=level.mistakeMaxLoss);
+    let chosen=best,mistake=false;const eligible=level.mistakeRate>0&&mistakes.length>0;
+    if(eligible&&random()<level.mistakeRate){chosen=mistakes[Math.min(mistakes.length-1,Math.floor(random()*mistakes.length))];mistake=true;}
+    else if(options.opening){const near=ranked.filter(c=>sameRank(c)&&c.move.kind==='deploy'&&best.value-c.value<=CONFIG.ai.openingNearTieMargin);
+      const byMove=new Map();for(const c of near)if(!byMove.has(JSON.stringify(c.move)))byMove.set(JSON.stringify(c.move),c);
+      const unique=[...byMove.values()];if(unique.length>1)chosen=unique[Math.min(unique.length-1,Math.floor(random()*unique.length))];}
+    const {_responses,_cyclePenalty,...publicChoice}=chosen;
+    return {...publicChoice,decision:{mistake,eligible,mistakeRate:level.mistakeRate,scoreGap:best.value-chosen.value,alternativeCount:mistakes.length}};
+  }
+  function diverseAiChoices(choices,limit){
+    const ranked=[...choices].sort(compareAiChoices),kept=ranked.slice(0,limit),add=c=>{if(c&&!kept.includes(c))kept.push(c);};
+    for(const kind of ['general','shield','spear','reserve','skip','withdraw'])add(ranked.find(c=>c.move.kind==='deploy'?(c.move.unitId!=null?'reserve':c.move.unitType)===kind:c.move.kind===kind));
+    for(const skill of [null,'heal','guard','charge'])add(ranked.find(c=>(c.skill?.skill||null)===skill));return kept;
+  }
+  function aiPositionKey(s){return JSON.stringify([s.profile,s.round,s.first,s.turnIndex,s.morale,s.units,s.reserve,s.generalUsed,s.nextId,
+    s.weather?.rolls,s.log.filter(line=>line.includes('撤回將軍')||line.includes('重派將軍'))]);}
+  function chooseAiTurn(state, side, random = aiRandom(state,side), options = {}) {
+    if(state.done||!weatherReady(state)||state.phase!=='turn'||state.order[state.turnIndex]!==side)return null;
+    const difficulty=Object.hasOwn(AI_LEVELS,options.difficulty)?options.difficulty:'standard',level=AI_LEVELS[difficulty];
+    const depth=Math.max(1,Math.min(4,Number(options.roundDepth)||level.roundDepth));
+    const root=rankAiRound(state,side,{...options,difficulty});
+    if(!root.choices.length)return {move:{kind:'skip'},skill:null,value:-Infinity,outcomeRank:-1,immediateRank:-1,difficulty};
+    const retained=root.exactFinal?root.choices:diverseAiChoices(root.choices,level.planningCandidates),cache=new Map();
+    let simulations=root.simulations,forecastNodes=0,cacheHits=0,maxDepthReached=1,cutoffs=0;
+    const compare=(a,b)=>a.rank-b.rank||a.value-b.value;
+    const evaluate=s=>({rank:s.done&&s.result?s.result.winner===side?1:s.result.winner===other(side)?-1:0:0,value:scorePosition(s,side),reached:0,exact:true});
+    function forecast(input,remaining,alpha=null,beta=null){
+      if(!remaining||input.done)return evaluate(input);
+      const future=copyState(input);
+      // This is a declared neutral-weather hypothesis, not future dice access.
+      if(weatherEnabled(future)&&!weatherReady(future))setRoundWeather(future,{white:[3,4],black:[3,4]});
+      const key=remaining+':'+aiPositionKey(future),cached=cache.get(key);if(cached){cacheHits++;return cached;}
+      const actor=future.order[future.turnIndex],maximize=actor===side;
+      const node=rankAiRound(future,actor,{difficulty:'standard',moveLimit:1,replyLimit:1,skillLimit:2,replySkillLimit:2,responseSamples:1,greedyResponse:true,forecast:true});
+      simulations+=node.simulations;forecastNodes++;
+      // Two future action/skill branches, not a single greedy continuation.
+      const branches=[...node.choices].sort(compareAiChoices).slice(0,2);let best=null,exact=true,pruned=false;
+      for(const branch of branches){
+        let responseValue=null;
+        for(const response of branch._responses){const child=forecast(response.state,remaining-1,alpha,beta);exact&&=child.exact;
+          if(!responseValue||(maximize?compare(child,responseValue)<0:compare(child,responseValue)>0))responseValue=child;}
+        if(!responseValue)continue;
+        const value={...responseValue,reached:responseValue.reached+1};
+        if(!best||(maximize?compare(value,best)>0:compare(value,best)<0))best=value;
+        if(maximize){if(!alpha||compare(best,alpha)>0)alpha=best;}else if(!beta||compare(best,beta)<0)beta=best;
+        if(alpha&&beta&&compare(alpha,beta)>=0){cutoffs++;pruned=true;break;}
       }
-      const nearTies = [...bestByMove.values()];
-      if (nearTies.length > 1) {
-        const roll = Math.max(0, Math.min(0.999999999, Number(random()) || 0));
-        return nearTies[Math.floor(roll * nearTies.length)];
-      }
+      const result=best?{...best,exact:exact&&!pruned}:evaluate(future);if(result.exact)cache.set(key,result);return result;
     }
-    return best;
+    for(const choice of retained){
+      let worst=null,chosenDepth=1;
+      for(const response of choice._responses){const future=forecast(response.state,depth-1);maxDepthReached=Math.max(maxDepthReached,1+future.reached);
+        if(!worst||compare(future,worst)<0){worst=future;chosenDepth=1+future.reached;}}
+      choice.outcomeRank=worst.rank;choice.value=worst.value-choice._cyclePenalty;choice.forecastDepth=chosenDepth;
+    }
+    const result=pickAiChoice(retained,random,{difficulty,opening:isOpeningPosition(state)});
+    result.difficulty=difficulty;result.search={ownMoves:root.ownMoves.length,choices:root.choices.length,retainedChoices:retained.length,simulations,
+      targetRounds:depth,maxDepthReached,chosenDepth:result.forecastDepth,forecastNodes,cacheHits,cutoffs,futureBranchWidth:2,
+      rootTypes:[...new Set(root.ownMoves.filter(m=>m.kind==='deploy').map(m=>m.unitType))],
+      forecast:'known-current-weather; neutral-unknown-future',method:'bounded-round-minimax'};
+    return result;
   }
 
   return {
@@ -1307,6 +1382,6 @@
     boardUnitAt, onBoard, neighbors, group, liberties, libertyPoints, isLegalPlacement,
     legalPlacements, listLegalMoves, validateMove, applyTurn, projectMove,
     canUseSkill, listSkillChoices, combatSnapshot, resolveRound, analyzeTurnPreview, resultPresentation,
-    publicSnapshot, totalLivingHp, moraleWinner, analyzeMovePreview, chooseAiTurn, scorePosition, reviewRoundChoices,
+    publicSnapshot, totalLivingHp, moraleWinner, analyzeMovePreview, chooseAiTurn, aiRandom, pickAiChoice, scorePosition, reviewRoundChoices,
   };
 });

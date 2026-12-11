@@ -2,6 +2,21 @@
 
 《方寸兵略》是支援桌面與手機瀏覽器的 7×7 回合制網頁棋戰遊戲。
 
+## v0.1.19：四級跨輪 AI
+
+四級分別預演 **1／2／3／4 輪**（含當輪結算），新手／進階在有合適次佳部署時以 **35%／15%** 機率選它，標準／困難不刻意失誤。未來每輪比較有限候選與回應；未來骰子一律作中性假設，不預知實際骰果。保留盾／槍／將候選，修正開局只剩將軍可比較的裁切。重整不重新抽 AI 失誤；各分頁的再戰難度互不覆蓋。
+
+規則、兵種、費用、骰表及網路協定不變。本版供公開試玩：120局引擎配對僅進階對新手達到強弱門檻，標準／困難排序尚未達標。搜尋更深不等於已證明更強；成對結果、實際瀏覽器驗收與限制見[四級 AI 驗收](docs/AI_DEPTH_QA.md)／[v0.1.19發布驗收](docs/RELEASE_QA_v0.1.19.md)。[上一階段研究](docs/DIFFICULTY_FOLLOWUP_v0.1.18.md)保留當時結果。
+
+```sh
+npm run test:ai-depth
+npm run test:ai-repeatability -- /tmp/ai-repeatability
+npm run study:ai-depth -- /tmp/ai-depth-tactics
+npm run compare:ai-depth -- /tmp/ai-depth-pairs prepare
+npm run compare:ai-depth -- /tmp/ai-depth-pairs run
+npm run playtest:ai-depth -- /tmp/ai-depth-games
+```
+
 ## v0.1.18 演出修正
 
 骰子改為透明棋盤層；交戰改為獨立小戰場，並排除零攻擊份額的假命中。只改呈現，不改正式規則。[發布驗收](docs/RELEASE_QA_v0.1.18.md)／[開發驗收與截圖](docs/BOARD_PRESENTATION_QA.md)。
@@ -28,8 +43,8 @@ npm run replay:v0116
 
 ## 版本與遊戲
 
-- 版本：**v0.1.18**，規則協定 `fc-rules-7`、房間協定2。新增預設的「天時骰子（試玩）」`TianShi-D5`；「規則 → 本局規則」可切回經典無骰 `A-fix-D5`。切換會重開，兩種規則不互相配對。
-- 本輪：[v0.1.18發布驗收](docs/RELEASE_QA_v0.1.18.md)。前版：[v0.1.17發布驗收](docs/RELEASE_QA_v0.1.17.md)、[v0.1.16骰子與3D動畫驗收](docs/RELEASE_QA_v0.1.16.md)、[下一批真人測試](docs/DICE_PLAYTEST_v0.1.16.md)。前版：[v0.1.15發布前驗收](docs/RELEASE_QA_v0.1.15.md)；[前版驗收](docs/RELEASE_QA_v0.1.14.md)、[下一批可讀性與再玩測試](docs/DECISION_PLAYTEST_v0.1.14.md)。本次隔離雙端已驗，公開跨裝置與真人續玩仍待實測；部署結果以對應合併提交的GitHub Pages工作流程為準。
+- 版本：**v0.1.19**，規則協定 `fc-rules-7`、房間協定2。新增預設的「天時骰子（試玩）」`TianShi-D5`；「規則 → 本局規則」可切回經典無骰 `A-fix-D5`。切換會重開，兩種規則不互相配對。
+- 本輪：[v0.1.19發布驗收](docs/RELEASE_QA_v0.1.19.md)。前版：[v0.1.18發布驗收](docs/RELEASE_QA_v0.1.18.md)。前版：[v0.1.17發布驗收](docs/RELEASE_QA_v0.1.17.md)、[v0.1.16骰子與3D動畫驗收](docs/RELEASE_QA_v0.1.16.md)、[下一批真人測試](docs/DICE_PLAYTEST_v0.1.16.md)。前版：[v0.1.15發布前驗收](docs/RELEASE_QA_v0.1.15.md)；[前版驗收](docs/RELEASE_QA_v0.1.14.md)、[下一批可讀性與再玩測試](docs/DECISION_PLAYTEST_v0.1.14.md)。本次隔離雙端已驗，公開跨裝置與真人續玩仍待實測；部署結果以對應合併提交的GitHub Pages工作流程為準。
 - 連線修正歷史：[v0.1.13取消校時門檻](docs/CLOCK_INDEPENDENT_QA_v0.1.13.md)、[v0.1.12失敗復盤](docs/NETWORK_POSTMORTEM_v0.1.12.md)。
 - 前一版的修正與重現紀錄：[v0.1.11邀請房握手驗收](docs/INVITE_HANDSHAKE_QA_v0.1.11.md)。該版公開雙端結果為NOT VERIFIED。
 - 公開測試網址：<https://lzxpan.github.io/small-board-strategy/>
@@ -162,3 +177,7 @@ FANGCUN_OPENING_SET=controlled npm run test:v0110-browser -- /tmp/fangcun-v0110/
 `compare:opening`每組交換兩個策略的先手角色後重新搜尋，種子先雜湊，避免相近整數種子的首個亂數都落進同一開局。`ai`比較同扣5下的舊／新AI各40局；`death`用同一個凍結AI比較舊扣6／新扣5各40局。新AI會額外保留有限的異兵種候選，因此配置上限相同不代表實際搜尋節點相同。`compare:initiative`固定五種雙方開局，各兩個種子並交換先後手，共20局；它控制開局，不強迫後續照棋譜下。
 
 `replay:opening`重播同盤換序的傷害、替敵方分火的反制，以及只改黑方第2輪一手便翻轉勝負的兩條完整舊AI棋譜。這些是規則與策略反例，不能證明完美對弈下的公平。`test:v0110-browser`以兩個獨立瀏覽器身分及加密loopback中繼操作選序、聊天、10局完整對戰與再配；`FANGCUN_OPENING_SET=controlled`改為五種固定開局各換色一次。自動策略只讀公開盤面，不能冒充小點、真人或跨外網驗收。
+
+## 修正後的發布流程
+
+2026-12-11使用者指示：「請提交、合併、部屬，未來請直接執行這項，沒部屬我也無法測試。」本專案已授權修正完成後直接提交功能分支、合併main並確認GitHub Pages部署；回報版本、網址與已知限制。若後續任務明確要求只做本地或暫不發布，依該次限制執行；保留他人工作，不將無關檔案混入發布。

@@ -1,14 +1,16 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
 const R=require('../rules.js');
-const budget={moveLimit:3,skillLimit:2,replyLimit:2,replySkillLimit:2};
+// Preserve the original one-round defensive contract. Deeper rollouts may
+// deliberately exchange a minion, so they get a separate survival test.
+const budget={moveLimit:3,skillLimit:2,replyLimit:2,replySkillLimit:2,roundDepth:1};
 function finish(s,moves){for(const side of s.order)assert.ok(R.applyTurn(s,side,moves[side],{actionId:s.round+'-'+side}).ok);assert.ok(R.resolveRound(s).ok);}
-test('AI chooses the durable A2 shield counter rather than overvaluing a surrounded spear',()=>{
+test('one-round AI chooses the durable A2 shield counter rather than overvaluing a surrounded spear',()=>{
  const s=R.createState();finish(s,{white:{kind:'deploy',unitType:'general',x:0,y:0},black:{kind:'deploy',unitType:'general',x:1,y:0}});
  const choice=R.chooseAiTurn(s,'black',()=>0.5,budget);
  assert.deepEqual(choice.move,{kind:'deploy',unitType:'shield',x:0,y:1});
 });
-test('AI keeps the defensive shield alternative instead of paying to withdraw an 11HP general',()=>{
+test('one-round AI keeps the defensive shield alternative instead of paying to withdraw an 11HP general',()=>{
  const s=R.createState();
  finish(s,{white:{kind:'deploy',unitType:'spear',x:3,y:3},black:{kind:'deploy',unitType:'spear',x:4,y:3}});
  finish(s,{black:{kind:'deploy',unitType:'general',x:3,y:2},white:{kind:'deploy',unitType:'general',x:4,y:2}});
