@@ -1,15 +1,20 @@
 'use strict';
 let turnPresentation=null;
-const presentationGames=new Set();
+let lastPresentedGame,seenActionCount=0,lastResultSound;
 let lastBattleKey=null;
 function cancelPresentations(){turnPresentation=null;lastBattleKey=null;window.FangcunDiceView?.cancelPresentation('leave');window.FangcunBattleView?.destroy(boardEl);}
 function renderBattlePresentation(){
- const s=G.lastSettlement,initial=!presentationGames.has(G.gameId);presentationGames.add(G.gameId);
+ const s=G.lastSettlement,initial=lastPresentedGame!==G.gameId;
+ const count=G.actionIds.length;
+ if(!initial&&count>seenActionCount&&G.confirmations[G.order[G.turnIndex-1]]?.move.kind==='deploy')WarSound.effect('stone');
+ lastPresentedGame=G.gameId;seenActionCount=count;
+ WarSound.setMood(Math.min(G.morale.white,G.morale.black)<=15?'danger':s?.hp.some(r=>r.healed!==r.after)?'combat':'calm');
+ if(initial&&G.done)lastResultSound=G.gameId;
  const battleKey=s?`${G.gameId}:${s.round}`:null;if(battleKey&&lastBattleKey!==battleKey){window.FangcunDiceView?.cancelPresentation('settlement');lastBattleKey=battleKey;}
  const visual=s?.visual;
  const enriched=s?{...s,hp:s.hp.map(row=>({...row,maxHp:Rules.maxHp(Rules.unitById(G,row.id))})),attackEvents:(visual?.attacks||[]).filter(([, ,share])=>share>0).flatMap(([sourceId,targetId,share,flank])=>{const a=Rules.unitById(G,sourceId),b=Rules.unitById(G,targetId);return a&&b?[{sourceId,targetId,share,flank,from:Rules.coord(a),to:Rules.coord(b),side:a.owner}]:[];})}:null;
  const meaningful=s&&(s.hp.some(u=>u.before!==u.healed||u.healed!==u.after)||s.skills.some(k=>k.status==='activated')||s.promotions.length||enriched.attackEvents.length);
- window.FangcunBattleView?.render(boardEl,{gameId:G.gameId,profile:G.profile,settlement:enriched,units:G.units,animate:!initial&&!!meaningful});
+ window.FangcunBattleView?.render(boardEl,{gameId:G.gameId,profile:G.profile,settlement:enriched,terminal:G.done,units:G.units,animate:!initial&&!!meaningful});
 }
 function ensureTurnPresentation(){
  if(!Rules.weatherEnabled(G)||G.done||G.phase!=='turn'||!Rules.weatherReady(G)||isOnline()&&(!net?.ready||!playingMatch(net)))return Promise.resolve();

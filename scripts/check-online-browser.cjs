@@ -142,7 +142,7 @@ async function main() {
     const result = await ctx.newPage();
     result.on('pageerror', error => errors.push(error.message));
     result.on('console', message => { if (['error', 'warning'].includes(message.type())) warnings.push(message.text()); });
-    await result.goto(base);
+    await result.goto(new URL('?play=1',base).href);
     await result.locator('#matchMode').selectOption('online');
     return result;
   };

@@ -45,10 +45,10 @@ test('the initial page footer version matches the game rules version', () => {
   assert.ok(html.includes(`id="appVersion">${Rules.CONFIG.gameVersion}</b>`));
 });
 
-test('A remains the official profile and B/C change only the requested surround and skill values', () => {
+test('New formation schedule keeps archived B/C values isolated', () => {
   assert.deepEqual(
     [Rules.settingsFor(Rules.createState()).surroundMoralePerUnit, Rules.settingsFor(Rules.createState()).surroundMoraleCap],
-    [5, 10],
+    [6, 10],
   );
   assert.deepEqual(
     [Rules.settingsFor(Rules.createState({ profile: 'B' })).surroundMoralePerUnit, Rules.settingsFor(Rules.createState({ profile: 'B' })).surroundMoraleCap],

@@ -1,0 +1,593 @@
+{
+  "version": "fc-rules-8",
+  "profile": "TianShi-D5",
+  "gameId": "center-370004-0",
+  "rounds": [
+    {
+      "dice": {
+        "white": [
+          6,
+          6
+        ],
+        "black": [
+          3,
+          4
+        ]
+      },
+      "moves": {
+        "white": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "spear",
+            "x": 3,
+            "y": 3
+          },
+          "skill": null
+        },
+        "black": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "x": 2,
+            "y": 3
+          },
+          "skill": null
+        }
+      },
+      "morale": [
+        50,
+        50
+      ]
+    },
+    {
+      "dice": {
+        "white": [
+          5,
+          3
+        ],
+        "black": [
+          2,
+          5
+        ]
+      },
+      "moves": {
+        "black": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "general",
+            "x": 4,
+            "y": 3
+          },
+          "skill": null
+        },
+        "white": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "general",
+            "x": 4,
+            "y": 2
+          },
+          "skill": null
+        }
+      },
+      "morale": [
+        50,
+        50
+      ]
+    },
+    {
+      "dice": {
+        "white": [
+          4,
+          1
+        ],
+        "black": [
+          5,
+          6
+        ]
+      },
+      "moves": {
+        "white": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "x": 3,
+            "y": 2
+          },
+          "skill": {
+            "skill": "charge",
+            "actorId": 1
+          }
+        },
+        "black": {
+          "move": {
+            "kind": "withdraw",
+            "unitId": 3
+          },
+          "skill": null
+        }
+      },
+      "morale": [
+        43,
+        43
+      ]
+    },
+    {
+      "dice": {
+        "white": [
+          4,
+          3
+        ],
+        "black": [
+          5,
+          3
+        ]
+      },
+      "moves": {
+        "black": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "x": 0,
+            "y": 0
+          },
+          "skill": null
+        },
+        "white": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "x": 2,
+            "y": 2
+          },
+          "skill": null
+        }
+      },
+      "morale": [
+        43,
+        43
+      ]
+    },
+    {
+      "dice": {
+        "white": [
+          5,
+          1
+        ],
+        "black": [
+          6,
+          4
+        ]
+      },
+      "moves": {
+        "white": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "x": 1,
+            "y": 2
+          },
+          "skill": null
+        },
+        "black": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "x": 1,
+            "y": 0
+          },
+          "skill": null
+        }
+      },
+      "morale": [
+        43,
+        43
+      ]
+    },
+    {
+      "dice": {
+        "white": [
+          6,
+          1
+        ],
+        "black": [
+          3,
+          4
+        ]
+      },
+      "moves": {
+        "black": {
+          "move": {
+            "kind": "deploy",
+            "unitId": 3,
+            "unitType": "general",
+            "x": 2,
+            "y": 0
+          },
+          "skill": null
+        },
+        "white": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "x": 5,
+            "y": 2
+          },
+          "skill": null
+        }
+      },
+      "morale": [
+        43,
+        43
+      ]
+    },
+    {
+      "dice": {
+        "white": [
+          2,
+          4
+        ],
+        "black": [
+          5,
+          4
+        ]
+      },
+      "moves": {
+        "white": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "x": 0,
+            "y": 2
+          },
+          "skill": null
+        },
+        "black": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "x": 2,
+            "y": 1
+          },
+          "skill": null
+        }
+      },
+      "morale": [
+        43,
+        45
+      ]
+    },
+    {
+      "dice": {
+        "white": [
+          1,
+          4
+        ],
+        "black": [
+          6,
+          3
+        ]
+      },
+      "moves": {
+        "black": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "x": 1,
+            "y": 1
+          },
+          "skill": null
+        },
+        "white": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "x": 3,
+            "y": 1
+          },
+          "skill": null
+        }
+      },
+      "morale": [
+        45,
+        47
+      ]
+    },
+    {
+      "dice": {
+        "white": [
+          3,
+          3
+        ],
+        "black": [
+          6,
+          4
+        ]
+      },
+      "moves": {
+        "white": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "x": 0,
+            "y": 1
+          },
+          "skill": null
+        },
+        "black": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "x": 3,
+            "y": 0
+          },
+          "skill": {
+            "skill": "guard",
+            "actorId": 12
+          }
+        }
+      },
+      "morale": [
+        55,
+        43
+      ]
+    },
+    {
+      "dice": {
+        "white": [
+          4,
+          5
+        ],
+        "black": [
+          2,
+          3
+        ]
+      },
+      "moves": {
+        "black": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "x": 1,
+            "y": 3
+          },
+          "skill": {
+            "skill": "guard",
+            "actorId": 12
+          }
+        },
+        "white": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "x": 4,
+            "y": 0
+          },
+          "skill": null
+        }
+      },
+      "morale": [
+        68,
+        34
+      ]
+    },
+    {
+      "dice": {
+        "white": [
+          5,
+          4
+        ],
+        "black": [
+          6,
+          2
+        ]
+      },
+      "moves": {
+        "white": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "x": 2,
+            "y": 1
+          },
+          "skill": null
+        },
+        "black": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "x": 5,
+            "y": 0
+          },
+          "skill": null
+        }
+      },
+      "morale": [
+        79,
+        32
+      ]
+    },
+    {
+      "dice": {
+        "white": [
+          3,
+          3
+        ],
+        "black": [
+          3,
+          2
+        ]
+      },
+      "moves": {
+        "black": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "x": 4,
+            "y": 1
+          },
+          "skill": {
+            "skill": "heal",
+            "actorId": 3,
+            "targetId": 16
+          }
+        },
+        "white": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "x": 5,
+            "y": 1
+          },
+          "skill": null
+        }
+      },
+      "morale": [
+        87,
+        25
+      ]
+    },
+    {
+      "dice": {
+        "white": [
+          4,
+          5
+        ],
+        "black": [
+          1,
+          2
+        ]
+      },
+      "moves": {
+        "white": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "x": 0,
+            "y": 3
+          },
+          "skill": null
+        },
+        "black": {
+          "move": {
+            "kind": "withdraw",
+            "unitId": 3
+          },
+          "skill": null
+        }
+      },
+      "morale": [
+        85,
+        16
+      ]
+    },
+    {
+      "dice": {
+        "white": [
+          1,
+          6
+        ],
+        "black": [
+          3,
+          5
+        ]
+      },
+      "moves": {
+        "black": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "x": 2,
+            "y": 0
+          },
+          "skill": null
+        },
+        "white": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "x": 3,
+            "y": 0
+          },
+          "skill": null
+        }
+      },
+      "morale": [
+        90,
+        13
+      ]
+    },
+    {
+      "dice": {
+        "white": [
+          2,
+          5
+        ],
+        "black": [
+          5,
+          3
+        ]
+      },
+      "moves": {
+        "white": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "x": 1,
+            "y": 1
+          },
+          "skill": null
+        },
+        "black": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "x": 6,
+            "y": 0
+          },
+          "skill": null
+        }
+      },
+      "morale": [
+        98,
+        8
+      ]
+    },
+    {
+      "dice": {
+        "white": [
+          6,
+          5
+        ],
+        "black": [
+          3,
+          2
+        ]
+      },
+      "moves": {
+        "black": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "x": 6,
+            "y": 1
+          },
+          "skill": null
+        },
+        "white": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "x": 5,
+            "y": 0
+          },
+          "skill": null
+        }
+      },
+      "morale": [
+        100,
+        8
+      ]
+    }
+  ]
+}

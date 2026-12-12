@@ -2,8 +2,8 @@
 // Preregistered paired engine simulation. Never contacts a site or relay.
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),assert=require('node:assert/strict');
 const {Worker,isMainThread,parentPort,workerData}=require('node:worker_threads');
-const id='ai-depth-paired-v3',root=path.resolve(__dirname,'..');
-const seeds=[104729,130363,155921,196613];
+const id='jianghu-v20',root=path.resolve(__dirname,'..');
+const seeds=[220009,230003,240007,250007];
 const comparisons=[{id:'advanced-vs-novice',higher:'advanced',lower:'novice'},{id:'standard-vs-advanced',higher:'standard',lower:'advanced'},{id:'hard-vs-standard',higher:'hard',lower:'standard'}];
 const scenarios=[
  {id:'center',round:1,morale:50,opening:{A:{unitType:'spear',coord:'D4'},B:{unitType:'shield',coord:'C4'}}},
@@ -24,7 +24,7 @@ function board(state){return state.units.map(({id,owner,type,x,y,hp,alive,inRese
 function setup(R,job,leg){
  const colorOf={A:leg===0?'white':'black',B:leg===0?'black':'white'},s=R.createState({mode:'online',profile:'TianShi-D5',gameId:`${job.id}-leg${leg}`,round:job.scenario.round,first:job.scenario.round%2?'white':'black',morale:{white:job.scenario.morale,black:job.scenario.morale}});
  for(const identity of ['A','B'])for(const [type,at,hp]of job.scenario.preset?.[identity]||[])R.addUnit(s,colorOf[identity],type,coordinate(at).x,coordinate(at).y,{hp,enteredRound:18,level:0,experience:0});
- assert.equal(s.rulesVersion,'fc-rules-7');assert.equal(s.profile,'TianShi-D5');return{s,colorOf};
+ assert.equal(s.rulesVersion,'fc-rules-8');assert.equal(s.profile,'TianShi-D5');return{s,colorOf};
 }
 function play(R,job,leg){
  const started=performance.now(),{s,colorOf}=setup(R,job,leg),who=color=>colorOf.A===color?'A':'B',levelOf=identity=>identity===job.higherIdentity?job.comparison.higher:job.comparison.lower;
@@ -62,17 +62,17 @@ function prepare(out){
  assert.deepEqual(['moveLimit','skillLimit','replyLimit','replySkillLimit'].map(key=>R.AI_LEVELS.standard[key]),[7,4,4,3],'standard budget must remain the stated baseline');
  // Check every prescribed opening before consuming any statistical sample.
  for(const job of allJobs())for(const leg of [0,1]){const {s,colorOf}=setup(R,job,leg),who=color=>colorOf.A===color?'A':'B';assert.equal(R.setRoundWeather(s,{white:job.dice[who('white')][s.round-1],black:job.dice[who('black')][s.round-1]}).ok,true);for(const color of s.order){const opening=job.scenario.opening[who(color)];const result=R.applyTurn(s,color,{kind:'deploy',unitType:opening.unitType,...coordinate(opening.coord)},{actionId:`preflight-${color}`,commitment:'preflight-sealed'});assert.equal(result.ok,true,`${job.scenario.id} ${leg}: ${result.reason}`);}}
- const plan={id,registeredAtUtc:new Date().toISOString(),level:'Preregistered offline engine simulation, not browser or human play',rulesVersion:R.CONFIG.networkVersion,profile:'TianShi-D5',sourceSha256:sha(rulesSource),scriptSha256:sha(fs.readFileSync(__filename)),preregistrationSha256:sha(fs.readFileSync(path.join(root,'docs/AI_DEPTH_MINIMAX_PREREGISTERED.md'))),AI_LEVELS:R.AI_LEVELS,snapshotPath:snapshot,workers:2,criteria:{meanScoreAtLeast:.60,ci95LowerStrictlyGreaterThan:.50,clusterPairs:20,bootstrapReplicates:20000,interval:'two-sided percentile type-7'},jobs:allJobs()};
+ const plan={id,registeredAtUtc:new Date().toISOString(),level:'Preregistered offline engine simulation, not browser or human play',rulesVersion:R.CONFIG.networkVersion,profile:'TianShi-D5',sourceSha256:sha(rulesSource),scriptSha256:sha(fs.readFileSync(__filename)),preregistrationSha256:sha(fs.readFileSync(path.join(root,'docs/JIANGHU_STUDY.md'))),AI_LEVELS:R.AI_LEVELS,snapshotPath:snapshot,workers:3,criteria:{meanScoreAtLeast:.60,ci95LowerStrictlyGreaterThan:.50,clusterPairs:20,bootstrapReplicates:20000,interval:'two-sided percentile type-7'},jobs:allJobs()};
  fs.writeFileSync(path.join(out,'plan.json'),JSON.stringify(plan,null,2)+'\n');console.log(JSON.stringify({prepared:out,jobs:plan.jobs.length,games:plan.jobs.length*2,sourceSha256:plan.sourceSha256,AI_LEVELS:plan.AI_LEVELS},null,2));
 }
 async function run(out,smoke){
- const plan=JSON.parse(fs.readFileSync(path.join(out,'plan.json'),'utf8'));assert.equal(plan.sourceSha256,sha(fs.readFileSync(path.join(root,'rules.js'))),'Rules changed after prepare; register a new batch before any results');assert.equal(plan.scriptSha256,sha(fs.readFileSync(__filename)),'Script changed after prepare');assert.equal(plan.preregistrationSha256,sha(fs.readFileSync(path.join(root,'docs/AI_DEPTH_MINIMAX_PREREGISTERED.md'))),'Preregistration changed after prepare');assert.equal(plan.sourceSha256,sha(fs.readFileSync(plan.snapshotPath)),'Frozen rules snapshot changed');
+ const plan=JSON.parse(fs.readFileSync(path.join(out,'plan.json'),'utf8'));assert.equal(plan.sourceSha256,sha(fs.readFileSync(path.join(root,'rules.js'))),'Rules changed after prepare; register a new batch before any results');assert.equal(plan.scriptSha256,sha(fs.readFileSync(__filename)),'Script changed after prepare');assert.equal(plan.preregistrationSha256,sha(fs.readFileSync(path.join(root,'docs/JIANGHU_STUDY.md'))),'Preregistration changed after prepare');assert.equal(plan.sourceSha256,sha(fs.readFileSync(plan.snapshotPath)),'Frozen rules snapshot changed');
  if(fs.existsSync(path.join(out,'report.json'))||fs.existsSync(path.join(out,'pairs')))throw Error('A batch already started; do not overwrite or cherry-pick retries');
  fs.mkdirSync(path.join(out,'games'));fs.mkdirSync(path.join(out,'pairs'));const jobs=smoke?plan.jobs.slice(0,1):plan.jobs,pairs=[],workers=[],started=performance.now();let next=0,completed=0;
  await new Promise((resolve,reject)=>{
   let failed=false;function stop(error){if(failed)return;failed=true;for(const w of workers)w.terminate();fs.writeFileSync(path.join(out,'failure.json'),JSON.stringify({error:String(error.stack||error),completed,expected:jobs.length},null,2));reject(error);}
   function dispatch(worker){if(next<jobs.length)worker.postMessage(jobs[next++]);else if(completed===jobs.length){for(const w of workers)w.terminate();resolve();}}
-  for(let i=0;i<Math.min(2,jobs.length);i++){const worker=new Worker(__filename,{workerData:{snapshotPath:plan.snapshotPath}});workers.push(worker);worker.on('message',message=>{
+  for(let i=0;i<Math.min(3,jobs.length);i++){const worker=new Worker(__filename,{workerData:{snapshotPath:plan.snapshotPath}});workers.push(worker);worker.on('message',message=>{
     if(message.error){stop(new Error(message.error));return;}const result=message.result,gameRefs=[];for(const game of result.games){const name=`${game.gameId}.json`;fs.writeFileSync(path.join(out,'games',name),JSON.stringify(game,null,2));gameRefs.push({file:`games/${name}`,gameId:game.gameId,leg:game.leg,scoreHigher:game.scoreHigher,winner:game.winner,winnerIdentity:game.winnerIdentity,morale:game.morale,rounds:game.rounds,reason:game.reason,elapsedMs:game.elapsedMs});}
     const pair={id:result.id,comparison:result.comparison,scenario:result.scenario,seed:result.seed,higherIdentity:result.higherIdentity,scoreHigher:result.games.reduce((n,g)=>n+g.scoreHigher,0)/2,games:gameRefs,decisionTimes:result.games.flatMap(g=>g.actions.filter(a=>!a.forcedOpening).map(a=>({difficulty:a.difficulty,elapsedMs:a.elapsedMs})))};fs.writeFileSync(path.join(out,'pairs',result.id+'.json'),JSON.stringify(pair,null,2));pairs.push(pair);completed++;console.log(`PASS paired engine simulations ${completed}/${jobs.length}: ${pair.id}, higher score=${pair.scoreHigher}`);dispatch(worker);
   });worker.on('error',stop);worker.on('exit',code=>{if(code!==0&&!failed&&completed<jobs.length)stop(new Error('Simulation worker exited '+code));});dispatch(worker);}
@@ -82,4 +82,6 @@ async function run(out,smoke){
  fs.writeFileSync(path.join(out,'report.json'),JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify({output:out,completedGames:report.completedGames,summary:report.summary,decisionTiming:timing},null,2));
 }
 if(!isMainThread){const R=engine(workerData.snapshotPath);parentPort.on('message',job=>{try{const games=[play(R,job,0),play(R,job,1)];parentPort.postMessage({result:{id:job.id,comparison:job.comparison.id,scenario:job.scenario.id,seed:job.seed,higherIdentity:job.higherIdentity,games}});}catch(error){parentPort.postMessage({error:error.stack||String(error)});}});}
-else {const out=path.resolve(process.argv[2]||'/tmp/fangcun-ai-levels'),mode=process.argv[3]||'prepare';if(!['prepare','run','smoke'].includes(mode))throw Error('mode must be prepare, run or smoke');Promise.resolve(mode==='prepare'?prepare(out):run(out,mode==='smoke')).catch(error=>{console.error(error);process.exitCode=1;});}
+else if(require.main===module){const out=path.resolve(process.argv[2]||'/tmp/fangcun-ai-levels'),mode=process.argv[3]||'prepare';if(!['prepare','run','smoke'].includes(mode))throw Error('mode must be prepare, run or smoke');Promise.resolve(mode==='prepare'?prepare(out):run(out,mode==='smoke')).catch(error=>{console.error(error);process.exitCode=1;});}
+
+module.exports={scenarios,randomStream,diceSequence,coordinate,initialSeed};

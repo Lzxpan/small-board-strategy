@@ -53,3 +53,27 @@
 @media(prefers-reduced-motion:reduce){.fc-battle-board .stone,.fc-battle-overlay *{animation:none!important;transition:none!important}}
 
 .fc-battle-window-controls button[aria-pressed=true]{outline:2px solid #efffa3;outline-offset:-4px;text-decoration:underline}
+
+/* Effects decorate the resolved HP transition once per target, not per attacker. */
+.fc-battle-window,.fc-battle-window-head{background:#162625;border-color:#bc965a}
+.fc-battle-window{border-radius:8px;box-shadow:0 14px 75px #040806b0, inset 0 0 0 3px #233634}
+.fc-battle-window button{background:#253937;border-color:#9a8964}
+.fc-battle-window h2,.fc-battle-accounts{color:#ffe1a3}
+.fc-battle-window .fc-battle-window-skip{color:#201909;background:#edcb8a}
+.fc-battle-unit .fc-battle-piece,.fc-battle-striker{font-family:var(--serif,serif)}
+.fc-battle-shield{border-color:#ffde85;background:#91591a33;box-shadow:inset 0 -5px 12px #ffcf66a6,0 0 10px #ffeca0;color:white;text-shadow:0 1px 4px #241608}
+.fc-battle-shield,.fc-battle-command-ring,.fc-battle-heal-ring{max-height:68%;top:29%}
+.fc-battle-heal-ring{border-color:#78ffcf;box-shadow:0 0 8px #1e8b73,inset 0 0 12px #82ffdd}
+.fc-battle-trace.charge-stroke{stroke:#b33217;stroke-width:4;stroke-dasharray:none;filter:drop-shadow(0 1px 2px #fff2adc9)}
+.impact-ink,.thrust-seal{position:absolute;right:0;top:43%;padding:2px 4px;background:#912719;color:#fff3d3;font-size:clamp(11px,calc(var(--piece-size)*.34),18px);font-weight:800;line-height:1.1;border-radius:3px;opacity:0}
+.thrust-seal{left:0;right:auto;top:auto;bottom:0;color:#ffefb2;background:#64300b;font-size:11px}
+.fc-battle-overlay[data-phase=attack] :is(.impact-ink,.thrust-seal),
+.fc-battle-overlay[data-mode="2d"] .impact-ink{opacity:1}
+@media(prefers-reduced-motion:no-preference){
+ .fc-battle-overlay[data-mode="3d"][data-phase=attack] .impact-ink{animation:ink-impact var(--attack-ms) ease-out both}
+ .fc-battle-overlay[data-mode="3d"][data-phase=attack] .fc-battle-shield{animation:guard-flare var(--attack-ms) ease-out both}
+ .fc-battle-overlay[data-mode="3d"][data-phase=casualties] [data-dead=true] .fc-battle-piece{animation:ink-fall .22s ease-out both}
+}
+@keyframes ink-impact{0%{opacity:0;scale:.7}36%{opacity:1;scale:1.15}100%{translate:0 -12%;scale:1}}
+@keyframes guard-flare{from{scale:.7;opacity:.5}40%{filter:brightness(1.6);scale:1.05}to{scale:1}}
+@keyframes ink-fall{from{opacity:1}to{opacity:.24;filter:grayscale(1) blur(1px)}}

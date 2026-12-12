@@ -55,7 +55,14 @@ async function main(){
    for(const [white,black,round,reserve]of [[0,22,17,false],[0,0,17,false],[100,100,17,false],[100,0,17,false],[5,4,24,false],[50,50,24,true],[50,50,24,false]]){
     const state=terminal(white,black,round,reserve);await fixture(p,state);
     assert.equal(await p.locator('#resultTitle').innerText(),R.resultPresentation(state).title);
-    assert.match(await p.locator('#resultText').innerText(),new RegExp(white+'／黑方 '+black));
+    const text=await p.locator('#resultText').innerText();
+    if(round===24){
+     // The adjudication already names the scores. Check its one full sentence,
+     // including the tiebreaker, without requiring a duplicate score line.
+     assert.equal(text,state.result.reason);
+     assert.ok(text.includes(white===black?`雙方士氣同為 ${white}`:`白方士氣 ${white}、黑方士氣 ${black}`));
+     if(reserve)assert.match(text,/白方活棋總 HP 7、黑方活棋總 HP 6/);
+    }else assert.equal(text,`${state.result.reason} 第 ${round} 輪，白方 ${white}／黑方 ${black} 士氣。`);
    }
    const incomplete=terminal();incomplete.result=null;await fixture(p,incomplete);
    assert.equal(await p.locator('#resultTitle').innerText(),'結果核對中');assert.equal(await p.locator('#resultRestart').isDisabled(),true);
@@ -103,7 +110,7 @@ async function main(){
      await p.locator('#publicRisk').scrollIntoViewIfNeeded();await shot('after-focus-'+width,true);
     }
     if(name==='corner-live'){
-     assert.match(await p.locator('#publicRisk').innerText(),/沒有接氣空格/);assert.match(await p.locator('#publicRisk').innerText(),/包圍 \+5/);
+     assert.match(await p.locator('#publicRisk').innerText(),/沒有接氣空格/);assert.match(await p.locator('#publicRisk').innerText(),/包圍 \+6/);
      await shot('after-corner-'+width,true);
     }
     if(name==='corner-dead')assert.match(await p.locator('#publicRisk').innerText(),/只計擊殺/);

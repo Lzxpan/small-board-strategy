@@ -9,7 +9,9 @@
   const duration = 1100;
   const turnStorageKey = 'fangcun.dice-turn.shown.v1';
   const fastStorageKey = 'fangcun.dice.fast-forward.v1';
-  const turnRollMs = 1900, turnHoldMs = 800;
+  let longRoll=false;
+  try{longRoll=global.localStorage.getItem('fangcun.roll.long')==='1';}catch{}
+  function setLongRoll(on){longRoll=!!on;try{global.localStorage.setItem('fangcun.roll.long',on?'1':'0');}catch{}}
   const pips = { 1:[5], 2:[1,9], 3:[1,5,9], 4:[1,3,7,9], 5:[1,3,5,7,9], 6:[1,3,4,6,7,9] };
   const orientation = { 1:[0,0], 2:[-90,0], 3:[0,-90], 4:[0,90], 5:[90,0], 6:[0,180] };
   const names = { white:'白方', black:'黑方' };
@@ -320,6 +322,7 @@
   function finishTurn(entry, status = 'completed', reason = 'duration', drain = true) {
     if (!entry || entry.finished) return;
     entry.finished = true;
+    if(entry===turnActive&&status!=='completed')global.WarSound?.stop('dice');
     for (const timer of entry.timers) global.clearTimeout(timer);
     entry.timers.clear();
     const wasActive = turnActive === entry;
@@ -360,7 +363,7 @@
     entry.result.hidden = false;
     entry.subtitle.textContent = '天時已落定';
     announceTurn(resultAnnouncement(entry));
-    scheduleTurn(entry, () => finishTurn(entry), turnHoldMs);
+    scheduleTurn(entry, () => finishTurn(entry), entry.long?800:600);
   }
   function startNextTurn() {
     if (turnActive || !turnQueue.length) { notifyIdle(); return; }
@@ -381,6 +384,9 @@
     const threeD = supports3d();
     const animate = entry.data.animate !== false && threeD && !motion?.matches;
     const overlay = element(document, 'div', `fc-turn-dice-overlay fc-dice-${actor}${animate ? ' fc-turn-is-rolling' : ''}`);
+    entry.long=longRoll;
+    if(animate)global.WarSound?.effect('dice');
+    overlay.style.setProperty('--roll-ms',longRoll?'1800ms':'1100ms');
     overlay.dataset.phase = animate ? 'rolling' : 'result';
     overlay.dataset.actor = actor; overlay.dataset.round = String(round); overlay.dataset.turnKey = entry.key;
     overlay.dataset.renderMode = threeD ? '3d' : '2d';
@@ -427,7 +433,7 @@
     // not steal board focus, trap Tab, or consume legal board activation.
     if (animate) {
       announceTurn(`第${round}輪，${label}擲骰。按 Esc 可略過，也可直接操作棋盤。`);
-      entry.rollTimer = scheduleTurn(entry, () => revealTurnResult(entry), turnRollMs);
+      entry.rollTimer = scheduleTurn(entry, () => revealTurnResult(entry), entry.long?1900:1200);
     } else revealTurnResult(entry);
   }
   function presentTurn(data = {}) {
@@ -472,5 +478,5 @@
   });
   global.addEventListener?.('storage', event => { if (event.key === fastStorageKey) setFastForward(event.newValue === '1',false); });
   global.FangcunDiceView = Object.freeze({render,skip,destroy,presentTurn,isPresenting,whenIdle,cancelPresentation,
-    setFastForward:enabled => setFastForward(enabled),getFastForward:() => fastForward});
+    getLongRoll:()=>longRoll,setLongRoll,setFastForward:enabled => setFastForward(enabled),getFastForward:() => fastForward});
 })(typeof window === 'undefined' ? globalThis : window);

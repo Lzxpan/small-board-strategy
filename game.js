@@ -90,7 +90,7 @@ function canAct(side = currentSide()) {
   return !!net && net.stage === 'match' && net.ready && playingMatch(net) && !!net.partnerId && !net.outbox && side === net.color;
 }
 
-function startGame(mode = 'vs-ai', gameId = null, difficulty = null) {
+function startGame(mode = 'vs-ai', gameId = null, difficulty = null, stage = null) {
   const selectedDifficulty=normalizeAiDifficulty(difficulty||G?.aiDifficulty||localStorage.getItem('fangcun.aiDifficulty'));
   cancelAiSearch();
   cancelPresentations();
@@ -102,7 +102,9 @@ function startGame(mode = 'vs-ai', gameId = null, difficulty = null) {
   $('#matchMode').value = matchMode;
   G = Rules.createState({ mode: matchMode, gameId:gameId || (matchMode==='vs-ai'?randomId():null), profile:NETWORK_PROFILE });
   G.aiDifficulty=selectedDifficulty;
-  if(matchMode==='vs-ai')localStorage.setItem('fangcun.aiDifficulty',selectedDifficulty);
+  if(stage)Jianghu.setup(G,book,stage);
+  if(matchMode==='online')sessionStorage.removeItem('fangcun.local-game.v1');
+  if(!stage&&matchMode==='vs-ai')localStorage.setItem('fangcun.aiDifficulty',selectedDifficulty);
   inspectedUnitId = null;
   skillNotice = '';
   placementFeedback = null;
@@ -116,7 +118,7 @@ function startGame(mode = 'vs-ai', gameId = null, difficulty = null) {
   draft = emptyDraft();
   roundSecrets = { white: null, black: null };
   localStorage.setItem('fangcun.matchMode', matchMode);
-  localStorage.setItem('fangcun.rulesProfile', NETWORK_PROFILE);
+  if(!stage)localStorage.setItem('fangcun.rulesProfile', NETWORK_PROFILE);
   render();
 }
 
@@ -147,7 +149,7 @@ function projectedState(side = currentSide()) {
 
 function skillChoices(side = currentSide()) {
   if (!draft.move) return [null];
-  return Rules.listSkillChoices(projectedState(side), side);
+  return Rules.listSkillChoices(projectedState(side), side).filter(x=>!x?.art);
 }
 
 function skillActors(skill) {
@@ -427,7 +429,7 @@ function renderBoard() {
       if (!unit && previewAffectedPoints.has(`${x},${y}`)) cell.classList.add('preview-affected-point');
       if (!unit && !previewHere && markedAir.has(`${x},${y}`)) cell.classList.add('inspected-liberty');
       if (riskFocus && (unit?.id===riskFocus.id || previewHere && turnPreview.deployedId===riskFocus.id)) cell.classList.add('damage-focus');
-      if (riskFocus?.sources.some(source=>source.id===unit?.id)) cell.classList.add('damage-source');
+      if (riskFocus?.sources.some(source=>source.share>0&&source.id===unit?.id)) cell.classList.add('damage-source');
       if (unit) {
         const stone = document.createElement('span');
         stone.className = `stone ${unit.owner}${withdrawHere ? ' withdrawing' : ''}`;
@@ -515,7 +517,7 @@ function renderBoardInsights(side, inspected, members, liberties, preview) {
       ? '已納入對手已公開的佈陣；這仍是預估，實際得分待戰鬥結算。預覽不含任何未揭露技能。'
       : '依目前棋面預估；對手落子後可能改變。這不是實際得分，也不讀取未揭露技能。';
     const scoreLine = forecast.unscored
-      ? `${Rules.settingsFor(G).surroundBeforeCombat ? '雙方佈陣後若仍符合資格，先記帳且擊殺另計' : '若結算後仍存活且未計過分'}，每枚可能 +${forecast.perUnit}；目前最多 ${forecast.unscored} 枚合格敵棋，本輪最多可能 +${forecast.maximumMorale}（規則上限 +${forecast.cap}）。`
+      ? `${Rules.settingsFor(G).surroundBeforeCombat ? '雙方佈陣後若仍符合資格，先記帳且擊殺另計' : '若結算後仍存活且未計過分'}，每枚累計最多 +${forecast.perUnit}（逼氣後只補差額）；目前最多 ${forecast.unscored} 枚合格敵棋，本輪最多可能 +${forecast.maximumMorale}（規則上限 +${forecast.cap}）。`
       : `目前沒有可新計分的零氣敵棋；已計過分或未符合資格的棋不會重複得分（本輪上限 +${forecast.cap}）。`;
     sections.push(`<section class="insight-block preview-insight"><div><b>佈陣預覽（未結算）</b><button id="cancelMovePreview" class="inline-button">取消這步</button></div>${changes ? `<ul>${changes}</ul>` : '<p>這步不改變既有棋群的氣數。</p>'}<p>${scoreLine}</p><small>${certainty}</small></section>`);
   }
@@ -527,6 +529,7 @@ function moveOptionButton(kind, label, detail, disabled = false) {
 }
 
 function unitPickerButton(type, label, detail, id = null, disabled = false) {
+  if(!id&&G.campaign?.trained.includes(type))detail='修習 · HP '+Rules.maxHp({type,level:0,trained:true});
   if(Rules.weatherEnabled(G)&&Rules.weatherReady(G)){const unit=id?Rules.unitById(G,id):{type,level:0};const n=Rules.weatherModifier(G,currentSide());detail+=` · 基攻${Rules.attack(unit)}${n<0?'−':'+'}${Math.abs(n)}`;}
   const selected = draft.unitType === type && draft.unitId === id;
   return `<button class="unit-pick ${selected ? 'active' : ''}" aria-pressed="${selected}" data-unit-type="${type}" ${id === null ? '' : `data-unit-id="${id}"`} ${disabled ? 'disabled' : ''}><span class="mini-token">${Rules.CONFIG.units[type].glyph}</span><span>${label}<small>${detail}</small></span></button>`;
@@ -581,9 +584,12 @@ function actionContent(side) {
   const moveValid = !!draft.move && !!Rules.projectMove(G, side, draft.move);
   const view = moveValid ? projectedState(side) : G;
   const choices = moveValid ? Rules.listSkillChoices(view, side) : [null];
+  const school=G.campaign&&Jianghu.arts[G.campaign.art];
+  const artButton=school&&G.campaign.art===draft.skill?.skill&&!G.campaign.used
+    ? `<button id="useArt" class="art-toggle" aria-pressed="${!!draft.skill.art}">${draft.skill.art?'已選':'加用'}${school.name} · 每局一次<small>${school.text}</small></button>`:'';
   const skillText = draft.skillChosen
     ? (draft.skill
-      ? `${gameRules.skills[draft.skill.skill].name}｜施放者 ${coordForId(view, draft.skill.actorId)}${draft.skill.targetId ? `｜目標 ${coordForId(view, draft.skill.targetId)}` : ''}｜預計費用 ${gameRules.skills[draft.skill.skill].cost}`
+      ? `${draft.skill.art?school.name:gameRules.skills[draft.skill.skill].name}｜施放者 ${coordForId(view, draft.skill.actorId)}${draft.skill.targetId ? `｜目標 ${coordForId(view, draft.skill.targetId)}` : ''}｜預計費用 ${gameRules.skills[draft.skill.skill].cost}`
       : '本手不施放')
     : '尚未選擇技能';
   const contactSkill = ['charge', 'guard'].includes(draft.skill?.skill) ? draft.skill.skill : draft.skillType;
@@ -632,7 +638,7 @@ function actionContent(side) {
         ${skillButton('guard', `架盾 · ${gameRules.skills.guard.cost}`, '盾兵防禦 +3；未接敵可預選')}
         ${skillButton('heal', `整隊救援 · ${gameRules.skills.heal.cost}`, `將軍治療相鄰舊友軍，最多 ${general ? Rules.configuredHeal(general) : Rules.CONFIG.units.general.levels[0].heal} HP；目標須點選`)}
         <button id="noSkill" aria-pressed="${draft.skillChosen && !draft.skill}" class="secondary-button ${draft.skillChosen && !draft.skill ? 'active' : ''}">不放技能（預設）</button>
-      </div>${contactReminder}${draft.skillStage ? `<p class="action-help">${skillStageHelp} <button id="cancelSkillPick" class="inline-button">取消選擇</button></p>` : `<p class="action-help">${skillStageHelp}</p>`}
+      </div>${artButton}${contactReminder}${draft.skillStage ? `<p class="action-help">${skillStageHelp} <button id="cancelSkillPick" class="inline-button">取消選擇</button></p>` : `<p class="action-help">${skillStageHelp}</p>`}
       ${skillNotice ? `<p class="skill-notice" role="status">${skillNotice}</p>` : ''}
     </details>
   </div>`;
@@ -649,7 +655,7 @@ function turnSummary(move, skill, state = G, side = isOnline() ? net?.color : 'w
   if (!skill) return `${action}；本手不施放；技能費 0，費後士氣 ${state.morale[side || currentSide()]}`;
   const config = Rules.settingsFor(state).skills[skill.skill];
   if (!config) return action;
-  return `${action}；${coordForId(state, skill.actorId)} ${config.name}${skill.targetId ? ` → ${coordForId(state, skill.targetId)}` : ''}；預計 −${config.cost}${skill.skill === 'heal' ? '' : '，結算無接敵則不收費'}；費後士氣 ${state.morale[Rules.unitById(state,skill.actorId)?.owner || currentSide(state)]-config.cost}${skill.skill==='heal' ? `；實補 ${Rules.actualHealAmount(Rules.unitById(state,skill.actorId),Rules.unitById(state,skill.targetId))} HP` : '（若發動）'}`;
+  return `${action}；${coordForId(state, skill.actorId)} ${skill.art?Jianghu.arts[skill.skill].name:config.name}${skill.targetId ? ` → ${coordForId(state, skill.targetId)}` : ''}；預計 −${config.cost}${skill.skill === 'heal' ? '' : '，結算無接敵則不收費'}；費後士氣 ${state.morale[Rules.unitById(state,skill.actorId)?.owner || currentSide(state)]-config.cost}${skill.skill==='heal' ? `；實補 ${Rules.actualHealAmount(Rules.unitById(state,skill.actorId),Rules.unitById(state,skill.targetId),skill.art)} HP` : '（若發動）'}`;
 }
 
 function matchWaitingPresentation() {
@@ -763,9 +769,9 @@ function renderRoundFlow() {
   }).join('');
   if (settlement) {
     const sign = n => n > 0 ? `+${n}` : String(n);
-    const rows = [['撤回','withdrawal'],['技能','skill'],['包圍','surround'],['擊殺','kills'],['己方陣亡','losses'],['總淨額','net']];
+    const rows = [['撤回','withdrawal'],['技能','skill'],...Object.entries(Rules.formationNames).map(([key,label])=>[label,key]),['擊殺','kills'],['己方陣亡','losses'],['總淨額','net']];
     const deaths = settlement.deaths.map(u => `${sideName(u.owner)}${u.coord}${unitTypeName(u.type)}`).join('、') || '無';
-    panel.innerHTML += `<p>第 ${settlement.round} 輪陣亡：${escapeHtml(deaths)}。其餘棋子 HP 已更新。</p><table class="morale-ledger"><caption>本輪士氣帳</caption><thead><tr><th>項目</th><th>白方</th><th>黑方</th></tr></thead><tbody>${rows.map(([label,key])=>`<tr><th>${label}</th><td>${sign(settlement.morale.white[key])}</td><td>${sign(settlement.morale.black[key])}</td></tr>`).join('')}<tr><th>限制 0–100 後</th><td>${settlement.morale.white.start}→${settlement.morale.white.final}</td><td>${settlement.morale.black.start}→${settlement.morale.black.final}</td></tr></tbody></table><ul>${settlement.skills.map(s=>`<li>${sideName(s.side)} ${escapeHtml(s.actor || '')} ${escapeHtml(Rules.settingsFor(G).skills[s.skill]?.name || '技能')}：${s.status === 'activated' ? `已發動，實扣 ${s.cost}${s.target ? `；${s.target} ${s.before}→${s.after} HP，實補 ${s.amount}` : ''}` : escapeHtml(s.reason)}</li>`).join('')}${settlement.promotions.map(p=>`<li>${sideName(p.owner)}將軍 ${p.coord} Lv.${p.level}：${p.hp}/${p.oldMax}→${p.hp}/${p.maxHp}，當前 HP 不變；救援 ${p.oldHeal}→${p.heal}。</li>`).join('')}${settlement.surrounds.map(s=>`<li>${sideName(s.side)}包圍 ${s.coord}：${escapeHtml(s.reason)}，實收 ${sign(s.award)}。</li>`).join('')}</ul>`;
+    panel.innerHTML += `<p>第 ${settlement.round} 輪陣亡：${escapeHtml(deaths)}。其餘棋子 HP 已更新。</p><table class="morale-ledger"><caption>本輪士氣帳</caption><thead><tr><th>項目</th><th>白方</th><th>黑方</th></tr></thead><tbody>${rows.map(([label,key])=>`<tr><th>${label}</th><td>${sign(settlement.morale.white[key])}</td><td>${sign(settlement.morale.black[key])}</td></tr>`).join('')}<tr><th>限制 0–100 後</th><td>${settlement.morale.white.start}→${settlement.morale.white.final}</td><td>${settlement.morale.black.start}→${settlement.morale.black.final}</td></tr></tbody></table><ul>${settlement.skills.map(s=>`<li>${sideName(s.side)} ${escapeHtml(s.actor || '')} ${escapeHtml(s.art?Jianghu.arts[s.skill].name:Rules.settingsFor(G).skills[s.skill]?.name || '技能')}：${s.status === 'activated' ? `已發動，實扣 ${s.cost}${s.target ? `；${s.target} ${s.before}→${s.after} HP，實補 ${s.amount}` : ''}` : escapeHtml(s.reason)}</li>`).join('')}${settlement.promotions.map(p=>`<li>${sideName(p.owner)}將軍 ${p.coord} Lv.${p.level}：${p.hp}/${p.oldMax}→${p.hp}/${p.maxHp}，當前 HP 不變；救援 ${p.oldHeal}→${p.heal}。</li>`).join('')}${settlement.surrounds.map(s=>`<li>${sideName(s.side)}${Rules.formationNames[s.kind]||'包圍'} ${s.coord}：${escapeHtml(s.reason)}，實收 ${sign(s.award)}。</li>`).join('')}</ul>`;
     $('#roundDetails').querySelector('summary').textContent = `第 ${settlement.round} 輪已結算：白 ${settlement.morale.white.start}→${settlement.morale.white.final}／黑 ${settlement.morale.black.start}→${settlement.morale.black.final}`;
   }
 }
@@ -800,7 +806,8 @@ function render() {
   const side = currentSide();
   const gameRules = Rules.settingsFor(G);
   $('#rulesSkillText').textContent = `槍兵破陣突刺（耗 ${gameRules.skills.charge.cost}，攻擊 +3）、盾兵架盾（耗 ${gameRules.skills.guard.cost}，防禦 +3）、將軍整隊救援（耗 ${gameRules.skills.heal.cost}，治療相鄰受傷友軍）。技能費用結算後至少保留 1 士氣；無接敵的突刺／架盾不發動也不扣費。`;
-  $('#rulesSurroundText').textContent = `${gameRules.surroundBeforeCombat ? '雙方佈陣後零氣、接敵且未計分的敵棋先記包圍收入，同輪擊殺可另加分' : '交戰前零氣、接觸敵軍且交戰後仍存活的敵棋才給包圍分'}，每枚 +${gameRules.surroundMoralePerUnit}，每輪最多 +${gameRules.surroundMoraleCap}；同一棋 ID 整局只計一次，達上限未入帳者也標記，重派不重置。擊倒盾／槍／將軍使攻方 +3／+3／+8、守方 −${gameRules.units.shield.moraleOnDeath}／−${gameRules.units.spear.moraleOnDeath}／−14。全輪收支合併，再限制 0–100。`;
+  const formation=gameRules.shape;
+  $('#rulesSurroundText').textContent = `己方新落點連接舊友軍，至少一枚接敵，佈陣後有兩氣以上且兩枚戰後存活，連氣 +${formation.link}。若救起原本一氣的接敵舊棋，改得解圍 +${formation.rescue}，同一入場棋限領一次。把接敵舊敵棋從兩氣壓至一氣，戰後存活得逼氣 +${formation.pressure}。${gameRules.surroundBeforeCombat ? '雙方佈陣後零氣、接敵且未計分的敵棋先記包圍收入，同輪擊殺可另加分' : '交戰前零氣、接觸敵軍且交戰後仍存活的敵棋才給包圍分'}，每枚累計最多 +${gameRules.surroundMoralePerUnit}（已逼氣只補差額）。包圍、解圍、逼氣、連氣依序計入，同類按棋子編號，合計每輪最多 +${gameRules.surroundMoraleCap}，達上限未入帳者也標記，重派不重置。擊倒盾／槍／將軍使攻方 +3／+3／+8、守方 −${gameRules.units.shield.moraleOnDeath}／−${gameRules.units.spear.moraleOnDeath}／−14。全輪收支合併，再限制 0–100。`;
   $('#rulesMoraleText').textContent = gameRules.attackMoraleBonus ? `高士氣：扣除撤回及合法技能成本後、尚未加本輪收入的士氣至少 ${gameRules.attackMoraleThreshold}，本輪全軍攻擊 +${gameRules.attackMoraleBonus}。技能費至少保留 1，不得預支戰果。` : '本變體不提供高士氣攻擊加成；技能仍不得預支戰果，付費後至少剩 1。';
   $('#variantLabel').textContent = Rules.weatherEnabled(G)?rulesProfileName(G.profile):G.profile;
   $('.score-row').classList.toggle('has-attack-bonus', !!gameRules.attackMoraleBonus);
@@ -842,6 +849,7 @@ function render() {
   renderMatchExtras();
   renderBattleDecision();
   renderDifficulty();
+  campaignBar();
   renderBattlePresentation();
   renderWeather();
   const waiting = matchWaitingPresentation();
@@ -868,10 +876,15 @@ function showResult() {
   }else $('#resultTurningPoints').replaceChildren();
   $('#result').dataset.resultKey=resultKey;
   $('#resultText').textContent = presentation
-    ? `${presentation.reason} 第 ${presentation.round} 輪，白方 ${presentation.morale.white}／黑方 ${presentation.morale.black} 士氣。`
+    ? (presentation.reason.startsWith('第 ') ? presentation.reason : `${presentation.reason} 第 ${presentation.round} 輪，白方 ${presentation.morale.white}／黑方 ${presentation.morale.black} 士氣。`)
     : '終局資料尚未一致，暫不宣布勝方。請保留本頁並重新連線核對；目前棋盤與戰報仍可檢視。';
   $('#resultRestart').textContent = isOnline() ? '重新快速配對' : '再與電腦對戰';
   $('#resultRestart').disabled=!presentation;
+  campaignResult(presentation);
+  if(presentation&&lastResultSound!==G.gameId){
+    lastResultSound=G.gameId;
+    WarSound.effect(presentation.winner?(presentation.winner===(isOnline()?net?.color:'white')?'victory':'defeat'):'morale');
+  }
   if(!$('#result').open)$('#result').showModal();
 }
 
@@ -1759,13 +1772,13 @@ function handleActionClick(event) {
   if (button.id === 'newGame' || button.id==='restartSolo') {
     if (isOnline()) { openOnlineLobby(); return; }
     if(hasGameProgress()&&!window.confirm('重新開始會放棄本局棋步與骰果，不能返回。要重新開始嗎？'))return;
-    startGame('vs-ai');
+    if(G.campaign)launchStage(G.campaign.stage);else startGame('vs-ai');
     return;
   }
   if (button.id === 'resultRestart') {
     $('#result').close();
     if (isOnline()) { quickMatch(); return; }
-    startGame('vs-ai',null,$('#nextAiDifficulty').value);
+    if(G.campaign)launchStage(G.campaign.stage);else startGame('vs-ai',null,$('#nextAiDifficulty').value);
     return;
   }
   if ((button.dataset.moveSelection || button.dataset.unitType || button.dataset.skillChoice || ['noSkill','cancelSkillPick','cancelMovePreview'].includes(button.id)) && !canAct()) return;
@@ -1773,6 +1786,10 @@ function handleActionClick(event) {
   if (button.dataset.unitType) {
     chooseDeployType(button.dataset.unitType, button.dataset.unitId == null ? null : Number(button.dataset.unitId));
     return;
+  }
+  if(button.id==='useArt'&&canAct()&&G.campaign&&draft.skill?.skill===G.campaign.art){
+    if(draft.skill.art)delete draft.skill.art;else draft.skill.art=true;
+    render();return;
   }
   if (button.dataset.skillChoice) { chooseSkillType(button.dataset.skillChoice); return; }
   if (button.id === 'noSkill') { chooseNoSkill(); return; }
@@ -1838,7 +1855,9 @@ if (savedSession?.rulesVersion === RULES_VERSION && savedSession.profile === NET
   const mode = initialMode(),sharedCode=new URLSearchParams(location.search).get('room');
   if(mode==='vs-ai'&&!sharedCode&&await restoreLocalGame())return;
   if(G)return;
-  startGame(mode);
+  const url=new URLSearchParams(location.search);
+  if(!sharedCode&&!savedSessionText&&!url.has('mode')&&!url.has('play')&&!url.has('profile')){showHome();return;}
+  startGame(sharedCode?'online':mode);
   if (sharedCode) {
     $('#matchMode').value = 'online';
     G = Rules.createState({ mode: 'online',profile:NETWORK_PROFILE });

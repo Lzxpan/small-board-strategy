@@ -23,7 +23,7 @@ exports.startHarness=async function(output){
       if(!file.startsWith(root+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile()){response.writeHead(404).end();return;}
       content=fs.readFileSync(file);
     }
-    response.writeHead(200,{'Content-Type':{'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css'}[path.extname(file)]||'application/octet-stream','Cache-Control':'no-store'});response.end(content);
+    response.writeHead(200,{'Content-Type':{'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.webp':'image/webp','.woff':'font/woff'}[path.extname(file)]||'application/octet-stream','Cache-Control':'no-store'});response.end(content);
   });
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   const base='http://127.0.0.1:'+server.address().port;
@@ -31,7 +31,7 @@ exports.startHarness=async function(output){
   const errors=[],warnings=[],contexts=[],network=[];
   async function context(viewport={width:1366,height:768},{profile='A-fix-D5'}={}){
     const c=await browser.newContext({viewport});contexts.push(c);
-    await c.addInitScript(p=>{try{if(!localStorage.getItem('fangcun.rulesProfile'))localStorage.setItem('fangcun.rulesProfile',p);localStorage.setItem('fangcun.dice.fast-forward.v1','1');}catch{}},profile);
+    await c.addInitScript(p=>{try{if(location.pathname==='/'&&!location.search)history.replaceState(null,'','?play=1');if(!localStorage.getItem('fangcun.rulesProfile'))localStorage.setItem('fangcun.rulesProfile',p);localStorage.setItem('fangcun.dice.fast-forward.v1','1');}catch{}},profile);
     await c.route('**/*',route=>{
       const url=route.request().url();
       if(url.startsWith(base+'/')||url.startsWith('data:'))return route.continue();
