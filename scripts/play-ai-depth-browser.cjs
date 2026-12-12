@@ -4,10 +4,14 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
 const {startHarness}=require('./fixtures/browser-harness.cjs');
 const {choose}=require('./play-dice-comparison-browser.cjs');
 const out=process.argv[2]||'/tmp/fangcun-ai-depth-games';
+const openings=process.argv.includes('--all')?['D4盾','C3盾','D4槍','D3將','C5盾']:['D4盾'];
+const levels=['novice','advanced','standard','hard'];
 (async()=>{
  const h=await startHarness(out),games=[];
  try{
-  for(const [index,difficulty] of ['novice','advanced','standard','hard'].entries()){
+  async function play(index,difficulty){
+  for(const opening of openings){
+   const key=difficulty+(openings.length>1?'-'+opening:'');
    const c=await h.context(index%2?{width:375,height:844}:{width:1366,height:768},{profile:'TianShi-D5'});
    await c.addInitScript(()=>{
     // Playwright also runs init on the initial opaque about:blank document.
@@ -24,11 +28,11 @@ const out=process.argv[2]||'/tmp/fangcun-ai-depth-games';
      await p.waitForFunction(()=>G&&(G.done||canAct()),null,{timeout:60000});
      if(await p.evaluate(()=>G.done))break;
      const turn=await p.evaluate(first=>{
-      if(first)return {move:{kind:'deploy',unitType:'shield',x:3,y:3},skill:null};
+      if(first)return {move:{kind:'deploy',unitType:({'盾':'shield','槍':'spear','將':'general'})[first[2]],x:first.charCodeAt(0)-65,y:Number(first[1])-1},skill:null};
       // Only the public position is supplied. No opponent hidden intent access.
       const s=Rules.publicSnapshot(G);s.matchMode='vs-ai';
       return Rules.chooseAiTurn(s,'white',Rules.aiRandom(s,'white'),{difficulty:'novice',roundDepth:1});
-     },moves===0);
+     },moves===0?opening:null);
      assert.ok(turn);await choose(p,turn);moves++;assert.ok(moves<=24);
     }
     // Wait for the actual result UI, rather than capturing an in-flight battle.
@@ -41,13 +45,15 @@ const out=process.argv[2]||'/tmp/fangcun-ai-depth-games';
     for(const unit of sample.state.units)assert.ok(unit.hp>=0);
     assert.equal(sample.ai.length,sample.state.round,'one black hand per round');
     for(const a of sample.ai)assert.equal(a.turn.difficulty,difficulty);
-    assert.match(sample.result,new RegExp(sample.state.result.winner==='black'?'黑方':sample.state.result.winner==='white'?'白方':'和'));
-    const entry={difficulty,viewport:p.viewportSize(),seconds:(performance.now()-start)/1000,rounds:sample.state.round,winner:sample.state.result.winner,morale:sample.state.morale,reason:sample.state.result.reason,mistakes:sample.ai.filter(a=>a.turn.decision.mistake).length,eligible:sample.ai.filter(a=>a.turn.decision.eligible).length,aiMs:sample.ai.map(a=>a.elapsedMs),...sample};
-    games.push(entry);fs.writeFileSync(path.join(out,difficulty+'.json'),JSON.stringify(entry,null,2));
-    await p.screenshot({path:path.join(out,difficulty+'-terminal.png'),fullPage:true});
-    console.log(`PASS ${difficulty}: R${entry.rounds} ${entry.morale.white}:${entry.morale.black}, ${entry.seconds.toFixed(1)}s, errors ${entry.mistakes}/${entry.eligible} eligible`);
-   }catch(e){await p.screenshot({path:path.join(out,difficulty+'-failure.png'),fullPage:true}).catch(()=>{});throw e;}finally{await c.close();}
+    assert.match(sample.result,new RegExp(sample.state.result.winner==='black'?'黑方':sample.state.result.winner==='white'?'白方':'[和平]'));
+    const entry={difficulty,opening,viewport:p.viewportSize(),seconds:(performance.now()-start)/1000,rounds:sample.state.round,winner:sample.state.result.winner,morale:sample.state.morale,reason:sample.state.result.reason,mistakes:sample.ai.filter(a=>a.turn.decision.mistake).length,eligible:sample.ai.filter(a=>a.turn.decision.eligible).length,aiMs:sample.ai.map(a=>a.elapsedMs),...sample};
+    games.push(entry);fs.writeFileSync(path.join(out,key+'.json'),JSON.stringify(entry,null,2));
+    await p.screenshot({path:path.join(out,key+'-terminal.png'),fullPage:true});
+    console.log(`PASS ${key}: R${entry.rounds} ${entry.morale.white}:${entry.morale.black}, ${entry.seconds.toFixed(1)}s, errors ${entry.mistakes}/${entry.eligible} eligible`);
+   }catch(e){await p.screenshot({path:path.join(out,key+'-failure.png'),fullPage:true}).catch(()=>{});throw e;}finally{await c.close();}
   }
-  assert.equal(games.length,4);assert.deepEqual(h.errors,[]);
- }finally{fs.writeFileSync(path.join(out,'report.json'),JSON.stringify({level:'Four full controlled Chromium games through UI; public-only scripted player. Actual independent dice; not paired strength/real human/public multiplayer/mobile hardware evidence.',games,pageErrors:h.errors,warnings:h.warnings},null,2));await h.close();}
+  }
+  for(let i=0;i<levels.length;i+=2)await Promise.all(levels.slice(i,i+2).map((d,k)=>play(i+k,d)));
+  assert.equal(games.length,levels.length*openings.length);assert.deepEqual(h.errors,[]);
+ }finally{fs.writeFileSync(path.join(out,'report.json'),JSON.stringify({level:'Full controlled Chromium games through UI; public-only scripted player. Actual independent dice; not paired strength/real human/public multiplayer/mobile hardware evidence.',games,pageErrors:h.errors,warnings:h.warnings},null,2));await h.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

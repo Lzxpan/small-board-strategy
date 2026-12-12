@@ -1,9 +1,13 @@
 {
   "name": "small-board-strategy",
-  "version": "0.1.19",
+  "version": "0.1.20",
   "private": true,
   "scripts": {
     "test": "node --test test/*.test.cjs test/*.test.mjs",
+    "test:journey": "node scripts/check-journey-browser.cjs",
+    "test:sound": "node scripts/check-sound.cjs",
+    "test:campaign": "node scripts/check-campaign.cjs",
+    "compare:formations": "node scripts/compare-formations.cjs",
     "test:online-browser": "node scripts/check-online-browser.cjs",
     "test:invite-browser": "node scripts/check-invite-handshake-browser.cjs",
     "test:afix-browser": "node scripts/check-afix-browser.cjs",

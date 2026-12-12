@@ -20,7 +20,7 @@ test('focus fire lists each source, total flank bonus and one defense deduction'
  assert.equal(row.defense,3);assert.equal(row.damage,11);assert.equal(row.expectedHp,0);
 });
 test('last liberty previews surviving surround, death exclusion, prior score and cap',()=>{
- const live=preview(F.corner());assert.equal(at(live,'A1').liberties.length,0);assert.equal(at(live,'A1').surround.award,5);
+ const live=preview(F.corner());assert.equal(at(live,'A1').liberties.length,0);assert.equal(at(live,'A1').surround.award,6);
  const dead=at(preview(F.corner(1)),'A1');assert.equal(dead.expectedHp,0);assert.equal(dead.surround.reason,'predicted-death');assert.equal(dead.surround.award,0);
  assert.equal(at(preview(F.corner(14,true)),'A1').surround.reason,'already-scored');
  const capped=preview(F.cap());assert.equal(capped.surroundIncome.white,10);assert.equal(capped.units.filter(u=>u.surround?.reason==='cap').length,1);

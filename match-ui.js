@@ -261,7 +261,9 @@ function renderPublicRisk() {
   else scoreText=`若最後一氣被封、正交接敵且尚未計分，${rules.surroundBeforeCombat?'依本局包圍規則記帳':'戰後仍存活才可計包圍分'}。`;
   add(surround||air.length<=1?panel:details,'p',scoreText,'risk-surround').dataset.hint='liberty';
   const stats=rules.units[row.type];
-  add(details,'p',`包圍每枚 +${rules.surroundMoralePerUnit}、每方每輪最多 +${rules.surroundMoraleCap}；同棋只計一次。擊殺此棋：${sideName(scorer)} +${stats.moraleOnKill||8}、${sideName(row.owner)} −${stats.moraleOnDeath}。`).dataset.hint='liberty';
+  add(details,'p',`包圍每枚累計 +${rules.surroundMoralePerUnit}，已逼氣只補差額。棋形每方每輪最多 +${rules.surroundMoraleCap}。擊殺此棋：${sideName(scorer)} +${stats.moraleOnKill||8}、${sideName(row.owner)} −${stats.moraleOnDeath}。`).dataset.hint='liberty';
+  for(const e of preview.formationEvents||[])if(e.award>0)
+    add(details,'p',sideName(e.side)+' '+e.coord+' '+Rules.formationNames[e.kind]+' +'+e.award);
   add(details,'p',`本分支預估包圍收入：白 +${preview.surroundIncome.white}／黑 +${preview.surroundIncome.black}；實得分以正式結算為準。`).dataset.hint='liberty';
   const assumption=add(panel,'small',`${draft.skillStage?'己方技能未選完，暫按不施放。':''}${preview.opponentConfirmed?'已納入對手公開佈陣；':'依目前公開佈陣；'}假設對手不放技能。${preview.opponentConfirmed?'對手暗招仍可能':'對手後續佈陣／暗招可能'}改變死活與得分。`);
   assumption.id='publicRiskAssumption';panel.setAttribute('aria-describedby',assumption.id);

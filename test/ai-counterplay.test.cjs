@@ -6,7 +6,7 @@ const R=require('../rules.js');
 const budget={moveLimit:3,skillLimit:2,replyLimit:2,replySkillLimit:2,roundDepth:1};
 function finish(s,moves){for(const side of s.order)assert.ok(R.applyTurn(s,side,moves[side],{actionId:s.round+'-'+side}).ok);assert.ok(R.resolveRound(s).ok);}
 test('one-round AI chooses the durable A2 shield counter rather than overvaluing a surrounded spear',()=>{
- const s=R.createState();finish(s,{white:{kind:'deploy',unitType:'general',x:0,y:0},black:{kind:'deploy',unitType:'general',x:1,y:0}});
+ const s=R.createState({profile:'A'});finish(s,{white:{kind:'deploy',unitType:'general',x:0,y:0},black:{kind:'deploy',unitType:'general',x:1,y:0}});
  const choice=R.chooseAiTurn(s,'black',()=>0.5,budget);
  assert.deepEqual(choice.move,{kind:'deploy',unitType:'shield',x:0,y:1});
 });
@@ -26,4 +26,16 @@ test('one-round AI keeps the defensive shield alternative instead of paying to w
    assert.equal(outcome.morale.white,48,'no withdrawal fee or morale compensation was needed');
   }
  }
+});
+
+test('fc-rules-8 changes the A1/B1 generals reply to the B2 link, same position and search budget',()=>{
+ const s=R.createState();
+ finish(s,{white:{kind:'deploy',unitType:'general',x:0,y:0},black:{kind:'deploy',unitType:'general',x:1,y:0}});
+ const choice=R.chooseAiTurn(s,'black',()=>0.5,budget);
+ assert.deepEqual(choice.move,{kind:'deploy',unitType:'shield',x:1,y:1});
+ const preview=R.analyzeTurnPreview(s,'black',choice.move,choice.skill);
+ assert.equal(preview.formation.black.link,2);
+ finish(s,{black:choice.move,white:{kind:'skip'}});
+ assert.equal(s.lastSettlement.morale.black.link,2);
+ assert.equal(R.generalOf(s,'black').hp,12);
 });

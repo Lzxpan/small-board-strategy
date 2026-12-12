@@ -137,7 +137,7 @@ export function validPublicState(state, config) {
         && r.faces.every(f=>integer(f,1,6)) && r.total===r.faces[0]+r.faces[1] && r.modifier===config.dice?.modifiers[r.total];
     });
   }
-  if (!state || state.rulesVersion !== config.networkVersion || state.profile !== config.profileId || state.matchMode !== 'online'
+  if (!state || Object.hasOwn(state,"campaign") || state.rulesVersion !== config.networkVersion || state.profile !== config.profileId || state.matchMode !== 'online'
     || typeof state.gameId !== 'string' || !state.gameId || state.gameId.length > 128
     || !integer(state.round, 1, config.roundLimit) || !integer(state.revision, 0, 100000)
     || !integer(state.nextId, 1, 10000) || !Array.isArray(state.actionIds) || state.actionIds.length > 128
@@ -154,7 +154,9 @@ export function validPublicState(state, config) {
     const type = config.units[unit.type];
     if (!type || !integer(unit.id, 1, 10000) || !side(unit.owner) || !integer(unit.level, 0, (type.levels?.length || 1) - 1)) return true;
     const stats = type.levels ? type.levels[unit.level] : type;
-    return !integer(unit.hp, 0, stats.maxHp) || typeof unit.alive !== 'boolean' || typeof unit.inReserve !== 'boolean'
+    if(Object.hasOwn(unit,'trained')||config.shape&&['pressureScored','linkScored'].some(k=>typeof unit[k]!=='boolean'))return true;
+    const extra=unit.owner==='white'&&config.soloTraining?.includes(unit.type)?1:0;
+    return !integer(unit.hp, 0, stats.maxHp+extra) || typeof unit.alive !== 'boolean' || typeof unit.inReserve !== 'boolean'
       || (unit.inReserve ? unit.x !== -1 || unit.y !== -1 : !integer(unit.x, 0, config.boardSize - 1) || !integer(unit.y, 0, config.boardSize - 1));
   })) return false;
   const ids = new Set(state.units.map(unit => unit.id));
@@ -176,16 +178,22 @@ export function validPublicState(state, config) {
     if(v!=null&&(!v||Object.keys(v).some(k=>!['before','attacks','reserve'].includes(k))||(v.before!=null&&!reviewBoard(v.before))||!reviewBoard(v.reserve)||v.reserve.some(t=>!t[7])||(v.attacks!=null&&(!Array.isArray(v.attacks)||v.attacks.length>196||v.attacks.some(t=>!Array.isArray(t)||t.length!==4||!ids.has(t[0])||!ids.has(t[1])||!integer(t[2],0,100)||!integer(t[3],0,1))))))return false;
     for (const player of ['white','black']) {
       const ledger=settlement.morale?.[player];
+      if(config.shape){
+        const keys=['pressure','link','rescue','surround'];
+        if(keys.some(k=>!integer(ledger?.[k],0,config.surroundMoraleCap))||
+           keys.reduce((n,k)=>n+ledger[k],0)>config.surroundMoraleCap)return false;
+        for(const k of keys)if(ledger[k]!==settlement.surrounds.filter(r=>r?.side===player&&r.kind===k).reduce((n,r)=>n+r.award,0))return false;
+      }
       if (!ledger || ['start','withdrawal','skill','battle','surround','kills','losses','net','unclamped','final'].some(key=>!integer(ledger[key],-1000,1000))) return false;
     }
-    if (settlement.skills.some(item=>!side(item.side) || !['charge','guard','heal','unknown'].includes(item.skill)
+    if (settlement.skills.some(item=>!item||(!config.soloTraining&&Object.hasOwn(item,'art'))||!side(item.side) || !['charge','guard','heal','unknown'].includes(item.skill)
       || !['activated','cancelled'].includes(item.status) || !integer(item.cost,0,100)
       || (item.actor != null && !coord(item.actor)) || (item.target != null && !coord(item.target))
       || (item.reason != null && (typeof item.reason!=='string' || item.reason.length>200))
       || ['amount','before','after'].some(key=>item[key]!=null && !integer(item[key],0,100)))) return false;
     if (settlement.deaths.some(item=>!side(item.owner)||!coord(item.coord)||!Object.hasOwn(config.units,item.type))) return false;
     if (settlement.promotions.some(item=>!side(item.owner)||!coord(item.coord)||['level','hp','oldMax','maxHp','oldHeal','heal','experience'].some(key=>!integer(item[key],0,100)))) return false;
-    if (settlement.surrounds.some(item=>!side(item.side)||!coord(item.coord)||!integer(item.id,1,10000)||!integer(item.award,0,100)||typeof item.reason!=='string'||item.reason.length>200)) return false;
+    if (settlement.surrounds.some(item=>!item||config.shape&&!['pressure','link','rescue','surround'].includes(item.kind)||!side(item.side)||!coord(item.coord)||!integer(item.id,1,10000)||!integer(item.award,0,100)||typeof item.reason!=='string'||item.reason.length>200)) return false;
     if (!settlement.moves || ['white','black'].some(player=>!move(settlement.moves[player]))) return false;
     if (!Array.isArray(settlement.hp) || settlement.hp.length>49 || settlement.hp.some(item=>!ids.has(item.id)||!integer(item.id,1,10000)||!side(item.owner)||!coord(item.coord)||!Object.hasOwn(config.units,item.type)||['before','healed','after'].some(key=>!integer(item[key],0,100)))) return false;
     return true;

@@ -1,0 +1,769 @@
+{
+  "sourceSha256": "5f4536c3ed41a9551e54a06afa5d4713a9074527bc213c654a15715d29847dbd",
+  "summary": [
+    {
+      "id": "advanced-vs-novice",
+      "higher": "advanced",
+      "lower": "novice",
+      "pairs": 20,
+      "games": 40,
+      "meanScoreHigher": 0.65,
+      "ci95": [
+        0.5,
+        0.775
+      ],
+      "bootstrapSamples": 20000,
+      "bootstrapUnit": "paired two-game cluster",
+      "bootstrapSeed": 3085863415,
+      "criteria": {
+        "meanAtLeast": 0.6,
+        "ciLowerStrictlyGreaterThan": 0.5
+      },
+      "status": "NOT VERIFIED"
+    },
+    {
+      "id": "standard-vs-advanced",
+      "higher": "standard",
+      "lower": "advanced",
+      "pairs": 20,
+      "games": 40,
+      "meanScoreHigher": 0.6,
+      "ci95": [
+        0.45,
+        0.75
+      ],
+      "bootstrapSamples": 20000,
+      "bootstrapUnit": "paired two-game cluster",
+      "bootstrapSeed": 559522682,
+      "criteria": {
+        "meanAtLeast": 0.6,
+        "ciLowerStrictlyGreaterThan": 0.5
+      },
+      "status": "NOT VERIFIED"
+    },
+    {
+      "id": "hard-vs-standard",
+      "higher": "hard",
+      "lower": "standard",
+      "pairs": 20,
+      "games": 40,
+      "meanScoreHigher": 0.625,
+      "ci95": [
+        0.475,
+        0.775
+      ],
+      "bootstrapSamples": 20000,
+      "bootstrapUnit": "paired two-game cluster",
+      "bootstrapSeed": 3368737017,
+      "criteria": {
+        "meanAtLeast": 0.6,
+        "ciLowerStrictlyGreaterThan": 0.5
+      },
+      "status": "NOT VERIFIED"
+    }
+  ],
+  "decisionTiming": {
+    "novice": {
+      "decisions": 724,
+      "meanMs": 38.26829157182321,
+      "medianMs": 29.83158999999978,
+      "p95Ms": 103.93257955000028,
+      "maxMs": 169.85794700000042
+    },
+    "advanced": {
+      "decisions": 1489,
+      "meanMs": 71.49434808529203,
+      "medianMs": 59.32517700000062,
+      "p95Ms": 157.75918640000023,
+      "maxMs": 302.35334400000005
+    },
+    "standard": {
+      "decisions": 1519,
+      "meanMs": 206.36433464318654,
+      "medianMs": 193.2360320000007,
+      "p95Ms": 389.05178380001445,
+      "maxMs": 714.6592229999951
+    },
+    "hard": {
+      "decisions": 754,
+      "meanMs": 473.29895999867375,
+      "medianMs": 433.9774105000106,
+      "p95Ms": 901.6508749500019,
+      "maxMs": 1388.0125809999881
+    }
+  },
+  "replay": {
+    "level": "Fixed-intent replay of frozen engine simulation, not additional games/browser/human play",
+    "games": 120,
+    "rounds": 2363,
+    "sourceSha256": "5f4536c3ed41a9551e54a06afa5d4713a9074527bc213c654a15715d29847dbd",
+    "totals": {
+      "novice": {
+        "decisions": 724,
+        "eligible": 647,
+        "mistakes": 207,
+        "recruits": {
+          "general": 28,
+          "shield": 441,
+          "spear": 181
+        },
+        "redeploys": 24
+      },
+      "advanced": {
+        "decisions": 1489,
+        "eligible": 985,
+        "mistakes": 158,
+        "recruits": {
+          "general": 56,
+          "shield": 918,
+          "spear": 420
+        },
+        "redeploys": 25
+      },
+      "standard": {
+        "decisions": 1519,
+        "eligible": 0,
+        "mistakes": 0,
+        "recruits": {
+          "general": 56,
+          "shield": 941,
+          "spear": 425
+        },
+        "redeploys": 23
+      },
+      "hard": {
+        "decisions": 754,
+        "eligible": 0,
+        "mistakes": 0,
+        "recruits": {
+          "general": 28,
+          "shield": 463,
+          "spear": 228
+        },
+        "redeploys": 6
+      }
+    }
+  },
+  "scoring": {
+    "old": {
+      "games": 80,
+      "rounds": 1633,
+      "shape": 655,
+      "kills": 4466,
+      "ratio": 0.12790470611208749,
+      "max": 100,
+      "outcomes": {
+        "zero": 53,
+        "hundred": 0,
+        "limit": 27,
+        "prefix": 0
+      }
+    },
+    "new": {
+      "games": 80,
+      "rounds": 1839,
+      "shape": 6027,
+      "kills": 5874,
+      "ratio": 0.5064280312578775,
+      "max": 100,
+      "outcomes": {
+        "zero": 15,
+        "hundred": 3,
+        "limit": 62,
+        "prefix": 0
+      }
+    },
+    "fixed": {
+      "games": 80,
+      "rounds": 1609,
+      "shape": 4610,
+      "kills": 4347,
+      "ratio": 0.5146812548844479,
+      "max": 100,
+      "outcomes": {
+        "zero": 2,
+        "hundred": 2,
+        "limit": 28,
+        "prefix": 48
+      }
+    }
+  },
+  "linkOne": {
+    "comparison": "frontline 2 vs offline 1",
+    "old": {
+      "games": 80,
+      "rounds": 1839,
+      "shape": 6027,
+      "kills": 5874,
+      "ratio": 0.5064280312578775,
+      "max": 100,
+      "outcomes": {
+        "zero": 15,
+        "hundred": 3,
+        "limit": 62,
+        "prefix": 0
+      }
+    },
+    "new": {
+      "games": 80,
+      "rounds": 1798,
+      "shape": 3581,
+      "kills": 5460,
+      "ratio": 0.3960845039265568,
+      "max": 96,
+      "outcomes": {
+        "zero": 35,
+        "hundred": 0,
+        "limit": 45,
+        "prefix": 0
+      }
+    },
+    "fixed": {
+      "games": 80,
+      "rounds": 1739,
+      "shape": 3474,
+      "kills": 5483,
+      "ratio": 0.3878530758066317,
+      "max": 96,
+      "outcomes": {
+        "zero": 27,
+        "hundred": 0,
+        "limit": 43,
+        "prefix": 10
+      }
+    }
+  },
+  "journey": [
+    {
+      "stage": 1,
+      "trials": [
+        {
+          "seed": 1,
+          "rounds": 6,
+          "winner": "white",
+          "morale": {
+            "white": 66,
+            "black": 53
+          },
+          "seal": 7
+        }
+      ]
+    },
+    {
+      "stage": 2,
+      "trials": [
+        {
+          "seed": 1,
+          "rounds": 8,
+          "winner": "white",
+          "morale": {
+            "white": 44,
+            "black": 38
+          },
+          "seal": 7
+        }
+      ]
+    },
+    {
+      "stage": 3,
+      "trials": [
+        {
+          "seed": 1,
+          "rounds": 24,
+          "winner": "white",
+          "morale": {
+            "white": 55,
+            "black": 51
+          },
+          "seal": 7
+        }
+      ]
+    },
+    {
+      "stage": 4,
+      "trials": [
+        {
+          "seed": 1,
+          "rounds": 6,
+          "winner": "white",
+          "morale": {
+            "white": 45,
+            "black": 40
+          },
+          "seal": 7
+        }
+      ]
+    },
+    {
+      "stage": 5,
+      "trials": [
+        {
+          "seed": 1,
+          "rounds": 8,
+          "winner": "white",
+          "morale": {
+            "white": 71,
+            "black": 40
+          },
+          "seal": 7
+        }
+      ]
+    },
+    {
+      "stage": 6,
+      "trials": [
+        {
+          "seed": 1,
+          "rounds": 24,
+          "winner": "black",
+          "morale": {
+            "white": 36,
+            "black": 48
+          },
+          "seal": 0
+        },
+        {
+          "seed": 2,
+          "rounds": 24,
+          "winner": "white",
+          "morale": {
+            "white": 44,
+            "black": 44
+          },
+          "seal": 7
+        }
+      ]
+    },
+    {
+      "stage": 7,
+      "trials": [
+        {
+          "seed": 1,
+          "rounds": 6,
+          "winner": "black",
+          "morale": {
+            "white": 32,
+            "black": 49
+          },
+          "seal": 0
+        },
+        {
+          "seed": 2,
+          "rounds": 6,
+          "winner": "white",
+          "morale": {
+            "white": 45,
+            "black": 44
+          },
+          "seal": 1
+        }
+      ]
+    },
+    {
+      "stage": 8,
+      "trials": [
+        {
+          "seed": 1,
+          "rounds": 8,
+          "winner": "white",
+          "morale": {
+            "white": 44,
+            "black": 42
+          },
+          "seal": 7
+        }
+      ]
+    },
+    {
+      "stage": 9,
+      "trials": [
+        {
+          "seed": 1,
+          "rounds": 24,
+          "winner": "black",
+          "morale": {
+            "white": 32,
+            "black": 51
+          },
+          "seal": 0
+        },
+        {
+          "seed": 2,
+          "rounds": 19,
+          "winner": "white",
+          "morale": {
+            "white": 100,
+            "black": 5
+          },
+          "seal": 5
+        }
+      ]
+    }
+  ],
+  "browser": {
+    "level": "Full controlled Chromium games through UI; public-only scripted player. Actual independent dice; not paired strength/real human/public multiplayer/mobile hardware evidence.",
+    "pageErrors": [],
+    "games": [
+      {
+        "difficulty": "advanced",
+        "opening": "D4盾",
+        "viewport": {
+          "width": 375,
+          "height": 844
+        },
+        "seconds": 19.519579299,
+        "rounds": 24,
+        "winner": "black",
+        "morale": {
+          "white": 0,
+          "black": 56
+        },
+        "reason": "白方士氣歸零。",
+        "mistakes": 1,
+        "eligible": 16
+      },
+      {
+        "difficulty": "novice",
+        "opening": "D4盾",
+        "viewport": {
+          "width": 1366,
+          "height": 768
+        },
+        "seconds": 20.520101268,
+        "rounds": 24,
+        "winner": "white",
+        "morale": {
+          "white": 40,
+          "black": 21
+        },
+        "reason": "第 24 輪裁決：白方士氣 40、黑方士氣 21，白方士氣較高。",
+        "mistakes": 5,
+        "eligible": 22
+      },
+      {
+        "difficulty": "advanced",
+        "opening": "C3盾",
+        "viewport": {
+          "width": 375,
+          "height": 844
+        },
+        "seconds": 19.0578869,
+        "rounds": 24,
+        "winner": "black",
+        "morale": {
+          "white": 0,
+          "black": 91
+        },
+        "reason": "白方士氣歸零。",
+        "mistakes": 2,
+        "eligible": 15
+      },
+      {
+        "difficulty": "novice",
+        "opening": "C3盾",
+        "viewport": {
+          "width": 1366,
+          "height": 768
+        },
+        "seconds": 20.059453009000006,
+        "rounds": 24,
+        "winner": "black",
+        "morale": {
+          "white": 12,
+          "black": 33
+        },
+        "reason": "第 24 輪裁決：白方士氣 12、黑方士氣 33，黑方士氣較高。",
+        "mistakes": 9,
+        "eligible": 23
+      },
+      {
+        "difficulty": "advanced",
+        "opening": "D4槍",
+        "viewport": {
+          "width": 375,
+          "height": 844
+        },
+        "seconds": 18.249545388999998,
+        "rounds": 24,
+        "winner": "white",
+        "morale": {
+          "white": 27,
+          "black": 21
+        },
+        "reason": "第 24 輪裁決：白方士氣 27、黑方士氣 21，白方士氣較高。",
+        "mistakes": 3,
+        "eligible": 13
+      },
+      {
+        "difficulty": "novice",
+        "opening": "D4槍",
+        "viewport": {
+          "width": 1366,
+          "height": 768
+        },
+        "seconds": 19.92497741,
+        "rounds": 24,
+        "winner": "white",
+        "morale": {
+          "white": 44,
+          "black": 28
+        },
+        "reason": "第 24 輪裁決：白方士氣 44、黑方士氣 28，白方士氣較高。",
+        "mistakes": 7,
+        "eligible": 22
+      },
+      {
+        "difficulty": "novice",
+        "opening": "D3將",
+        "viewport": {
+          "width": 1366,
+          "height": 768
+        },
+        "seconds": 19.986925118000006,
+        "rounds": 19,
+        "winner": "black",
+        "morale": {
+          "white": 0,
+          "black": 41
+        },
+        "reason": "白方士氣歸零。",
+        "mistakes": 12,
+        "eligible": 18
+      },
+      {
+        "difficulty": "advanced",
+        "opening": "D3將",
+        "viewport": {
+          "width": 375,
+          "height": 844
+        },
+        "seconds": 25.259234109999998,
+        "rounds": 24,
+        "winner": "white",
+        "morale": {
+          "white": 56,
+          "black": 21
+        },
+        "reason": "第 24 輪裁決：白方士氣 56、黑方士氣 21，白方士氣較高。",
+        "mistakes": 3,
+        "eligible": 18
+      },
+      {
+        "difficulty": "novice",
+        "opening": "C5盾",
+        "viewport": {
+          "width": 1366,
+          "height": 768
+        },
+        "seconds": 13.702639158000006,
+        "rounds": 16,
+        "winner": "white",
+        "morale": {
+          "white": 77,
+          "black": 0
+        },
+        "reason": "黑方士氣歸零。",
+        "mistakes": 5,
+        "eligible": 12
+      },
+      {
+        "difficulty": "advanced",
+        "opening": "C5盾",
+        "viewport": {
+          "width": 375,
+          "height": 844
+        },
+        "seconds": 19.265303600999992,
+        "rounds": 24,
+        "winner": "black",
+        "morale": {
+          "white": 5,
+          "black": 97
+        },
+        "reason": "第 24 輪裁決：白方士氣 5、黑方士氣 97，黑方士氣較高。",
+        "mistakes": 4,
+        "eligible": 18
+      },
+      {
+        "difficulty": "standard",
+        "opening": "D4盾",
+        "viewport": {
+          "width": 1366,
+          "height": 768
+        },
+        "seconds": 27.095345153999997,
+        "rounds": 24,
+        "winner": "black",
+        "morale": {
+          "white": 21,
+          "black": 45
+        },
+        "reason": "第 24 輪裁決：白方士氣 21、黑方士氣 45，黑方士氣較高。",
+        "mistakes": 0,
+        "eligible": 0
+      },
+      {
+        "difficulty": "hard",
+        "opening": "D4盾",
+        "viewport": {
+          "width": 375,
+          "height": 844
+        },
+        "seconds": 35.477715404999984,
+        "rounds": 24,
+        "winner": "black",
+        "morale": {
+          "white": 6,
+          "black": 55
+        },
+        "reason": "第 24 輪裁決：白方士氣 6、黑方士氣 55，黑方士氣較高。",
+        "mistakes": 0,
+        "eligible": 0
+      },
+      {
+        "difficulty": "standard",
+        "opening": "C3盾",
+        "viewport": {
+          "width": 1366,
+          "height": 768
+        },
+        "seconds": 43.702352331,
+        "rounds": 24,
+        "winner": "white",
+        "morale": {
+          "white": 43,
+          "black": 24
+        },
+        "reason": "第 24 輪裁決：白方士氣 43、黑方士氣 24，白方士氣較高。",
+        "mistakes": 0,
+        "eligible": 0
+      },
+      {
+        "difficulty": "hard",
+        "opening": "C3盾",
+        "viewport": {
+          "width": 375,
+          "height": 844
+        },
+        "seconds": 52.648603440999985,
+        "rounds": 22,
+        "winner": "black",
+        "morale": {
+          "white": 0,
+          "black": 39
+        },
+        "reason": "白方士氣歸零。",
+        "mistakes": 0,
+        "eligible": 0
+      },
+      {
+        "difficulty": "standard",
+        "opening": "D4槍",
+        "viewport": {
+          "width": 1366,
+          "height": 768
+        },
+        "seconds": 18.156186404999985,
+        "rounds": 13,
+        "winner": "black",
+        "morale": {
+          "white": 0,
+          "black": 95
+        },
+        "reason": "白方士氣歸零。",
+        "mistakes": 0,
+        "eligible": 0
+      },
+      {
+        "difficulty": "standard",
+        "opening": "D3將",
+        "viewport": {
+          "width": 1366,
+          "height": 768
+        },
+        "seconds": 12.592731700000003,
+        "rounds": 13,
+        "winner": "black",
+        "morale": {
+          "white": 5,
+          "black": 100
+        },
+        "reason": "黑方士氣達到 100。",
+        "mistakes": 0,
+        "eligible": 0
+      },
+      {
+        "difficulty": "hard",
+        "opening": "D4槍",
+        "viewport": {
+          "width": 375,
+          "height": 844
+        },
+        "seconds": 34.05472591400001,
+        "rounds": 24,
+        "winner": "black",
+        "morale": {
+          "white": 13,
+          "black": 50
+        },
+        "reason": "第 24 輪裁決：白方士氣 13、黑方士氣 50，黑方士氣較高。",
+        "mistakes": 0,
+        "eligible": 0
+      },
+      {
+        "difficulty": "standard",
+        "opening": "C5盾",
+        "viewport": {
+          "width": 1366,
+          "height": 768
+        },
+        "seconds": 25.706205124,
+        "rounds": 24,
+        "winner": "white",
+        "morale": {
+          "white": 40,
+          "black": 38
+        },
+        "reason": "第 24 輪裁決：白方士氣 40、黑方士氣 38，白方士氣較高。",
+        "mistakes": 0,
+        "eligible": 0
+      },
+      {
+        "difficulty": "hard",
+        "opening": "D3將",
+        "viewport": {
+          "width": 375,
+          "height": 844
+        },
+        "seconds": 25.27818676400001,
+        "rounds": 24,
+        "winner": "black",
+        "morale": {
+          "white": 4,
+          "black": 57
+        },
+        "reason": "第 24 輪裁決：白方士氣 4、黑方士氣 57，黑方士氣較高。",
+        "mistakes": 0,
+        "eligible": 0
+      },
+      {
+        "difficulty": "hard",
+        "opening": "C5盾",
+        "viewport": {
+          "width": 375,
+          "height": 844
+        },
+        "seconds": 31.428785390999984,
+        "rounds": 24,
+        "winner": "black",
+        "morale": {
+          "white": 12,
+          "black": 35
+        },
+        "reason": "第 24 輪裁決：白方士氣 12、黑方士氣 35，黑方士氣較高。",
+        "mistakes": 0,
+        "eligible": 0
+      }
+    ]
+  }
+}

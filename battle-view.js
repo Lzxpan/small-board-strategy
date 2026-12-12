@@ -27,16 +27,46 @@
   function modeFor(data){return data.flat||preference==='static'||motion?.matches||!threeD()||global.navigator?.deviceMemory<=2?'2d':'3d';}
   function finish(s,reason='finished'){
     const owned=s.overlay?.contains(s.doc.activeElement)||s.doc.activeElement===s.skip;
+    if(s.playing&&reason!=='finished')global.WarSound?.stop('battle');
     if(s.raf)global.cancelAnimationFrame(s.raf);s.raf=null;s.playing=false;active.delete(s);s.resize?.disconnect();s.resize=null;
     s.overlay?.remove();s.overlay=null;s.skip.hidden=true;s.board.classList.remove('fc-battle-playing');s.board.dataset.battleState='settled';
     if(s.timing&&!s.timing.completedAt){s.timing.completedAt=global.performance.now();s.timing.elapsedMs=s.timing.completedAt-s.timing.startedAt;s.timing.reason=reason;s.timing.meanFrameGapMs=s.timing.frames?s.timing.frameGapTotalMs/s.timing.frames:0;}
     for(const resolve of s.waiters)resolve();s.waiters.clear();
     if(owned){const target=s.opener?.isConnected&&s.opener!==s.doc.body&&s.opener!==s.doc.documentElement&&!s.opener.disabled&&!s.opener.closest('[hidden],[inert]')&&s.opener.getClientRects().length?s.opener:s.options.querySelector('summary');target?.focus({preventScroll:true});}
   }
+  function durationFor(s){
+    if(preference==='fast')return 500;
+    if(s.mode==='2d')return 900;
+    const r=s.data.settlement,m=r.morale;
+    const turn=m?.white&&m.black&&(m.white.start-m.black.start)*(m.white.final-m.black.final)<0;
+    return turn||s.data.terminal||r.deaths?.some(u=>u.type==='general')?2400:1600;
+  }
+  function playCue(s,phase){
+    if(s.heard.has(phase))return;
+    s.heard.add(phase);
+    const r=s.data.settlement,fire=name=>global.WarSound?.effect(name,'battle');
+    const skills=new Set(r.skills?.filter(k=>k.status==='activated').map(k=>k.skill));
+    // Reduced motion jumps directly to the final frame. Give that frame one
+    // audible cue as well, without replaying an interrupted 3D sequence.
+    if(s.mode==='2d'&&phase==='accounts'&&s.heard.size===1){
+      fire(skills.values().next().value||(r.promotions?.length?'promotion':s.attacks.length?'impact':'morale'));
+      return;
+    }
+    if(phase==='heal'){
+      if(skills.has('heal'))fire('heal');
+      if(skills.has('guard'))fire('guard');
+    }
+    if(phase==='attack'){
+      if(skills.has('charge'))fire('charge');
+      if(s.attacks.length||s.rows.some(u=>u.healed>u.after))fire(s.attacks.some(x=>x.flank)?'flank':'impact');
+    }
+    if(phase==='casualties'&&r.deaths?.length)fire('death');
+    if(phase==='accounts')fire(r.promotions?.length?'promotion':'morale');
+  }
   function setPreference(s,value){
     const now=global.performance.now(),progress=s.playing?Math.min(1,(now-s.clockStart)/s.duration):0;
     preference=value;try{global.localStorage.setItem(preferenceKey,value);}catch{}s.select.value=value;
-    if(s.playing){s.mode=modeFor(s.data);s.duration=s.mode==='2d'?1000:value==='fast'?600:2600;s.clockStart=now-s.duration*progress;s.phase=s.mode==='2d'?'accounts':phaseAt(s.duration*progress,s.duration);s.timing.mode=s.mode;s.timing.requestedMs=s.duration;update(s);}
+    if(s.playing){s.mode=modeFor(s.data);s.duration=durationFor(s);s.clockStart=now-s.duration*progress;s.phase=s.mode==='2d'?'accounts':phaseAt(s.duration*progress,s.duration);s.timing.mode=s.mode;s.timing.requestedMs=s.duration;update(s);}
   }
   function create(board){
     const doc=board.ownerDocument,controls=el(doc,'div','fc-battle-controls'),options=el(doc,'details','fc-battle-options');
@@ -82,7 +112,10 @@
       const stone=piece(doc,row),effects=el(doc,'span','fc-battle-effects');
       if(row.healed>row.before)effects.append(el(doc,'span','fc-battle-heal-ring'));
       const skill=(r.skills||[]).find(k=>k.actor===row.coord&&k.status==='activated');
-      if(skill?.skill==='guard')effects.append(el(doc,'span','fc-battle-shield','盾'));
+      if(skill)card.dataset.skill=skill.skill;
+      if(row.healed>row.after)effects.append(el(doc,'span','impact-ink','−'+(row.healed-row.after)));
+      if(skill?.skill==='charge')effects.append(el(doc,'span','thrust-seal',skill.art?'孤鋒':'突刺'));
+      if(skill?.skill==='guard')effects.append(el(doc,'span','fc-battle-shield',skill.art?'鐵壁':'守'));
       if(skill?.skill==='heal')effects.append(el(doc,'span','fc-battle-command-ring'));
       if(row.after===0)effects.append(el(doc,'span','fc-battle-death',row.type==='general'?'將軍陣亡':'陣亡'));
       const promotion=(r.promotions||[]).find(p=>p.coord===row.coord);if(promotion)effects.append(el(doc,'span','fc-battle-promotion',`Lv.${promotion.level} · HP不回復`));
@@ -94,6 +127,7 @@
     for(const e of s.attacks){
       const from=xy(e.from),to=xy(e.to),source=rows.find(u=>u.id===e.sourceId);
       const trace=svg(doc,'line',{class:`fc-battle-trace fc-battle-trace-${source.type}`,x1:(from.x-minX+.5)*100,y1:(from.y-minY+.65)*100,x2:(to.x-minX+.5)*100,y2:(to.y-minY+.65)*100});
+      if(r.skills?.some(k=>k.status==='activated'&&k.skill==='charge'&&k.actor===e.from))trace.classList.add('charge-stroke');
       trace.dataset.sourceId=e.sourceId;trace.dataset.targetId=e.targetId;trace.dataset.share=e.share;
       const title=svg(doc,'title',{});title.textContent=`${e.from}→${e.to} 攻擊份額${e.share}；不是實扣HP`;trace.append(title);traces.append(trace);
       const striker=piece(doc,source,`fc-battle-striker fc-battle-striker-${source.type}`);striker.setAttribute('aria-hidden','true');striker.dataset.sourceId=e.sourceId;striker.dataset.targetId=e.targetId;field.append(striker);s.strikers.push({node:striker,from,to});
@@ -108,11 +142,13 @@
   function position(s){
     if(!s.field)return;const box=s.field.getBoundingClientRect(),b=s.bounds,w=box.width/b.cols,h=box.height/b.rows;
     s.field.style.setProperty('--piece-size',`${Math.max(22,Math.min(58,Math.min(w,h)*.55))}px`);
-    for(const {node,from,to}of s.strikers){node.style.left=`${(from.x-b.minX+.5)*w}px`;node.style.top=`${(from.y-b.minY+.65)*h}px`;node.style.setProperty('--attack-angle',`${Math.atan2((to.y-from.y)*h,(to.x-from.x)*w)*180/Math.PI}deg`);node.style.setProperty('--strike-x',`${(to.x-from.x)*w*.62}px`);node.style.setProperty('--strike-y',`${(to.y-from.y)*h*.62}px`);}
+    for(const {node,from,to}of s.strikers){node.style.left=`${(from.x-b.minX+.5)*w}px`;node.style.top=`${(from.y-b.minY+.65)*h}px`;node.style.setProperty('--attack-angle',`${Math.atan2((to.y-from.y)*h,(to.x-from.x)*w)*180/Math.PI}deg`);node.style.setProperty('--strike-x',`${(to.x-from.x)*w*.31}px`);node.style.setProperty('--strike-y',`${(to.y-from.y)*h*.31}px`);}
   }
   function update(s){
-    if(!s.overlay)return;const {phase,mode}=s;s.overlay.dataset.phase=phase;s.overlay.dataset.mode=mode;s.board.dataset.battleMode=mode;s.overlay.style.setProperty('--attack-ms',preference==='fast'?'220ms':'850ms');
-    s.info.textContent=mode==='2d'?'2D結算：先救援、再同時交鋒；詳細分火保留於戰報。':'交鋒位移僅為演出；雙方同時出手，正式棋子不移格。';
+    if(!s.overlay)return;const {phase,mode}=s;s.overlay.dataset.phase=phase;s.overlay.dataset.mode=mode;s.board.dataset.battleMode=mode;
+    playCue(s,phase);
+    s.overlay.style.setProperty('--attack-ms',Math.round(s.duration*.35)+'ms');
+    s.info.textContent=mode==='2d'?'2D結算：先救援、再同時交鋒；詳細分火保留於戰報。':({prepare:'列陣　雙方招式揭曉',heal:'運氣　先救援，再交鋒',attack:'交鋒　雙方同時出手',casualties:'戰果　檢視存亡',accounts:'收勢　士氣結算'})[phase];
     for(const b of s.overlay.querySelectorAll('.fc-battle-window-controls button'))b.setAttribute('aria-pressed',String(b.dataset.mode==='static'?mode==='2d':preference==='fast'&&mode!=='2d'));
     for(const row of s.participants){const {card,hp,meter,promotion}=s.cards.get(row.id),final=mode==='2d'||['attack','casualties','accounts'].includes(phase),healed=phase==='heal';const value=final?row.after:healed?row.healed:row.before;
       const max=promotion&&phase!=='accounts'&&mode!=='2d'?promotion.oldMax:row.maxHp;
@@ -135,7 +171,7 @@
     const effects=s.attacks.length||s.rows.some(u=>u.before!==u.healed||u.healed!==u.after)||(r.skills||[]).some(k=>k.status==='activated'&&s.rows.some(u=>u.coord===k.actor||u.coord===k.target))||(r.promotions||[]).some(p=>s.rows.some(u=>u.coord===p.coord));
     s.timing={key,mode:s.mode,requestedMs:0,startedAt:global.performance.now(),completedAt:null,elapsedMs:0,frames:0,frameGapTotalMs:0,maxFrameGapMs:0,meanFrameGapMs:0};
     if(data.animate===false||seen||s.doc.hidden||!effects){finish(s,!effects?'no-effects':seen?'already-shown':data.animate===false?'restored':'backgrounded');return{played:false,key};}
-    s.duration=s.mode==='2d'?1000:preference==='fast'?600:2600;s.timing.requestedMs=s.duration;s.playing=true;s.phase=s.mode==='2d'?'accounts':'prepare';s.lastFrame=null;s.opener=s.doc.activeElement;
+    s.heard=new Set();s.duration=durationFor(s);s.timing.requestedMs=s.duration;s.playing=true;s.phase=s.mode==='2d'?'accounts':'prepare';s.lastFrame=null;s.opener=s.doc.activeElement;
     s.clockStart=s.timing.startedAt;active.add(s);board.classList.add('fc-battle-playing');board.dataset.battleState='playing';build(s);s.raf=global.requestAnimationFrame(t=>frame(s,t));return{played:true,key};
   }
   function whenIdle(board){const s=states.get(board);return s?.playing?new Promise(resolve=>s.waiters.add(resolve)):Promise.resolve();}
@@ -145,5 +181,13 @@
   motion?.addEventListener?.('change',e=>{if(e.matches)for(const s of active){s.mode='2d';s.phase='accounts';update(s);}});
   global.document?.addEventListener('visibilitychange',()=>{if(global.document.hidden)for(const s of active)finish(s,'backgrounded');});
   global.document?.addEventListener('keydown',e=>{if(e.key==='Escape'&&active.size){e.preventDefault();for(const s of active)finish(s,'keyboard-skip');}});
-  global.FangcunBattleView=Object.freeze({render,skip,destroy,getTiming,whenIdle});
+  global.FangcunBattleView=Object.freeze({render,skip,destroy,getTiming,whenIdle,
+    getPreference:()=>preference,
+    setPreference(board,value){
+      if(!['normal','fast','static'].includes(value))return;
+      const state=states.get(board);
+      if(state)setPreference(state,value);
+      else{preference=value;try{global.localStorage.setItem(preferenceKey,value);}catch{}}
+    }
+  });
 })(typeof window==='undefined'?globalThis:window);

@@ -101,10 +101,12 @@ function saveLocalGame(){
 }
 async function restoreLocalGame(){
  let saved;try{saved=JSON.parse(sessionStorage.getItem('fangcun.local-game.v1')||'null');}catch{return false;}
- if(!saved||saved.rulesVersion!==RULES_VERSION||saved.profile!==NETWORK_PROFILE||saved.state?.matchMode!=='vs-ai')return false;
+ if(!saved||saved.rulesVersion!==RULES_VERSION||(!saved.state?.campaign&&saved.profile!==NETWORK_PROFILE)||saved.state?.matchMode!=='vs-ai')return false;
  try{
   const helpers=await import(new URL(`./online.mjs?v=${GAME_VERSION}`,location.href).href);
+  if(!Jianghu.validLoadout(saved.state)||saved.profile!==saved.state.profile)return false;
   if(G)return true;const shape=Rules.publicSnapshot(saved.state),config={...Rules.settingsFor(saved.state),networkVersion:RULES_VERSION};
+  if(saved.state.campaign)config.soloTraining=saved.state.campaign.trained;
   // Solo actions keep null commitments; adapt only this validation copy to
   // the network shape. The saved game and its private local skill stay intact.
   for(const side of Rules.SIDES)if(shape.confirmations[side]?.commitment===null)shape.confirmations[side].commitment='';
@@ -114,8 +116,15 @@ async function restoreLocalGame(){
     const faces=await D.verifiedFaces({...weatherContext(shape),round:w.round},w.proof);if(!faces||!Rules.SIDES.every(s=>JSON.stringify(faces[s])===JSON.stringify(w.rolls[s].faces)))return false;
    }
   }
-  if(G)return true;if(saved.profile!==NETWORK_PROFILE)return false;
-  for(const side of Rules.SIDES)if(shape.confirmations[side]&&saved.roundSecrets?.[side]?.actionId!==shape.confirmations[side].actionId)return false;
+  if(G)return true;if(!saved.state.campaign&&saved.profile!==NETWORK_PROFILE)return false;
+  // Resolution clears the secrets but keeps both final confirmations for review.
+  // Unresolved turns still require the matching private action to resume.
+  if(saved.state.done){
+    if(!Rules.resultPresentation(saved.state))return false;
+  }else{
+    for(const side of Rules.SIDES)if(shape.confirmations[side]&&saved.roundSecrets?.[side]?.actionId!==shape.confirmations[side].actionId)return false;
+  }
+  if(saved.state.campaign)setGameProfile(saved.profile);
   G=Rules.copyState(saved.state);net=null;roundSecrets=saved.roundSecrets||{white:null,black:null};draft=emptyDraft();busy=false;resolving=false;resultDismissed=false;
   const d=saved.draft,view=d?.move?Rules.projectMove(G,currentSide(),d.move):null;
   if(view&&!G.confirmations.white){draft.move=Rules.normalizeMove?Rules.normalizeMove(d.move):{...d.move};draft.selection=d.move.kind==='deploy'?'deploy':d.move.kind;draft.unitType=d.move.unitType||'shield';draft.unitId=d.move.unitId??null;if(d.skill&&Rules.canUseSkill(view,currentSide(),d.skill))draft.skill={...d.skill};}
