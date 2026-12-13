@@ -1,0 +1,1258 @@
+{
+  "release": "v0.1.26",
+  "base": "f62211849b860b34b1142655d78dd061e81b5854",
+  "rulesVersion": "fc-rules-8",
+  "archive": "test/fixtures/ai-matches-v0.1.26.json.gz",
+  "archiveSha256": "e22f2b3038a5abbf6c79c22424bcab42ab2021d417b02d3a77a9bd67f88658c5",
+  "fixed": {
+    "kind": "20 fc-rules-8 public positions from v0.1.20 weather and v0.1.25 campaign records, not new games; no hidden skills supplied",
+    "sourceSha256": "8b8c55ab92cb0c3bf777429143589c53c5e5e27a4443ca7bfbf1586b93650baa",
+    "positions": 20,
+    "changed": {
+      "novice-advanced": 9,
+      "advanced-standard": 16,
+      "standard-hard": 12
+    },
+    "depthAblations": {
+      "standard": 12,
+      "hard": 11
+    },
+    "mistakeRates": {
+      "novice": {
+        "eligibleSamples": 10000,
+        "mistakes": 5987,
+        "rate": 0.5987
+      },
+      "advanced": {
+        "eligibleSamples": 10000,
+        "mistakes": 3528,
+        "rate": 0.3528
+      },
+      "standard": {
+        "eligibleSamples": 10000,
+        "mistakes": 1522,
+        "rate": 0.1522
+      },
+      "hard": {
+        "eligibleSamples": 10000,
+        "mistakes": 0,
+        "rate": 0
+      }
+    }
+  },
+  "simulation": {
+    "level": "Preregistered offline engine simulation, not browser or human play",
+    "scriptSha256": "47748888a19d997ed3df22ba221f64861877acc6eb1a8552a3189eabe83d2319",
+    "completedPairs": 160,
+    "decisionTiming": {
+      "novice": {
+        "decisions": 1381,
+        "meanMs": 8.872204156408424,
+        "medianMs": 7.390962999999829,
+        "p95Ms": 12.808504999999059,
+        "maxMs": 259.31201699999997
+      },
+      "advanced": {
+        "decisions": 2768,
+        "meanMs": 47.93589898085254,
+        "medianMs": 34.53284550000535,
+        "p95Ms": 154.15600565000278,
+        "maxMs": 441.38776599999983
+      },
+      "standard": {
+        "decisions": 4404,
+        "meanMs": 111.53947777384205,
+        "medianMs": 89.17462300001353,
+        "p95Ms": 292.57941189999616,
+        "maxMs": 689.879282000009
+      },
+      "standard25": {
+        "decisions": 1508,
+        "meanMs": 354.73040404973494,
+        "medianMs": 309.2322854999802,
+        "p95Ms": 755.1444327000058,
+        "maxMs": 1876.8124139999854
+      },
+      "hard": {
+        "decisions": 1509,
+        "meanMs": 582.7644206984762,
+        "medianMs": 512.5748979999917,
+        "p95Ms": 1199.3518032000165,
+        "maxMs": 2606.560717999935
+      }
+    },
+    "combined": [
+      {
+        "id": "advanced-vs-novice",
+        "higher": "advanced",
+        "lower": "novice",
+        "pairs": 20,
+        "games": 80,
+        "meanScoreHigher": 0.7,
+        "ci95": [
+          0.5875,
+          0.8
+        ],
+        "bootstrapSamples": 20000,
+        "bootstrapUnit": "matched four-game cluster",
+        "bootstrapSeed": 3085863415,
+        "criteria": {
+          "meanAtLeast": 0.6,
+          "ciLowerStrictlyGreaterThan": 0.5
+        },
+        "status": "VERIFIED"
+      },
+      {
+        "id": "standard-vs-advanced",
+        "higher": "standard",
+        "lower": "advanced",
+        "pairs": 20,
+        "games": 80,
+        "meanScoreHigher": 0.6875,
+        "ci95": [
+          0.575,
+          0.8
+        ],
+        "bootstrapSamples": 20000,
+        "bootstrapUnit": "matched four-game cluster",
+        "bootstrapSeed": 559522682,
+        "criteria": {
+          "meanAtLeast": 0.6,
+          "ciLowerStrictlyGreaterThan": 0.5
+        },
+        "status": "VERIFIED"
+      },
+      {
+        "id": "old-standard-vs-standard",
+        "higher": "standard25",
+        "lower": "standard",
+        "pairs": 20,
+        "games": 80,
+        "meanScoreHigher": 0.5625,
+        "ci95": [
+          0.45,
+          0.675
+        ],
+        "bootstrapSamples": 20000,
+        "bootstrapUnit": "matched four-game cluster",
+        "bootstrapSeed": 2858488434,
+        "criteria": {
+          "meanAtLeast": 0.6,
+          "ciLowerStrictlyGreaterThan": 0.5
+        },
+        "status": "NOT VERIFIED"
+      },
+      {
+        "id": "hard-vs-standard",
+        "higher": "hard",
+        "lower": "standard",
+        "pairs": 20,
+        "games": 80,
+        "meanScoreHigher": 0.5875,
+        "ci95": [
+          0.45,
+          0.7125
+        ],
+        "bootstrapSamples": 20000,
+        "bootstrapUnit": "matched four-game cluster",
+        "bootstrapSeed": 3368737017,
+        "criteria": {
+          "meanAtLeast": 0.6,
+          "ciLowerStrictlyGreaterThan": 0.5
+        },
+        "status": "NOT VERIFIED"
+      }
+    ],
+    "perProfile": [
+      {
+        "id": "A-fix-D5-advanced-vs-novice",
+        "higher": "advanced",
+        "lower": "novice",
+        "profile": "A-fix-D5",
+        "contest": "advanced-vs-novice",
+        "pairs": 20,
+        "games": 40,
+        "meanScoreHigher": 0.75,
+        "ci95": [
+          0.65,
+          0.85
+        ],
+        "bootstrapSamples": 20000,
+        "bootstrapUnit": "paired two-game cluster",
+        "bootstrapSeed": 2566493581,
+        "criteria": {
+          "meanAtLeast": 0.6,
+          "ciLowerStrictlyGreaterThan": 0.5
+        },
+        "status": "VERIFIED"
+      },
+      {
+        "id": "TianShi-D5-advanced-vs-novice",
+        "higher": "advanced",
+        "lower": "novice",
+        "profile": "TianShi-D5",
+        "contest": "advanced-vs-novice",
+        "pairs": 20,
+        "games": 40,
+        "meanScoreHigher": 0.65,
+        "ci95": [
+          0.5,
+          0.8
+        ],
+        "bootstrapSamples": 20000,
+        "bootstrapUnit": "paired two-game cluster",
+        "bootstrapSeed": 4232202090,
+        "criteria": {
+          "meanAtLeast": 0.6,
+          "ciLowerStrictlyGreaterThan": 0.5
+        },
+        "status": "NOT VERIFIED"
+      },
+      {
+        "id": "A-fix-D5-standard-vs-advanced",
+        "higher": "standard",
+        "lower": "advanced",
+        "profile": "A-fix-D5",
+        "contest": "standard-vs-advanced",
+        "pairs": 20,
+        "games": 40,
+        "meanScoreHigher": 0.725,
+        "ci95": [
+          0.575,
+          0.875
+        ],
+        "bootstrapSamples": 20000,
+        "bootstrapUnit": "paired two-game cluster",
+        "bootstrapSeed": 2313096691,
+        "criteria": {
+          "meanAtLeast": 0.6,
+          "ciLowerStrictlyGreaterThan": 0.5
+        },
+        "status": "VERIFIED"
+      },
+      {
+        "id": "TianShi-D5-standard-vs-advanced",
+        "higher": "standard",
+        "lower": "advanced",
+        "profile": "TianShi-D5",
+        "contest": "standard-vs-advanced",
+        "pairs": 20,
+        "games": 40,
+        "meanScoreHigher": 0.65,
+        "ci95": [
+          0.5,
+          0.775
+        ],
+        "bootstrapSamples": 20000,
+        "bootstrapUnit": "paired two-game cluster",
+        "bootstrapSeed": 642423943,
+        "criteria": {
+          "meanAtLeast": 0.6,
+          "ciLowerStrictlyGreaterThan": 0.5
+        },
+        "status": "NOT VERIFIED"
+      },
+      {
+        "id": "A-fix-D5-old-standard-vs-standard",
+        "higher": "standard25",
+        "lower": "standard",
+        "profile": "A-fix-D5",
+        "contest": "old-standard-vs-standard",
+        "pairs": 20,
+        "games": 40,
+        "meanScoreHigher": 0.525,
+        "ci95": [
+          0.4,
+          0.65
+        ],
+        "bootstrapSamples": 20000,
+        "bootstrapUnit": "paired two-game cluster",
+        "bootstrapSeed": 2269007646,
+        "criteria": {
+          "meanAtLeast": 0.6,
+          "ciLowerStrictlyGreaterThan": 0.5
+        },
+        "status": "NOT VERIFIED"
+      },
+      {
+        "id": "TianShi-D5-old-standard-vs-standard",
+        "higher": "standard25",
+        "lower": "standard",
+        "profile": "TianShi-D5",
+        "contest": "old-standard-vs-standard",
+        "pairs": 20,
+        "games": 40,
+        "meanScoreHigher": 0.6,
+        "ci95": [
+          0.45,
+          0.75
+        ],
+        "bootstrapSamples": 20000,
+        "bootstrapUnit": "paired two-game cluster",
+        "bootstrapSeed": 3353432648,
+        "criteria": {
+          "meanAtLeast": 0.6,
+          "ciLowerStrictlyGreaterThan": 0.5
+        },
+        "status": "NOT VERIFIED"
+      },
+      {
+        "id": "A-fix-D5-hard-vs-standard",
+        "higher": "hard",
+        "lower": "standard",
+        "profile": "A-fix-D5",
+        "contest": "hard-vs-standard",
+        "pairs": 20,
+        "games": 40,
+        "meanScoreHigher": 0.65,
+        "ci95": [
+          0.5,
+          0.8
+        ],
+        "bootstrapSamples": 20000,
+        "bootstrapUnit": "paired two-game cluster",
+        "bootstrapSeed": 4163220613,
+        "criteria": {
+          "meanAtLeast": 0.6,
+          "ciLowerStrictlyGreaterThan": 0.5
+        },
+        "status": "NOT VERIFIED"
+      },
+      {
+        "id": "TianShi-D5-hard-vs-standard",
+        "higher": "hard",
+        "lower": "standard",
+        "profile": "TianShi-D5",
+        "contest": "hard-vs-standard",
+        "pairs": 20,
+        "games": 40,
+        "meanScoreHigher": 0.525,
+        "ci95": [
+          0.325,
+          0.7006249999999453
+        ],
+        "bootstrapSamples": 20000,
+        "bootstrapUnit": "paired two-game cluster",
+        "bootstrapSeed": 1240361161,
+        "criteria": {
+          "meanAtLeast": 0.6,
+          "ciLowerStrictlyGreaterThan": 0.5
+        },
+        "status": "NOT VERIFIED"
+      }
+    ],
+    "replay": {
+      "level": "Fixed-intent replay of frozen engine simulation, not additional games/browser/human play",
+      "games": 320,
+      "rounds": 6105,
+      "sourceSha256": "8b8c55ab92cb0c3bf777429143589c53c5e5e27a4443ca7bfbf1586b93650baa",
+      "totals": {
+        "novice": {
+          "decisions": 1381,
+          "eligible": 1252,
+          "mistakes": 733,
+          "recruits": {
+            "general": 56,
+            "shield": 799,
+            "spear": 449
+          },
+          "redeploys": 23
+        },
+        "advanced": {
+          "decisions": 2768,
+          "eligible": 2483,
+          "mistakes": 900,
+          "recruits": {
+            "general": 112,
+            "shield": 1745,
+            "spear": 683
+          },
+          "redeploys": 76
+        },
+        "standard": {
+          "decisions": 4404,
+          "eligible": 2948,
+          "mistakes": 458,
+          "recruits": {
+            "general": 168,
+            "shield": 2722,
+            "spear": 1241
+          },
+          "redeploys": 73
+        },
+        "hard": {
+          "decisions": 1509,
+          "eligible": 0,
+          "mistakes": 0,
+          "recruits": {
+            "general": 56,
+            "shield": 933,
+            "spear": 453
+          },
+          "redeploys": 11
+        },
+        "standard25": {
+          "decisions": 1508,
+          "eligible": 0,
+          "mistakes": 0,
+          "recruits": {
+            "general": 56,
+            "shield": 922,
+            "spear": 444
+          },
+          "redeploys": 20
+        }
+      }
+    },
+    "metrics": [
+      {
+        "contest": "advanced-vs-novice",
+        "startingAtRound1": 64,
+        "meanFirstContact": 1.5625,
+        "noContact": 0,
+        "rounds": 1461,
+        "states": {
+          "zero": 26,
+          "hundred": 0,
+          "limit": 54
+        },
+        "draws": 0,
+        "sides": {
+          "advanced": {
+            "wins": 56,
+            "gap": 1334,
+            "decisions": 1381,
+            "skips": 26,
+            "withdrawals": 30,
+            "multiKills": 124,
+            "backToBack": 77,
+            "activated": 395,
+            "cancelled": 5,
+            "spent": 1797,
+            "general": {
+              "alive": 56,
+              "dead": 24,
+              "absent": 0
+            }
+          },
+          "novice": {
+            "wins": 24,
+            "gap": -1334,
+            "decisions": 1381,
+            "skips": 26,
+            "withdrawals": 28,
+            "multiKills": 114,
+            "backToBack": 94,
+            "activated": 393,
+            "cancelled": 3,
+            "spent": 1784,
+            "general": {
+              "alive": 40,
+              "dead": 40,
+              "absent": 0
+            }
+          }
+        }
+      },
+      {
+        "contest": "standard-vs-advanced",
+        "startingAtRound1": 64,
+        "meanFirstContact": 1.59375,
+        "noContact": 0,
+        "rounds": 1467,
+        "states": {
+          "zero": 22,
+          "hundred": 3,
+          "limit": 55
+        },
+        "draws": 0,
+        "sides": {
+          "standard": {
+            "wins": 55,
+            "gap": 2076,
+            "decisions": 1387,
+            "skips": 29,
+            "withdrawals": 30,
+            "multiKills": 145,
+            "backToBack": 92,
+            "activated": 259,
+            "cancelled": 22,
+            "spent": 1139,
+            "general": {
+              "alive": 60,
+              "dead": 20,
+              "absent": 0
+            }
+          },
+          "advanced": {
+            "wins": 25,
+            "gap": -2076,
+            "decisions": 1387,
+            "skips": 33,
+            "withdrawals": 63,
+            "multiKills": 100,
+            "backToBack": 79,
+            "activated": 291,
+            "cancelled": 9,
+            "spent": 1274,
+            "general": {
+              "alive": 37,
+              "dead": 43,
+              "absent": 0
+            }
+          }
+        }
+      },
+      {
+        "contest": "old-standard-vs-standard",
+        "startingAtRound1": 64,
+        "meanFirstContact": 1.53125,
+        "noContact": 0,
+        "rounds": 1588,
+        "states": {
+          "zero": 9,
+          "hundred": 0,
+          "limit": 71
+        },
+        "draws": 0,
+        "sides": {
+          "standard25": {
+            "wins": 45,
+            "gap": 469,
+            "decisions": 1508,
+            "skips": 38,
+            "withdrawals": 28,
+            "multiKills": 145,
+            "backToBack": 124,
+            "activated": 342,
+            "cancelled": 18,
+            "spent": 1508,
+            "general": {
+              "alive": 50,
+              "dead": 30,
+              "absent": 0
+            }
+          },
+          "standard": {
+            "wins": 35,
+            "gap": -469,
+            "decisions": 1508,
+            "skips": 35,
+            "withdrawals": 29,
+            "multiKills": 117,
+            "backToBack": 142,
+            "activated": 263,
+            "cancelled": 18,
+            "spent": 1136,
+            "general": {
+              "alive": 35,
+              "dead": 45,
+              "absent": 0
+            }
+          }
+        }
+      },
+      {
+        "contest": "hard-vs-standard",
+        "startingAtRound1": 64,
+        "meanFirstContact": 1.53125,
+        "noContact": 0,
+        "rounds": 1589,
+        "states": {
+          "zero": 10,
+          "hundred": 0,
+          "limit": 70
+        },
+        "draws": 0,
+        "sides": {
+          "hard": {
+            "wins": 47,
+            "gap": 661,
+            "decisions": 1509,
+            "skips": 42,
+            "withdrawals": 14,
+            "multiKills": 152,
+            "backToBack": 139,
+            "activated": 354,
+            "cancelled": 21,
+            "spent": 1519,
+            "general": {
+              "alive": 55,
+              "dead": 25,
+              "absent": 0
+            }
+          },
+          "standard": {
+            "wins": 33,
+            "gap": -661,
+            "decisions": 1509,
+            "skips": 41,
+            "withdrawals": 36,
+            "multiKills": 131,
+            "backToBack": 142,
+            "activated": 285,
+            "cancelled": 19,
+            "spent": 1238,
+            "general": {
+              "alive": 34,
+              "dead": 46,
+              "absent": 0
+            }
+          }
+        }
+      }
+    ]
+  },
+  "browser": {
+    "free": {
+      "level": "Full controlled Chromium games through UI; public-only scripted player. Actual independent dice; not paired strength/real human/public multiplayer/mobile hardware evidence.",
+      "games": [
+        {
+          "difficulty": "novice",
+          "opening": "D4盾",
+          "profile": "A-fix-D5",
+          "viewport": {
+            "width": 1366,
+            "height": 768
+          },
+          "seconds": 28.1,
+          "rounds": 18,
+          "winner": "white",
+          "morale": {
+            "white": 66,
+            "black": 0
+          },
+          "mistakes": 13,
+          "eligible": 16
+        },
+        {
+          "difficulty": "advanced",
+          "opening": "D4盾",
+          "profile": "A-fix-D5",
+          "viewport": {
+            "width": 375,
+            "height": 844
+          },
+          "seconds": 36.9,
+          "rounds": 24,
+          "winner": "black",
+          "morale": {
+            "white": 39,
+            "black": 53
+          },
+          "mistakes": 6,
+          "eligible": 23
+        },
+        {
+          "difficulty": "standard",
+          "opening": "D4盾",
+          "profile": "A-fix-D5",
+          "viewport": {
+            "width": 1366,
+            "height": 768
+          },
+          "seconds": 37.6,
+          "rounds": 24,
+          "winner": "black",
+          "morale": {
+            "white": 26,
+            "black": 70
+          },
+          "mistakes": 1,
+          "eligible": 14
+        },
+        {
+          "difficulty": "standard",
+          "opening": "C3槍",
+          "profile": "A-fix-D5",
+          "viewport": {
+            "width": 1366,
+            "height": 768
+          },
+          "seconds": 20.1,
+          "rounds": 13,
+          "winner": "black",
+          "morale": {
+            "white": 0,
+            "black": 56
+          },
+          "mistakes": 2,
+          "eligible": 8
+        },
+        {
+          "difficulty": "hard",
+          "opening": "D4盾",
+          "profile": "A-fix-D5",
+          "viewport": {
+            "width": 375,
+            "height": 844
+          },
+          "seconds": 62.6,
+          "rounds": 24,
+          "winner": "white",
+          "morale": {
+            "white": 44,
+            "black": 37
+          },
+          "mistakes": 0,
+          "eligible": 0
+        },
+        {
+          "difficulty": "advanced",
+          "opening": "C3槍",
+          "profile": "A-fix-D5",
+          "viewport": {
+            "width": 375,
+            "height": 844
+          },
+          "seconds": 26.1,
+          "rounds": 17,
+          "winner": "black",
+          "morale": {
+            "white": 0,
+            "black": 53
+          },
+          "mistakes": 5,
+          "eligible": 13
+        },
+        {
+          "difficulty": "novice",
+          "opening": "C3槍",
+          "profile": "A-fix-D5",
+          "viewport": {
+            "width": 1366,
+            "height": 768
+          },
+          "seconds": 34.9,
+          "rounds": 24,
+          "winner": "white",
+          "morale": {
+            "white": 44,
+            "black": 17
+          },
+          "mistakes": 9,
+          "eligible": 23
+        },
+        {
+          "difficulty": "standard",
+          "opening": "D3將",
+          "profile": "A-fix-D5",
+          "viewport": {
+            "width": 1366,
+            "height": 768
+          },
+          "seconds": 30.4,
+          "rounds": 17,
+          "winner": "black",
+          "morale": {
+            "white": 0,
+            "black": 61
+          },
+          "mistakes": 0,
+          "eligible": 10
+        },
+        {
+          "difficulty": "novice",
+          "opening": "D3將",
+          "profile": "A-fix-D5",
+          "viewport": {
+            "width": 1366,
+            "height": 768
+          },
+          "seconds": 27.8,
+          "rounds": 16,
+          "winner": "white",
+          "morale": {
+            "white": 47,
+            "black": 0
+          },
+          "mistakes": 11,
+          "eligible": 15
+        },
+        {
+          "difficulty": "advanced",
+          "opening": "D3將",
+          "profile": "A-fix-D5",
+          "viewport": {
+            "width": 375,
+            "height": 844
+          },
+          "seconds": 40.9,
+          "rounds": 24,
+          "winner": "black",
+          "morale": {
+            "white": 43,
+            "black": 55
+          },
+          "mistakes": 6,
+          "eligible": 23
+        },
+        {
+          "difficulty": "hard",
+          "opening": "C3槍",
+          "profile": "A-fix-D5",
+          "viewport": {
+            "width": 375,
+            "height": 844
+          },
+          "seconds": 64.5,
+          "rounds": 24,
+          "winner": "black",
+          "morale": {
+            "white": 12,
+            "black": 54
+          },
+          "mistakes": 0,
+          "eligible": 0
+        },
+        {
+          "difficulty": "novice",
+          "opening": "C5盾",
+          "profile": "TianShi-D5",
+          "viewport": {
+            "width": 1366,
+            "height": 768
+          },
+          "seconds": 40.8,
+          "rounds": 24,
+          "winner": "black",
+          "morale": {
+            "white": 23,
+            "black": 33
+          },
+          "mistakes": 15,
+          "eligible": 23
+        },
+        {
+          "difficulty": "standard",
+          "opening": "C5盾",
+          "profile": "TianShi-D5",
+          "viewport": {
+            "width": 1366,
+            "height": 768
+          },
+          "seconds": 44.5,
+          "rounds": 24,
+          "winner": "white",
+          "morale": {
+            "white": 50,
+            "black": 24
+          },
+          "mistakes": 4,
+          "eligible": 15
+        },
+        {
+          "difficulty": "advanced",
+          "opening": "C5盾",
+          "profile": "TianShi-D5",
+          "viewport": {
+            "width": 375,
+            "height": 844
+          },
+          "seconds": 42.2,
+          "rounds": 24,
+          "winner": "white",
+          "morale": {
+            "white": 50,
+            "black": 30
+          },
+          "mistakes": 8,
+          "eligible": 23
+        },
+        {
+          "difficulty": "novice",
+          "opening": "D4槍",
+          "profile": "TianShi-D5",
+          "viewport": {
+            "width": 1366,
+            "height": 768
+          },
+          "seconds": 41.4,
+          "rounds": 24,
+          "winner": "white",
+          "morale": {
+            "white": 28,
+            "black": 27
+          },
+          "mistakes": 17,
+          "eligible": 22
+        },
+        {
+          "difficulty": "standard",
+          "opening": "D4槍",
+          "profile": "TianShi-D5",
+          "viewport": {
+            "width": 1366,
+            "height": 768
+          },
+          "seconds": 42.4,
+          "rounds": 24,
+          "winner": "white",
+          "morale": {
+            "white": 35,
+            "black": 33
+          },
+          "mistakes": 3,
+          "eligible": 14
+        },
+        {
+          "difficulty": "hard",
+          "opening": "D3將",
+          "profile": "A-fix-D5",
+          "viewport": {
+            "width": 375,
+            "height": 844
+          },
+          "seconds": 55.9,
+          "rounds": 24,
+          "winner": "white",
+          "morale": {
+            "white": 36,
+            "black": 19
+          },
+          "mistakes": 0,
+          "eligible": 0
+        },
+        {
+          "difficulty": "advanced",
+          "opening": "D4槍",
+          "profile": "TianShi-D5",
+          "viewport": {
+            "width": 375,
+            "height": 844
+          },
+          "seconds": 36.5,
+          "rounds": 24,
+          "winner": "white",
+          "morale": {
+            "white": 49,
+            "black": 27
+          },
+          "mistakes": 6,
+          "eligible": 23
+        },
+        {
+          "difficulty": "hard",
+          "opening": "C5盾",
+          "profile": "TianShi-D5",
+          "viewport": {
+            "width": 375,
+            "height": 844
+          },
+          "seconds": 44.5,
+          "rounds": 24,
+          "winner": "black",
+          "morale": {
+            "white": 27,
+            "black": 69
+          },
+          "mistakes": 0,
+          "eligible": 0
+        },
+        {
+          "difficulty": "hard",
+          "opening": "D4槍",
+          "profile": "TianShi-D5",
+          "viewport": {
+            "width": 375,
+            "height": 844
+          },
+          "seconds": 46.5,
+          "rounds": 21,
+          "winner": "black",
+          "morale": {
+            "white": 0,
+            "black": 50
+          },
+          "mistakes": 0,
+          "eligible": 0
+        }
+      ]
+    },
+    "road": {
+      "level": "Local Chromium, scripted white hard via decision snapshot, no public multiplayer or human play",
+      "games": [
+        {
+          "stage": 1,
+          "attempt": 1,
+          "extra": false,
+          "level": "novice",
+          "round": 6,
+          "winner": "black",
+          "score": [
+            30,
+            50
+          ],
+          "earned": 1,
+          "seconds": 13.1
+        },
+        {
+          "stage": 2,
+          "attempt": 1,
+          "extra": false,
+          "level": "novice",
+          "round": 8,
+          "winner": "white",
+          "score": [
+            43,
+            40
+          ],
+          "earned": 7,
+          "seconds": 22.8
+        },
+        {
+          "stage": 3,
+          "attempt": 1,
+          "extra": false,
+          "level": "advanced",
+          "round": 16,
+          "winner": "white",
+          "score": [
+            80,
+            19
+          ],
+          "earned": 7,
+          "seconds": 45.3
+        },
+        {
+          "stage": 4,
+          "attempt": 1,
+          "extra": false,
+          "level": "advanced",
+          "round": 6,
+          "winner": "black",
+          "score": [
+            36,
+            45
+          ],
+          "earned": 0,
+          "seconds": 18.8
+        },
+        {
+          "stage": 4,
+          "attempt": 2,
+          "extra": false,
+          "level": "advanced",
+          "round": 6,
+          "winner": "white",
+          "score": [
+            56,
+            42
+          ],
+          "earned": 5,
+          "seconds": 14.6
+        },
+        {
+          "stage": 5,
+          "attempt": 1,
+          "extra": false,
+          "level": "advanced",
+          "round": 8,
+          "winner": "white",
+          "score": [
+            58,
+            31
+          ],
+          "earned": 5,
+          "seconds": 19.3
+        },
+        {
+          "stage": 5,
+          "attempt": 2,
+          "extra": true,
+          "level": "advanced",
+          "round": 8,
+          "winner": "white",
+          "score": [
+            79,
+            34
+          ],
+          "earned": 7,
+          "seconds": 15.3
+        },
+        {
+          "stage": 5,
+          "attempt": 3,
+          "extra": true,
+          "level": "advanced",
+          "round": 8,
+          "winner": "white",
+          "score": [
+            75,
+            39
+          ],
+          "earned": 7,
+          "seconds": 13
+        },
+        {
+          "stage": 5,
+          "attempt": 4,
+          "extra": true,
+          "level": "advanced",
+          "round": 8,
+          "winner": "white",
+          "score": [
+            81,
+            31
+          ],
+          "earned": 7,
+          "seconds": 12.8
+        },
+        {
+          "stage": 6,
+          "attempt": 1,
+          "extra": false,
+          "level": "standard",
+          "round": 24,
+          "winner": "white",
+          "score": [
+            39,
+            32
+          ],
+          "earned": 3,
+          "seconds": 54.4
+        },
+        {
+          "stage": 7,
+          "attempt": 1,
+          "extra": false,
+          "level": "standard",
+          "round": 6,
+          "winner": "black",
+          "score": [
+            32,
+            60
+          ],
+          "earned": 0,
+          "seconds": 12
+        },
+        {
+          "stage": 7,
+          "attempt": 2,
+          "extra": false,
+          "level": "standard",
+          "round": 6,
+          "winner": "black",
+          "score": [
+            32,
+            58
+          ],
+          "earned": 0,
+          "seconds": 11.7
+        },
+        {
+          "stage": 7,
+          "attempt": 3,
+          "extra": false,
+          "level": "standard",
+          "round": 6,
+          "winner": "black",
+          "score": [
+            30,
+            47
+          ],
+          "earned": 0,
+          "seconds": 9.8
+        },
+        {
+          "stage": 7,
+          "attempt": 4,
+          "extra": false,
+          "level": "standard",
+          "round": 6,
+          "winner": "white",
+          "score": [
+            46,
+            45
+          ],
+          "earned": 1,
+          "seconds": 9.4
+        },
+        {
+          "stage": 7,
+          "attempt": 5,
+          "extra": true,
+          "level": "standard",
+          "round": 6,
+          "winner": "black",
+          "score": [
+            18,
+            60
+          ],
+          "earned": 0,
+          "seconds": 11
+        },
+        {
+          "stage": 7,
+          "attempt": 6,
+          "extra": true,
+          "level": "standard",
+          "round": 6,
+          "winner": "white",
+          "score": [
+            44,
+            43
+          ],
+          "earned": 1,
+          "seconds": 9
+        },
+        {
+          "stage": 7,
+          "attempt": 7,
+          "extra": true,
+          "level": "standard",
+          "round": 6,
+          "winner": "white",
+          "score": [
+            42,
+            42
+          ],
+          "earned": 1,
+          "seconds": 9.4
+        },
+        {
+          "stage": 8,
+          "attempt": 1,
+          "extra": false,
+          "level": "standard",
+          "round": 8,
+          "winner": "black",
+          "score": [
+            41,
+            69
+          ],
+          "earned": 0,
+          "seconds": 16
+        },
+        {
+          "stage": 8,
+          "attempt": 2,
+          "extra": false,
+          "level": "standard",
+          "round": 8,
+          "winner": "white",
+          "score": [
+            59,
+            49
+          ],
+          "earned": 5,
+          "seconds": 14.2
+        },
+        {
+          "stage": 9,
+          "attempt": 1,
+          "extra": false,
+          "level": "hard",
+          "round": 24,
+          "winner": "white",
+          "score": [
+            32,
+            31
+          ],
+          "earned": 7,
+          "seconds": 70.2
+        }
+      ]
+    }
+  }
+}

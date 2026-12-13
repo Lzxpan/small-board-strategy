@@ -19,7 +19,10 @@ function setupDifficultyControls(){
 function renderDifficulty(){
  const online=isOnline(),current=normalizeAiDifficulty(G.aiDifficulty);
  if(aiDifficultyGameId!==G.gameId||aiDifficultyForGame!==current){aiDifficultyGameId=G.gameId;aiDifficultyForGame=current;$('#nextAiDifficulty').value=current;}$('#aiDifficultyLabel').hidden=online;$('#aiDifficulty').value=current;$('#aiDifficulty').disabled=!!hasGameProgress();$('#difficultyHelp').hidden=online;
- $('#difficultyHelp').textContent=`${Rules.AI_LEVELS[current].name}：${Rules.AI_LEVELS[current].description} ${current==='hard'?'關鍵局面另按骰率評估風險。':'未來天時以中性預估。'}`;
+ const level=Rules.aiLevelsFor(G)[current];
+ const legacy=G.aiRevision===Rules.LEGACY_AI_REVISION?'（舊局）':'';
+ const forecast=current==='hard'?'關鍵局面另按骰率評估風險。':level.roundDepth>1?'未來天時以中性預估。':'';
+ $('#difficultyHelp').textContent=`${level.name}${legacy}　${level.description}${forecast}`;
  $('#nextAiDifficultyLabel').hidden=online;
 }
 document.addEventListener('DOMContentLoaded',setupDifficultyControls);

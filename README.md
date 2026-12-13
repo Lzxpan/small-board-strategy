@@ -2,6 +2,21 @@
 
 《方寸兵略》是支援桌面與手機瀏覽器的 7×7 回合制網頁棋戰遊戲。
 
+## v0.1.26 從陪練到困難
+
+[開一局自由對戰](https://lzxpan.github.io/small-board-strategy/?v=0.1.26&play=1)　·　[單人難度實測與重播](docs/RELEASE_QA_v0.1.26.md)
+
+想練接氣和保將，可以先選「新手」。它只根據當前公開佈陣估算這輪交戰。想練習應付對方回手，再換「進階」。標準會接著預演下一輪，困難保留四輪搜尋和原有的天時風險評估。
+
+| 難度 | 這版的打法 | 有合適次佳部署時選用的機率 | 江湖闖關 |
+| --- | --- | ---: | --- |
+| 新手 | 陪練，通常不預演對方追加落子 | 60% | 第 1、2 關 |
+| 進階 | 前版新手，預演 1 輪攻防 | 35% | 第 3–5 關 |
+| 標準 | 前版進階，預演 2 輪 | 15% | 第 6–8 關 |
+| 困難 | 原有的 4 輪搜尋 | 0% | 第 9 關 |
+
+表中的機率只適用於有合格備選的決策。電腦仍會依法取勝，末輪後手會核對所有合法落點與技能效果。各級使用相同的兵種、骰表、技能費與士氣規則。續玩舊存檔保留原對手，按「再戰」或重新開局才換成新版打法。既有戰印和解鎖進度保留。
+
 ## v0.1.25 第一章任務通關
 
 [進入遊戲](https://lzxpan.github.io/small-board-strategy/?v=0.1.25)　·　[通關條件、對照與截圖](docs/RELEASE_QA_v0.1.25.md)
@@ -90,8 +105,8 @@ npm run replay:v0116
 
 ## 版本與遊戲
 
-- 現行版本為 **v0.1.25**，規則協定 `fc-rules-8`、房間協定2。新增預設的「天時骰子（試玩）」`TianShi-D5`；「規則 → 本局規則」可切回經典無骰 `A-fix-D5`。切換會重開，兩種規則不互相配對。
-- 本輪見 [v0.1.25 第一章](docs/RELEASE_QA_v0.1.25.md)。前版見 [v0.1.24 陣營辨識](docs/RELEASE_QA_v0.1.24.md)。前版見 [v0.1.23 驗收](docs/RELEASE_QA_v0.1.23.md)。前版見 [v0.1.22 戰報與配樂](docs/RELEASE_QA_v0.1.22.md)、[v0.1.21 驗收](docs/RELEASE_QA_v0.1.21.md)。前版見 [v0.1.20 驗收](docs/RELEASE_QA_v0.1.20.md)。前版：[v0.1.19發布驗收](docs/RELEASE_QA_v0.1.19.md)。前版：[v0.1.18發布驗收](docs/RELEASE_QA_v0.1.18.md)。前版：[v0.1.17發布驗收](docs/RELEASE_QA_v0.1.17.md)、[v0.1.16骰子與3D動畫驗收](docs/RELEASE_QA_v0.1.16.md)、[下一批真人測試](docs/DICE_PLAYTEST_v0.1.16.md)。前版：[v0.1.15發布前驗收](docs/RELEASE_QA_v0.1.15.md)；[前版驗收](docs/RELEASE_QA_v0.1.14.md)、[下一批可讀性與再玩測試](docs/DECISION_PLAYTEST_v0.1.14.md)。本次隔離雙端已驗，公開跨裝置與真人續玩仍待實測；部署結果以對應合併提交的GitHub Pages工作流程為準。
+- 現行版本為 **v0.1.26**，規則協定 `fc-rules-8`、房間協定2。新增預設的「天時骰子（試玩）」`TianShi-D5`；「規則 → 本局規則」可切回經典無骰 `A-fix-D5`。切換會重開，兩種規則不互相配對。
+- 本輪見 [v0.1.26 單人難度](docs/RELEASE_QA_v0.1.26.md)。前版見 [v0.1.25 第一章](docs/RELEASE_QA_v0.1.25.md)。前版見 [v0.1.24 陣營辨識](docs/RELEASE_QA_v0.1.24.md)。前版見 [v0.1.23 驗收](docs/RELEASE_QA_v0.1.23.md)。前版見 [v0.1.22 戰報與配樂](docs/RELEASE_QA_v0.1.22.md)、[v0.1.21 驗收](docs/RELEASE_QA_v0.1.21.md)。前版見 [v0.1.20 驗收](docs/RELEASE_QA_v0.1.20.md)。前版：[v0.1.19發布驗收](docs/RELEASE_QA_v0.1.19.md)。前版：[v0.1.18發布驗收](docs/RELEASE_QA_v0.1.18.md)。前版：[v0.1.17發布驗收](docs/RELEASE_QA_v0.1.17.md)、[v0.1.16骰子與3D動畫驗收](docs/RELEASE_QA_v0.1.16.md)、[下一批真人測試](docs/DICE_PLAYTEST_v0.1.16.md)。前版：[v0.1.15發布前驗收](docs/RELEASE_QA_v0.1.15.md)；[前版驗收](docs/RELEASE_QA_v0.1.14.md)、[下一批可讀性與再玩測試](docs/DECISION_PLAYTEST_v0.1.14.md)。本次隔離雙端已驗，公開跨裝置與真人續玩仍待實測；部署結果以對應合併提交的GitHub Pages工作流程為準。
 - 連線修正歷史：[v0.1.13取消校時門檻](docs/CLOCK_INDEPENDENT_QA_v0.1.13.md)、[v0.1.12失敗復盤](docs/NETWORK_POSTMORTEM_v0.1.12.md)。
 - 前一版的修正與重現紀錄：[v0.1.11邀請房握手驗收](docs/INVITE_HANDSHAKE_QA_v0.1.11.md)。該版公開雙端結果為NOT VERIFIED。
 - 公開測試網址：<https://lzxpan.github.io/small-board-strategy/>

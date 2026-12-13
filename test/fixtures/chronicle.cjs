@@ -24,7 +24,9 @@ function gate(key) {
   const f=games[key], id=Number(key[0]),book=J.empty(),s=R.createState({gameId:f.gameId});
   book.seals.fill(7,0,id-1);
   if(id>1)book.trained=['shield'];
+  // Archived lines omit black choices, so replay them under the original policy.
   J.setup(s,book,id,key==='3-24');
+  s.aiRevision=R.LEGACY_AI_REVISION;
   for(const row of f.steps){
     const intents={};
     for(const side of s.order){

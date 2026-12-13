@@ -2,7 +2,7 @@
 const test=require('node:test'),assert=require('node:assert/strict'),R=require('../rules.js');
 test('four search levels have distinct budgets and cannot change rules or mutate the public position',()=>{
  assert.deepEqual(Object.keys(R.AI_LEVELS),['novice','advanced','standard','hard']);
- assert.deepEqual(['moveLimit','replyLimit','skillLimit','replySkillLimit'].map(k=>R.AI_LEVELS.standard[k]),[7,4,4,3]);
+ assert.deepEqual(['moveLimit','replyLimit','skillLimit','replySkillLimit'].map(k=>R.AI_LEVELS.standard[k]),[5,2,3,2]);
  const s=R.createState({round:6,first:'black'});R.addUnit(s,'white','spear',3,3,{hp:8});R.addUnit(s,'black','shield',3,4,{hp:8});R.addUnit(s,'black','general',4,4,{hp:8});
  const before=JSON.stringify(s),rules=JSON.stringify(R.settingsFor(s)),counts=[];
  for(const difficulty of Object.keys(R.AI_LEVELS)){const turn=R.chooseAiTurn(s,'black',()=>0.37,{difficulty});assert.ok(R.validateMove(s,'black',turn.move).ok);assert.equal(turn.difficulty,difficulty);assert.equal(JSON.stringify(s),before);assert.equal(JSON.stringify(R.settingsFor(s)),rules);counts.push(turn.search.simulations);}
