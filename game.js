@@ -786,26 +786,6 @@ function renderRoundFlow() {
   }
 }
 
-function renderBattleLog() {
-  const list = $('#log');
-  list.replaceChildren();
-  let previousRound = null;
-  for (const line of G.log) {
-    const match = line.match(/^第\s*(\d+)\s*輪\s*·\s*/);
-    const round = match?.[1] || null;
-    if (round && round !== previousRound) {
-      const heading = document.createElement('li');
-      heading.className = 'log-round-label';
-      heading.textContent = `第 ${round} 輪`;
-      list.append(heading);
-      previousRound = round;
-    }
-    const item = document.createElement('li');
-    item.textContent = match ? line.slice(match[0].length) : line;
-    list.append(item);
-  }
-}
-
 function render() {
   if (!G) return;
   const focused = document.activeElement;
@@ -855,7 +835,7 @@ function render() {
       : isComputer(side) ? '電腦只讀取公開盤面與候選回應，不會讀取你尚未公開的技能。'
         : isOnline() ? pendingOpponent ? '對手已確認佈陣與技能承諾；技能內容仍不可見。' : '在同一行動區完成佈陣與暗選技能，確認前可修改。'
           : '每輪完成佈陣 A 與技能 B，再按一次「確認本手」。';
-  renderBattleLog();
+  BattleReports.update(G);
   renderMatchExtras();
   renderBattleDecision();
   renderDifficulty();

@@ -16,7 +16,11 @@ function openBattleDrawer(tab = 'preview') {
   dialog.querySelectorAll('[data-battle-pane]').forEach(pane => { pane.hidden = pane.dataset.battlePane !== tab; });
   dialog.querySelectorAll('[data-battle-tab]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.battleTab === tab)));
   if (tab === 'preview') dialog.querySelectorAll('#publicRisk details').forEach(details => { details.open = true; });
-  if (tab === 'history') { $('#roundDetails').open = true; $('#battleDetails').open = true; }
+  if (tab === 'history') {
+    $('#roundDetails').open = false;
+    $('#battleDetails').open = true;
+    BattleReports.showCurrent(G);
+  }
   if (!dialog.open) { dialog.showModal(); $('#battleDrawerTitle').focus({preventScroll:true}); }
 }
 

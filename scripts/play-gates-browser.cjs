@@ -88,6 +88,8 @@ async function main(){
      assert.equal(await p.evaluate(key=>sessionStorage.getItem(key),key),saved);
      await p.click('#resultRestart');assert.deepEqual(await p.evaluate(()=>[G.campaign.limit,G.round,G.campaign.trial]),[24,1,true]);
      p.once('dialog',dialog=>dialog.accept());await p.click('.home-return');
+     // homeExit navigates. Do not evaluate lexical globals on the loading document.
+     await p.waitForURL('**/?home=1',{waitUntil:'load'});
      await p.waitForFunction(()=>G?.round===17);
      report.legacy=await play(p,name,16);
      assert.equal(report.legacy.winner,'white');assert.ok(report.legacy.seals[2]);assert.ok(await p.isVisible('#nextStage'));

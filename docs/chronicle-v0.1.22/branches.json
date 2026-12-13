@@ -1,0 +1,2499 @@
+[
+  {
+    "plan": {
+      "stage": 3,
+      "type": "shield",
+      "at": "D4",
+      "limit": 24,
+      "seed": "wall-shield"
+    },
+    "rows": [
+      {
+        "round": 1,
+        "white": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "x": 3,
+            "y": 3
+          },
+          "skill": null
+        },
+        "black": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "x": 3,
+            "y": 2
+          },
+          "skill": null
+        },
+        "score": [
+          50,
+          50
+        ]
+      },
+      {
+        "round": 2,
+        "white": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "x": 4,
+            "y": 3
+          },
+          "skill": null
+        },
+        "black": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "general",
+            "x": 2,
+            "y": 2
+          },
+          "skill": null
+        },
+        "score": [
+          52,
+          52
+        ]
+      },
+      {
+        "round": 3,
+        "white": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "spear",
+            "x": 4,
+            "y": 2
+          },
+          "skill": null
+        },
+        "black": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "spear",
+            "x": 2,
+            "y": 3
+          },
+          "skill": null
+        },
+        "score": [
+          54,
+          54
+        ]
+      },
+      {
+        "round": 4,
+        "white": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "spear",
+            "x": 1,
+            "y": 3
+          },
+          "skill": {
+            "skill": "guard",
+            "actorId": 1
+          }
+        },
+        "black": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "x": 4,
+            "y": 1
+          },
+          "skill": {
+            "skill": "guard",
+            "actorId": 2
+          }
+        },
+        "score": [
+          53,
+          45
+        ]
+      },
+      {
+        "round": 5,
+        "white": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "x": 2,
+            "y": 3
+          },
+          "skill": null
+        },
+        "black": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "spear",
+            "x": 1,
+            "y": 2
+          },
+          "skill": null
+        },
+        "score": [
+          53,
+          45
+        ]
+      },
+      {
+        "round": 6,
+        "white": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "x": 4,
+            "y": 2
+          },
+          "skill": null
+        },
+        "black": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "x": 3,
+            "y": 2
+          },
+          "skill": null
+        },
+        "score": [
+          53,
+          45
+        ]
+      },
+      {
+        "round": 7,
+        "white": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "spear",
+            "x": 2,
+            "y": 1
+          },
+          "skill": null
+        },
+        "black": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "spear",
+            "x": 2,
+            "y": 0
+          },
+          "skill": null
+        },
+        "score": [
+          43,
+          51
+        ]
+      },
+      {
+        "round": 8,
+        "white": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "x": 1,
+            "y": 2
+          },
+          "skill": {
+            "skill": "guard",
+            "actorId": 9
+          }
+        },
+        "black": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "spear",
+            "x": 3,
+            "y": 3
+          },
+          "skill": {
+            "skill": "heal",
+            "actorId": 3,
+            "targetId": 11
+          }
+        },
+        "score": [
+          42,
+          37
+        ]
+      },
+      {
+        "round": 9,
+        "white": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "spear",
+            "x": 2,
+            "y": 2
+          },
+          "skill": null
+        },
+        "black": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "spear",
+            "x": 2,
+            "y": 1
+          },
+          "skill": {
+            "skill": "charge",
+            "actorId": 15
+          }
+        },
+        "score": [
+          40,
+          32
+        ]
+      },
+      {
+        "round": 10,
+        "white": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "x": 5,
+            "y": 3
+          },
+          "skill": null
+        },
+        "black": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "x": 3,
+            "y": 3
+          },
+          "skill": null
+        },
+        "score": [
+          37,
+          37
+        ]
+      },
+      {
+        "round": 11,
+        "white": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "general",
+            "x": 2,
+            "y": 3
+          },
+          "skill": null
+        },
+        "black": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "x": 2,
+            "y": 2
+          },
+          "skill": null
+        },
+        "score": [
+          37,
+          39
+        ]
+      },
+      {
+        "round": 12,
+        "white": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "x": 1,
+            "y": 3
+          },
+          "skill": null
+        },
+        "black": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "x": 1,
+            "y": 1
+          },
+          "skill": null
+        },
+        "score": [
+          42,
+          36
+        ]
+      },
+      {
+        "round": 13,
+        "white": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "spear",
+            "x": 3,
+            "y": 3
+          },
+          "skill": null
+        },
+        "black": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "spear",
+            "x": 2,
+            "y": 4
+          },
+          "skill": {
+            "skill": "guard",
+            "actorId": 22
+          }
+        },
+        "score": [
+          33,
+          35
+        ]
+      },
+      {
+        "round": 14,
+        "white": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "x": 3,
+            "y": 2
+          },
+          "skill": {
+            "skill": "guard",
+            "actorId": 16
+          }
+        },
+        "black": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "x": 1,
+            "y": 4
+          },
+          "skill": {
+            "skill": "guard",
+            "actorId": 22
+          }
+        },
+        "score": [
+          31,
+          33
+        ]
+      },
+      {
+        "round": 15,
+        "white": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "x": 4,
+            "y": 2
+          },
+          "skill": null
+        },
+        "black": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "x": 0,
+            "y": 4
+          },
+          "skill": null
+        },
+        "score": [
+          31,
+          33
+        ]
+      },
+      {
+        "round": 16,
+        "white": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "x": 4,
+            "y": 0
+          },
+          "skill": null
+        },
+        "black": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "x": 1,
+            "y": 2
+          },
+          "skill": null
+        },
+        "score": [
+          34,
+          30
+        ]
+      },
+      {
+        "round": 17,
+        "white": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "x": 2,
+            "y": 3
+          },
+          "skill": null
+        },
+        "black": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "x": 3,
+            "y": 4
+          },
+          "skill": null
+        },
+        "score": [
+          31,
+          35
+        ],
+        "branches": [
+          {
+            "move": {
+              "kind": "skip"
+            },
+            "ledger": [
+              [
+                "起始",
+                34,
+                30
+              ],
+              [
+                "連氣",
+                "0",
+                "+2"
+              ],
+              [
+                "擊殺",
+                "0",
+                "+3"
+              ],
+              [
+                "陣亡",
+                "−5",
+                "0"
+              ],
+              [
+                "最終",
+                29,
+                35
+              ]
+            ],
+            "outcomes": [
+              "B4 白方盾兵陣亡，白方 −5，黑方 +3",
+              "黑方 D5 連氣 +2"
+            ],
+            "score": [
+              29,
+              35
+            ]
+          },
+          {
+            "move": {
+              "kind": "deploy",
+              "unitType": "spear",
+              "x": 2,
+              "y": 3
+            },
+            "ledger": [
+              [
+                "起始",
+                34,
+                30
+              ],
+              [
+                "連氣",
+                "+2",
+                "+2"
+              ],
+              [
+                "擊殺",
+                "0",
+                "+3"
+              ],
+              [
+                "陣亡",
+                "−5",
+                "0"
+              ],
+              [
+                "最終",
+                31,
+                35
+              ]
+            ],
+            "outcomes": [
+              "B4 白方盾兵陣亡，白方 −5，黑方 +3",
+              "白方 C4 連氣 +2",
+              "黑方 D5 連氣 +2"
+            ],
+            "score": [
+              31,
+              35
+            ]
+          }
+        ]
+      },
+      {
+        "round": 18,
+        "white": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "x": 2,
+            "y": 5
+          },
+          "skill": {
+            "skill": "guard",
+            "actorId": 33,
+            "art": true
+          }
+        },
+        "black": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "spear",
+            "x": 1,
+            "y": 3
+          },
+          "skill": null
+        },
+        "score": [
+          30,
+          32
+        ]
+      },
+      {
+        "round": 19,
+        "white": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "x": 4,
+            "y": 4
+          },
+          "skill": null
+        },
+        "black": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "x": 2,
+            "y": 4
+          },
+          "skill": null
+        },
+        "score": [
+          30,
+          32
+        ]
+      },
+      {
+        "round": 20,
+        "white": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "spear",
+            "x": 3,
+            "y": 4
+          },
+          "skill": null
+        },
+        "black": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "x": 2,
+            "y": 3
+          },
+          "skill": {
+            "skill": "guard",
+            "actorId": 38
+          }
+        },
+        "score": [
+          27,
+          33
+        ]
+      },
+      {
+        "round": 21,
+        "white": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "x": 3,
+            "y": 3
+          },
+          "skill": null
+        },
+        "black": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "spear",
+            "x": 1,
+            "y": 5
+          },
+          "skill": null
+        },
+        "score": [
+          32,
+          30
+        ],
+        "branches": [
+          {
+            "move": {
+              "kind": "skip"
+            },
+            "ledger": [
+              [
+                "起始",
+                27,
+                33
+              ],
+              [
+                "連氣",
+                "0",
+                "+2"
+              ],
+              [
+                "擊殺",
+                "+3",
+                "0"
+              ],
+              [
+                "陣亡",
+                "0",
+                "−5"
+              ],
+              [
+                "最終",
+                30,
+                30
+              ]
+            ],
+            "outcomes": [
+              "C5 黑方盾兵陣亡，黑方 −5，白方 +3",
+              "黑方 B6 連氣 +2"
+            ],
+            "score": [
+              30,
+              30
+            ]
+          },
+          {
+            "move": {
+              "kind": "deploy",
+              "unitType": "spear",
+              "x": 3,
+              "y": 3
+            },
+            "ledger": [
+              [
+                "起始",
+                27,
+                33
+              ],
+              [
+                "連氣",
+                "+2",
+                "+2"
+              ],
+              [
+                "擊殺",
+                "+3",
+                "0"
+              ],
+              [
+                "陣亡",
+                "0",
+                "−5"
+              ],
+              [
+                "最終",
+                32,
+                30
+              ]
+            ],
+            "outcomes": [
+              "C5 黑方盾兵陣亡，黑方 −5，白方 +3",
+              "白方 D4 連氣 +2",
+              "黑方 B6 連氣 +2"
+            ],
+            "score": [
+              32,
+              30
+            ]
+          }
+        ]
+      },
+      {
+        "round": 22,
+        "white": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "spear",
+            "x": 1,
+            "y": 6
+          },
+          "skill": {
+            "skill": "guard",
+            "actorId": 36
+          }
+        },
+        "black": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "x": 2,
+            "y": 4
+          },
+          "skill": null
+        },
+        "score": [
+          31,
+          27
+        ]
+      },
+      {
+        "round": 23,
+        "white": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "x": 3,
+            "y": 5
+          },
+          "skill": null
+        },
+        "black": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "x": 2,
+            "y": 2
+          },
+          "skill": null
+        },
+        "score": [
+          31,
+          27
+        ]
+      },
+      {
+        "round": 24,
+        "white": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "x": 2,
+            "y": 4
+          },
+          "skill": null
+        },
+        "black": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "x": 3,
+            "y": 1
+          },
+          "skill": null
+        },
+        "score": [
+          36,
+          24
+        ]
+      }
+    ]
+  },
+  {
+    "plan": {
+      "stage": 3,
+      "type": "spear",
+      "at": "C3",
+      "limit": 24,
+      "seed": "wall-spear"
+    },
+    "rows": [
+      {
+        "round": 1,
+        "white": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "spear",
+            "x": 2,
+            "y": 2
+          },
+          "skill": null
+        },
+        "black": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "general",
+            "x": 2,
+            "y": 1
+          },
+          "skill": null
+        },
+        "score": [
+          50,
+          50
+        ]
+      },
+      {
+        "round": 2,
+        "white": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "spear",
+            "x": 1,
+            "y": 1
+          },
+          "skill": null
+        },
+        "black": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "x": 3,
+            "y": 2
+          },
+          "skill": null
+        },
+        "score": [
+          45,
+          53
+        ]
+      },
+      {
+        "round": 3,
+        "white": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "spear",
+            "x": 1,
+            "y": 2
+          },
+          "skill": null
+        },
+        "black": {
+          "move": {
+            "kind": "withdraw",
+            "unitId": 2
+          },
+          "skill": null
+        },
+        "score": [
+          45,
+          48
+        ]
+      },
+      {
+        "round": 4,
+        "white": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "spear",
+            "x": 2,
+            "y": 2
+          },
+          "skill": null
+        },
+        "black": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "x": 3,
+            "y": 1
+          },
+          "skill": null
+        },
+        "score": [
+          47,
+          50
+        ]
+      },
+      {
+        "round": 5,
+        "white": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "spear",
+            "x": 3,
+            "y": 3
+          },
+          "skill": null
+        },
+        "black": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "x": 2,
+            "y": 3
+          },
+          "skill": null
+        },
+        "score": [
+          47,
+          50
+        ]
+      },
+      {
+        "round": 6,
+        "white": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "spear",
+            "x": 1,
+            "y": 3
+          },
+          "skill": null
+        },
+        "black": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "x": 4,
+            "y": 3
+          },
+          "skill": {
+            "skill": "guard",
+            "actorId": 3
+          }
+        },
+        "score": [
+          42,
+          47
+        ]
+      },
+      {
+        "round": 7,
+        "white": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "spear",
+            "x": 2,
+            "y": 2
+          },
+          "skill": null
+        },
+        "black": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "spear",
+            "x": 4,
+            "y": 2
+          },
+          "skill": null
+        },
+        "score": [
+          47,
+          42
+        ]
+      },
+      {
+        "round": 8,
+        "white": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "spear",
+            "x": 2,
+            "y": 1
+          },
+          "skill": null
+        },
+        "black": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "x": 3,
+            "y": 2
+          },
+          "skill": null
+        },
+        "score": [
+          49,
+          44
+        ]
+      },
+      {
+        "round": 9,
+        "white": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "spear",
+            "x": 3,
+            "y": 0
+          },
+          "skill": null
+        },
+        "black": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "x": 2,
+            "y": 0
+          },
+          "skill": {
+            "skill": "guard",
+            "actorId": 14
+          }
+        },
+        "score": [
+          44,
+          43
+        ]
+      },
+      {
+        "round": 10,
+        "white": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "spear",
+            "x": 1,
+            "y": 0
+          },
+          "skill": null
+        },
+        "black": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "spear",
+            "x": 4,
+            "y": 0
+          },
+          "skill": {
+            "skill": "guard",
+            "actorId": 6
+          }
+        },
+        "score": [
+          39,
+          40
+        ]
+      },
+      {
+        "round": 11,
+        "white": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "spear",
+            "x": 2,
+            "y": 1
+          },
+          "skill": null
+        },
+        "black": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "spear",
+            "x": 4,
+            "y": 1
+          },
+          "skill": null
+        },
+        "score": [
+          44,
+          35
+        ]
+      },
+      {
+        "round": 12,
+        "white": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "spear",
+            "x": 2,
+            "y": 2
+          },
+          "skill": null
+        },
+        "black": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "x": 3,
+            "y": 1
+          },
+          "skill": null
+        },
+        "score": [
+          46,
+          37
+        ]
+      },
+      {
+        "round": 13,
+        "white": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "general",
+            "x": 3,
+            "y": 0
+          },
+          "skill": null
+        },
+        "black": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "spear",
+            "x": 2,
+            "y": 3
+          },
+          "skill": {
+            "skill": "guard",
+            "actorId": 22
+          }
+        },
+        "score": [
+          39,
+          34
+        ]
+      },
+      {
+        "round": 14,
+        "white": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "spear",
+            "x": 6,
+            "y": 0
+          },
+          "skill": null
+        },
+        "black": {
+          "move": {
+            "kind": "deploy",
+            "unitId": 2,
+            "unitType": "general",
+            "x": 5,
+            "y": 0
+          },
+          "skill": null
+        },
+        "score": [
+          33,
+          28
+        ]
+      },
+      {
+        "round": 15,
+        "white": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "spear",
+            "x": 2,
+            "y": 1
+          },
+          "skill": null
+        },
+        "black": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "spear",
+            "x": 5,
+            "y": 0
+          },
+          "skill": {
+            "skill": "guard",
+            "actorId": 22
+          }
+        },
+        "score": [
+          30,
+          29
+        ]
+      },
+      {
+        "round": 16,
+        "white": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "spear",
+            "x": 2,
+            "y": 3
+          },
+          "skill": null
+        },
+        "black": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "x": 2,
+            "y": 2
+          },
+          "skill": null
+        },
+        "score": [
+          33,
+          22
+        ]
+      },
+      {
+        "round": 17,
+        "white": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "spear",
+            "x": 2,
+            "y": 2
+          },
+          "skill": null
+        },
+        "black": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "x": 3,
+            "y": 3
+          },
+          "skill": null
+        },
+        "score": [
+          38,
+          19
+        ]
+      },
+      {
+        "round": 18,
+        "white": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "spear",
+            "x": 1,
+            "y": 4
+          },
+          "skill": null
+        },
+        "black": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "x": 2,
+            "y": 4
+          },
+          "skill": null
+        },
+        "score": [
+          35,
+          22
+        ]
+      },
+      {
+        "round": 19,
+        "white": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "spear",
+            "x": 0,
+            "y": 4
+          },
+          "skill": null
+        },
+        "black": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "spear",
+            "x": 1,
+            "y": 5
+          },
+          "skill": null
+        },
+        "score": [
+          30,
+          25
+        ]
+      },
+      {
+        "round": 20,
+        "white": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "x": 3,
+            "y": 1
+          },
+          "skill": {
+            "skill": "charge",
+            "actorId": 31
+          }
+        },
+        "black": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "spear",
+            "x": 3,
+            "y": 2
+          },
+          "skill": null
+        },
+        "score": [
+          28,
+          20
+        ]
+      },
+      {
+        "round": 21,
+        "white": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "spear",
+            "x": 0,
+            "y": 5
+          },
+          "skill": {
+            "skill": "guard",
+            "actorId": 38
+          }
+        },
+        "black": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "spear",
+            "x": 0,
+            "y": 6
+          },
+          "skill": null
+        },
+        "score": [
+          19,
+          23
+        ],
+        "branches": [
+          {
+            "move": {
+              "kind": "skip"
+            },
+            "ledger": [
+              [
+                "起始",
+                28,
+                20
+              ],
+              [
+                "技能",
+                "−4",
+                "0"
+              ],
+              [
+                "最終",
+                24,
+                20
+              ]
+            ],
+            "outcomes": [],
+            "score": [
+              24,
+              20
+            ]
+          },
+          {
+            "move": {
+              "kind": "deploy",
+              "unitType": "shield",
+              "x": 0,
+              "y": 5
+            },
+            "ledger": [
+              [
+                "起始",
+                28,
+                20
+              ],
+              [
+                "技能",
+                "−4",
+                "0"
+              ],
+              [
+                "連氣",
+                "+2",
+                "0"
+              ],
+              [
+                "最終",
+                26,
+                20
+              ]
+            ],
+            "outcomes": [
+              "白方 A6 連氣 +2"
+            ],
+            "score": [
+              26,
+              20
+            ]
+          }
+        ]
+      },
+      {
+        "round": 22,
+        "white": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "spear",
+            "x": 5,
+            "y": 1
+          },
+          "skill": null
+        },
+        "black": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "x": 0,
+            "y": 5
+          },
+          "skill": null
+        },
+        "score": [
+          17,
+          23
+        ]
+      },
+      {
+        "round": 23,
+        "white": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "spear",
+            "x": 5,
+            "y": 1
+          },
+          "skill": null
+        },
+        "black": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "x": 4,
+            "y": 1
+          },
+          "skill": null
+        },
+        "score": [
+          7,
+          31
+        ]
+      },
+      {
+        "round": 24,
+        "white": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "spear",
+            "x": 6,
+            "y": 0
+          },
+          "skill": {
+            "skill": "charge",
+            "actorId": 31
+          }
+        },
+        "black": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "x": 3,
+            "y": 2
+          },
+          "skill": null
+        },
+        "score": [
+          0,
+          34
+        ]
+      }
+    ]
+  },
+  {
+    "plan": {
+      "stage": 3,
+      "type": "general",
+      "at": "D3",
+      "limit": 24,
+      "seed": "wall-general"
+    },
+    "rows": [
+      {
+        "round": 1,
+        "white": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "general",
+            "x": 3,
+            "y": 2
+          },
+          "skill": null
+        },
+        "black": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "spear",
+            "x": 3,
+            "y": 1
+          },
+          "skill": null
+        },
+        "score": [
+          50,
+          50
+        ]
+      },
+      {
+        "round": 2,
+        "white": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "x": 2,
+            "y": 1
+          },
+          "skill": null
+        },
+        "black": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "general",
+            "x": 2,
+            "y": 2
+          },
+          "skill": {
+            "skill": "charge",
+            "actorId": 2
+          }
+        },
+        "score": [
+          53,
+          40
+        ]
+      },
+      {
+        "round": 3,
+        "white": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "spear",
+            "x": 2,
+            "y": 3
+          },
+          "skill": null
+        },
+        "black": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "x": 3,
+            "y": 1
+          },
+          "skill": null
+        },
+        "score": [
+          42,
+          48
+        ]
+      },
+      {
+        "round": 4,
+        "white": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "spear",
+            "x": 3,
+            "y": 2
+          },
+          "skill": null
+        },
+        "black": {
+          "move": {
+            "kind": "withdraw",
+            "unitId": 3
+          },
+          "skill": null
+        },
+        "score": [
+          42,
+          43
+        ]
+      },
+      {
+        "round": 5,
+        "white": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "x": 3,
+            "y": 3
+          },
+          "skill": null
+        },
+        "black": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "x": 4,
+            "y": 2
+          },
+          "skill": {
+            "skill": "guard",
+            "actorId": 6
+          }
+        },
+        "score": [
+          44,
+          39
+        ]
+      },
+      {
+        "round": 6,
+        "white": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "spear",
+            "x": 4,
+            "y": 3
+          },
+          "skill": null
+        },
+        "black": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "spear",
+            "x": 2,
+            "y": 0
+          },
+          "skill": null
+        },
+        "score": [
+          44,
+          37
+        ]
+      },
+      {
+        "round": 7,
+        "white": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "spear",
+            "x": 3,
+            "y": 0
+          },
+          "skill": null
+        },
+        "black": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "spear",
+            "x": 5,
+            "y": 3
+          },
+          "skill": null
+        },
+        "score": [
+          37,
+          38
+        ]
+      },
+      {
+        "round": 8,
+        "white": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "spear",
+            "x": 4,
+            "y": 1
+          },
+          "skill": null
+        },
+        "black": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "x": 3,
+            "y": 2
+          },
+          "skill": {
+            "skill": "charge",
+            "actorId": 13
+          }
+        },
+        "score": [
+          40,
+          33
+        ]
+      },
+      {
+        "round": 9,
+        "white": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "spear",
+            "x": 3,
+            "y": 1
+          },
+          "skill": null
+        },
+        "black": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "spear",
+            "x": 4,
+            "y": 3
+          },
+          "skill": null
+        },
+        "score": [
+          42,
+          35
+        ]
+      },
+      {
+        "round": 10,
+        "white": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "spear",
+            "x": 4,
+            "y": 4
+          },
+          "skill": null
+        },
+        "black": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "spear",
+            "x": 4,
+            "y": 2
+          },
+          "skill": null
+        },
+        "score": [
+          43,
+          28
+        ]
+      },
+      {
+        "round": 11,
+        "white": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "x": 3,
+            "y": 2
+          },
+          "skill": null
+        },
+        "black": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "x": 5,
+            "y": 4
+          },
+          "skill": null
+        },
+        "score": [
+          48,
+          25
+        ]
+      },
+      {
+        "round": 12,
+        "white": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "spear",
+            "x": 4,
+            "y": 3
+          },
+          "skill": null
+        },
+        "black": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "x": 4,
+            "y": 5
+          },
+          "skill": null
+        },
+        "score": [
+          45,
+          28
+        ]
+      },
+      {
+        "round": 13,
+        "white": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "x": 5,
+            "y": 2
+          },
+          "skill": null
+        },
+        "black": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "x": 4,
+            "y": 4
+          },
+          "skill": null
+        },
+        "score": [
+          43,
+          28
+        ]
+      },
+      {
+        "round": 14,
+        "white": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "spear",
+            "x": 2,
+            "y": 4
+          },
+          "skill": null
+        },
+        "black": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "x": 3,
+            "y": 4
+          },
+          "skill": null
+        },
+        "score": [
+          45,
+          30
+        ]
+      },
+      {
+        "round": 15,
+        "white": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "spear",
+            "x": 5,
+            "y": 3
+          },
+          "skill": null
+        },
+        "black": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "spear",
+            "x": 6,
+            "y": 3
+          },
+          "skill": null
+        },
+        "score": [
+          38,
+          31
+        ]
+      },
+      {
+        "round": 16,
+        "white": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "spear",
+            "x": 3,
+            "y": 4
+          },
+          "skill": null
+        },
+        "black": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "x": 6,
+            "y": 2
+          },
+          "skill": null
+        },
+        "score": [
+          40,
+          33
+        ]
+      },
+      {
+        "round": 17,
+        "white": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "x": 4,
+            "y": 3
+          },
+          "skill": null
+        },
+        "black": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "spear",
+            "x": 3,
+            "y": 5
+          },
+          "skill": null
+        },
+        "score": [
+          35,
+          38
+        ],
+        "branches": [
+          {
+            "move": {
+              "kind": "skip"
+            },
+            "ledger": [
+              [
+                "起始",
+                40,
+                33
+              ],
+              [
+                "連氣",
+                "0",
+                "+2"
+              ],
+              [
+                "擊殺",
+                "0",
+                "+3"
+              ],
+              [
+                "陣亡",
+                "−5",
+                "0"
+              ],
+              [
+                "最終",
+                35,
+                38
+              ]
+            ],
+            "outcomes": [
+              "D5 白方槍兵陣亡，白方 −5，黑方 +3",
+              "黑方 D6 連氣 +2"
+            ],
+            "score": [
+              35,
+              38
+            ]
+          },
+          {
+            "move": {
+              "kind": "deploy",
+              "unitType": "spear",
+              "x": 4,
+              "y": 3
+            },
+            "ledger": [
+              [
+                "起始",
+                40,
+                33
+              ],
+              [
+                "連氣",
+                "0",
+                "+2"
+              ],
+              [
+                "擊殺",
+                "+3",
+                "+3"
+              ],
+              [
+                "陣亡",
+                "−5",
+                "−5"
+              ],
+              [
+                "最終",
+                38,
+                33
+              ]
+            ],
+            "outcomes": [
+              "E5 黑方盾兵陣亡，黑方 −5，白方 +3",
+              "D5 白方槍兵陣亡，白方 −5，黑方 +3",
+              "黑方 D6 連氣 +2"
+            ],
+            "score": [
+              38,
+              33
+            ]
+          }
+        ]
+      },
+      {
+        "round": 18,
+        "white": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "x": 3,
+            "y": 4
+          },
+          "skill": null
+        },
+        "black": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "spear",
+            "x": 5,
+            "y": 3
+          },
+          "skill": {
+            "skill": "guard",
+            "actorId": 25
+          }
+        },
+        "score": [
+          37,
+          36
+        ],
+        "branches": [
+          {
+            "move": {
+              "kind": "skip"
+            },
+            "ledger": [
+              [
+                "起始",
+                35,
+                38
+              ],
+              [
+                "技能",
+                "0",
+                "−4"
+              ],
+              [
+                "連氣",
+                "0",
+                "+2"
+              ],
+              [
+                "最終",
+                35,
+                36
+              ]
+            ],
+            "outcomes": [
+              "黑方 F4 連氣 +2"
+            ],
+            "score": [
+              35,
+              36
+            ]
+          },
+          {
+            "move": {
+              "kind": "deploy",
+              "unitType": "spear",
+              "x": 3,
+              "y": 4
+            },
+            "ledger": [
+              [
+                "起始",
+                35,
+                38
+              ],
+              [
+                "技能",
+                "0",
+                "−4"
+              ],
+              [
+                "連氣",
+                "0",
+                "+2"
+              ],
+              [
+                "擊殺",
+                "0",
+                "+3"
+              ],
+              [
+                "陣亡",
+                "−5",
+                "0"
+              ],
+              [
+                "最終",
+                30,
+                39
+              ]
+            ],
+            "outcomes": [
+              "D5 白方槍兵陣亡，白方 −5，黑方 +3",
+              "黑方 F4 連氣 +2"
+            ],
+            "score": [
+              30,
+              39
+            ]
+          }
+        ]
+      },
+      {
+        "round": 19,
+        "white": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "x": 2,
+            "y": 5
+          },
+          "skill": {
+            "skill": "guard",
+            "actorId": 24
+          }
+        },
+        "black": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "spear",
+            "x": 1,
+            "y": 5
+          },
+          "skill": {
+            "skill": "guard",
+            "actorId": 25
+          }
+        },
+        "score": [
+          35,
+          32
+        ]
+      },
+      {
+        "round": 20,
+        "white": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "spear",
+            "x": 1,
+            "y": 4
+          },
+          "skill": {
+            "skill": "guard",
+            "actorId": 32
+          }
+        },
+        "black": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "x": 6,
+            "y": 1
+          },
+          "skill": {
+            "skill": "charge",
+            "actorId": 33
+          }
+        },
+        "score": [
+          30,
+          18
+        ]
+      },
+      {
+        "round": 21,
+        "white": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "x": 4,
+            "y": 4
+          },
+          "skill": null
+        },
+        "black": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "x": 5,
+            "y": 3
+          },
+          "skill": null
+        },
+        "score": [
+          25,
+          23
+        ]
+      },
+      {
+        "round": 22,
+        "white": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "spear",
+            "x": 3,
+            "y": 3
+          },
+          "skill": {
+            "skill": "guard",
+            "actorId": 40
+          }
+        },
+        "black": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "spear",
+            "x": 4,
+            "y": 3
+          },
+          "skill": null
+        },
+        "score": [
+          26,
+          21
+        ]
+      },
+      {
+        "round": 23,
+        "white": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "spear",
+            "x": 4,
+            "y": 3
+          },
+          "skill": null
+        },
+        "black": {
+          "move": {
+            "kind": "deploy",
+            "unitId": 3,
+            "unitType": "general",
+            "x": 5,
+            "y": 5
+          },
+          "skill": null
+        },
+        "score": [
+          23,
+          26
+        ],
+        "branches": [
+          {
+            "move": {
+              "kind": "skip"
+            },
+            "ledger": [
+              [
+                "起始",
+                26,
+                21
+              ],
+              [
+                "連氣",
+                "0",
+                "+2"
+              ],
+              [
+                "擊殺",
+                "0",
+                "+3"
+              ],
+              [
+                "陣亡",
+                "−5",
+                "0"
+              ],
+              [
+                "最終",
+                21,
+                26
+              ]
+            ],
+            "outcomes": [
+              "E5 白方盾兵陣亡，白方 −5，黑方 +3",
+              "黑方 F6 連氣 +2"
+            ],
+            "score": [
+              21,
+              26
+            ]
+          },
+          {
+            "move": {
+              "kind": "deploy",
+              "unitType": "shield",
+              "x": 4,
+              "y": 3
+            },
+            "ledger": [
+              [
+                "起始",
+                26,
+                21
+              ],
+              [
+                "連氣",
+                "+2",
+                "+2"
+              ],
+              [
+                "擊殺",
+                "0",
+                "+3"
+              ],
+              [
+                "陣亡",
+                "−5",
+                "0"
+              ],
+              [
+                "最終",
+                23,
+                26
+              ]
+            ],
+            "outcomes": [
+              "E5 白方盾兵陣亡，白方 −5，黑方 +3",
+              "白方 E4 連氣 +2",
+              "黑方 F6 連氣 +2"
+            ],
+            "score": [
+              23,
+              26
+            ]
+          }
+        ]
+      },
+      {
+        "round": 24,
+        "white": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "x": 6,
+            "y": 5
+          },
+          "skill": null
+        },
+        "black": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "spear",
+            "x": 4,
+            "y": 4
+          },
+          "skill": null
+        },
+        "score": [
+          26,
+          17
+        ],
+        "branches": [
+          {
+            "move": {
+              "kind": "skip"
+            },
+            "ledger": [
+              [
+                "起始",
+                23,
+                26
+              ],
+              [
+                "連氣",
+                "0",
+                "+2"
+              ],
+              [
+                "擊殺",
+                "0",
+                "+3"
+              ],
+              [
+                "陣亡",
+                "−5",
+                "0"
+              ],
+              [
+                "最終",
+                18,
+                31
+              ]
+            ],
+            "outcomes": [
+              "E4 白方槍兵陣亡，白方 −5，黑方 +3",
+              "黑方 E5 連氣 +2"
+            ],
+            "score": [
+              18,
+              31
+            ]
+          },
+          {
+            "move": {
+              "kind": "deploy",
+              "unitType": "spear",
+              "x": 6,
+              "y": 5
+            },
+            "ledger": [
+              [
+                "起始",
+                23,
+                26
+              ],
+              [
+                "連氣",
+                "0",
+                "+2"
+              ],
+              [
+                "擊殺",
+                "+8",
+                "+3"
+              ],
+              [
+                "陣亡",
+                "−5",
+                "−14"
+              ],
+              [
+                "最終",
+                26,
+                17
+              ]
+            ],
+            "outcomes": [
+              "F6 黑方將軍陣亡，黑方 −14，白方 +8",
+              "E4 白方槍兵陣亡，白方 −5，黑方 +3",
+              "黑方 E5 連氣 +2"
+            ],
+            "score": [
+              26,
+              17
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]

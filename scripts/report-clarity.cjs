@@ -27,7 +27,9 @@ const one=require(file);
 fs.unlinkSync(file);fs.rmdirSync(tmp);
 const result={};
 for(const [name,{plan,games}] of Object.entries(data)){
- assert.equal(plan.hash,hash);
+ // The archive was produced by v0.1.21. Replay its unchanged scores and
+ // outcomes on today's engine, while checking fresh runs against today's source.
+ assert.equal(plan.hash,root?hash:'1b8bcbe2b27163ec270fa821888eac5a9b905c115b58c5681e4ea8f2bd944d40');
  assert.equal(games.length,{gate:80,novice:120,formation:160}[name]);
  const totals=result[name]={};
  for(const game of games){
