@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>兩軍辨識快測｜方寸兵略</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;color:#fff3d7;background:#0f201f;font:16px/1.55 system-ui,sans-serif}
+  main{max-width:410px;margin:auto;padding:clamp(10px,4vh,38px) 14px;text-align:center}
+  h1{font:700 24px/1.4 serif;letter-spacing:.12em;margin:0}
+  h2{font-size:18px;margin:8px auto}
+  p{color:#d8e2de;margin:12px auto}
+  .brand,small,a{color:#f4cf8a}
+  .brand{display:block;font-size:13px;letter-spacing:.2em;margin-bottom:4px}
+  a{display:inline-block;margin-top:18px;padding:6px 0}
+  button{border:1px solid #eed499;background:#f6d292;color:#1a2020;font:700 17px system-ui;padding:12px 8px;border-radius:6px;cursor:pointer;min-height:48px;touch-action:manipulation}
+  button:focus-visible,a:focus-visible{outline:3px solid #70e9e1;outline-offset:3px}
+  button:disabled{opacity:.55;cursor:default}
+  .choices{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px auto}
+  #old,#black{background:#10151a;color:#fff}
+  #white{color:#121b22;background:#fffdfa}
+  img{display:block;width:100%}
+  #stage{position:relative;margin:0 auto;width:min(100%,323px);aspect-ratio:1;background:#1a302e}
+  #stage img{height:100%}
+  #mark{position:absolute;width:13.91%;height:13.91%;outline:3px solid #f9277d;box-shadow:0 0 0 5px #fff;pointer-events:none}
+  #stage.covered>*{visibility:hidden}
+  #stage.covered:after{content:"＋";position:absolute;inset:0;display:grid;place-items:center;color:#ffe0b1;font-size:26px}
+  #running .choices{width:min(100%,323px)}
+  #caption{font-weight:bold;color:white;margin:8px auto}
+  #start img{max-width:323px;margin:14px auto;border-radius:5px}
+  #answers{padding:0;list-style:none;text-align:left;font-size:14px;font-variant-numeric:tabular-nums}
+  li{padding-block:5px;border-bottom:1px solid #36514a}
+  li.miss{color:#ffc094}
+  @media(max-height:540px){
+    main{padding:7px 10px}
+    main:has(#running:not([hidden])){max-width:650px}
+    #running:not([hidden]){display:grid;grid-template-columns:min(50vw,88dvh) 1fr;align-items:center;gap:12px}
+    #stage{grid-row:1/4}
+    main:has(#running:not([hidden])) header{display:none}
+  }
+</style>
+<main>
+<header><span class="brand">方寸兵略</span><h1>兩軍辨識快測</h1></header>
+<section id="start">
+  <p>找出粉紅框裡的棋屬於哪一方。<br>每題 2 秒，共 20 題，最後一起看答案。</p>
+  <img src="new-21.png" alt="第 21 輪交鋒前的黑白混戰">
+  <p>新版白甲配圓牌，黑甲配切角牌。<br>可點按鈕，或按 ← 選白、→ 選黑。</p>
+  <div class="choices"><button id="old" disabled>舊版 0.1.23</button><button id="new" disabled>新版 0.1.24</button></div>
+  <small id="note">正在載入棋盤…</small>
+</section>
+<section id="running" hidden>
+  <p id="caption" aria-live="polite"></p>
+  <div id="stage" class="covered"><img id="pic" alt=""><span id="mark"></span></div>
+  <div class="choices"><button id="white">← 白方</button><button id="black">黑方 →</button></div>
+  <small id="version"></small>
+</section>
+<section id="result" hidden>
+  <h2 id="score" tabindex="-1"></h2>
+  <p id="stats"></p>
+  <button id="again">再測一次</button>
+  <ul id="answers"></ul>
+</section>
+<a id="play" href="../../?v=0.1.24">回到《方寸兵略》</a>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+// Each board is an unscaled 375px-viewport capture. White targets, then black.
+const positions=[[4,'D1 C3','C1 C2'],[6,'D2','D1'],[8,'B2','B1'],
+  [12,'B4 A3','B3 B5'],[20,'A5 B4','A4 B3'],[21,'C5 C4','C6 C3']];
+const tasks=positions.flatMap(([round,...teams])=>teams.flatMap((s,i)=>
+  s.split(' ').map(coord=>({round,coord,side:i?'黑':'白'}))));
+const images=new Map();
+let version,deck,answers,timer,started;
+function home(){
+  clearTimeout(timer);started=null;
+  $('running').hidden=$('result').hidden=true;
+  $('start').hidden=$('play').hidden=false;
+}
+function start(v){
+  version=v;answers=[];deck=tasks.slice();
+  for(let i=deck.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [deck[i],deck[j]]=[deck[j],deck[i]];
+  }
+  $('version').textContent=(v==='new'?'v0.1.24':'v0.1.23')+'　每題 2 秒';
+  $('start').hidden=$('play').hidden=true;
+  $('running').hidden=false;
+  next();
+}
+function next(){
+  $('stage').className='covered';
+  $('white').disabled=$('black').disabled=true;
+  if(answers.length===deck.length)return finish();
+  const {round,coord}=deck[answers.length];
+  $('caption').textContent='第 '+(answers.length+1)+' 題／20';
+  $('mark').style.left=(4+(coord.charCodeAt(0)-65)*45)*100/323+'%';
+  $('mark').style.top=(4+(Number(coord[1])-1)*45)*100/323+'%';
+  $('pic').src=images.get(version+'-'+round).src;
+  timer=setTimeout(()=>{
+    $('caption').textContent+='　'+coord+' 是哪一方？';
+    $('stage').className='';
+    $('white').disabled=$('black').disabled=false;
+    started=performance.now();
+    timer=setTimeout(()=>pick(null),2000);
+  },450);
+}
+function pick(choice){
+  if(started==null)return;
+  clearTimeout(timer);
+  const elapsed=performance.now()-started;
+  started=null;
+  const q=deck[answers.length];
+  if(elapsed>2000)choice=null;
+  answers.push({...q,choice,elapsed:Math.round(elapsed),ok:q.side===choice});
+  next();
+}
+function finish(){
+  $('running').hidden=true;
+  $('result').hidden=$('play').hidden=false;
+  const correct=answers.filter(a=>a.ok).length;
+  $('score').textContent=(version==='new'?'新版':'舊版')+'　答對 '+correct+'／20';
+  $('stats').textContent='逾時 '+answers.filter(a=>!a.choice).length+' 題。'+(correct>=19?'已達本次辨識目標。':'本次辨識目標為 19 題。');
+  $('answers').replaceChildren(...answers.map(q=>{
+    const row=document.createElement('li');
+    row.className=q.ok?'':'miss';
+    row.textContent=(q.ok?'✓':'✗')+' 第 '+q.round+' 輪 '+q.coord+'　'+q.side+'方　'+(q.choice?'答'+q.choice+'方 · '+q.elapsed+' ms':'逾時');
+    return row;
+  }));
+  $('score').focus();
+}
+$('new').onclick=()=>start('new');$('old').onclick=()=>start('old');
+$('white').onclick=()=>pick('白');$('black').onclick=()=>pick('黑');
+$('again').onclick=home;
+document.addEventListener('keydown',e=>{
+  if(started==null||e.repeat||!['ArrowLeft','ArrowRight'].includes(e.key))return;
+  e.preventDefault();pick(e.key==='ArrowLeft'?'白':'黑');
+});
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden&&!$('running').hidden){home();$('note').textContent='測試已中止。請保持分頁可見後重測。';}
+});
+for(const [r] of positions)for(const v of ['old','new']){
+  const image=new Image();image.src=v+'-'+r+'.png';images.set(v+'-'+r,image);
+}
+Promise.all([...images.values()].map(im=>im.decode())).then(()=>{
+  $('new').disabled=$('old').disabled=false;
+  $('note').textContent='取自同一局的六張盤面，題序隨機。成績只在這一頁顯示。';
+}).catch(()=>{$('note').textContent='載入失敗，請重新整理再試。';});
+</script>
+</html>

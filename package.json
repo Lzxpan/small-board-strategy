@@ -1,6 +1,6 @@
 {
   "name": "small-board-strategy",
-  "version": "0.1.23",
+  "version": "0.1.24",
   "private": true,
   "scripts": {
     "test": "node --test test/*.test.cjs test/*.test.mjs",
@@ -58,6 +58,8 @@
     "compare:ai-depth": "node scripts/compare-ai-depth-minimax.cjs",
     "playtest:ai-depth": "node scripts/play-ai-depth-browser.cjs",
     "replay:ai-depth": "node scripts/replay-ai-depth.cjs",
+    "test:factions-network": "node scripts/check-factions-network.cjs",
+    "test:factions": "node scripts/check-factions-browser.cjs",
     "test:warriors": "node scripts/check-warriors-browser.cjs"
   },
   "devDependencies": {

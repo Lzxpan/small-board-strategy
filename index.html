@@ -6,11 +6,11 @@
 <meta name="theme-color" content="#111816">
 <title>方寸兵略</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css?v=0.1.23">
-<link rel="stylesheet" href="dice-view.css?v=0.1.23">
-<link rel="stylesheet" href="battle-view.css?v=0.1.23">
-<link rel="stylesheet" href="jianghu.css?v=0.1.23">
-<link rel="stylesheet" href="chronicle.css?v=0.1.23">
+<link rel="stylesheet" href="style.css?v=0.1.24">
+<link rel="stylesheet" href="dice-view.css?v=0.1.24">
+<link rel="stylesheet" href="battle-view.css?v=0.1.24">
+<link rel="stylesheet" href="jianghu.css?v=0.1.24">
+<link rel="stylesheet" href="chronicle.css?v=0.1.24">
 </head>
 <body>
 <svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden" xmlns="http://www.w3.org/2000/svg">
@@ -34,7 +34,7 @@
     <button data-route="library"><svg><use href="#ic-scroll"/></svg><span>藏經閣</span></button>
    </nav>
    <p id="homeRank"></p><p id="saveStatus" role="alert"></p>
- </div><small class="home-version">v0.1.23</small>
+ </div><small class="home-version">v0.1.24</small>
 </section>
 <dialog id="journey" class="paper" aria-labelledby="journeyTitle">
   <div class="sheet-head"><h2 id="journeyTitle"></h2><button data-close="journey" aria-label="返回主選單">×</button></div>
@@ -69,7 +69,7 @@
 </header>
 <main>
   <div id="fieldStatus" class="field-status" role="status" aria-label="輪次、行動與士氣" hidden>
-    <span id="fieldRound"></span><strong id="fieldAction"></strong>
+    <span id="fieldSeat" class="seat-chip"></span><span id="fieldRound"></span><strong id="fieldAction"></strong>
     <span id="fieldWhite"></span><span id="fieldBlack"></span>
   </div>
   <section class="match-head"><div><p class="eyebrow" id="phaseLabel">第 1 輪・你的回合</p><h2 id="turnTitle">白方先行</h2></div><div class="round-pill"><span>ROUND</span><b id="roundNum">01</b><i>/ 24</i></div></section>
@@ -80,14 +80,14 @@
     <article class="player-card black-card"><div class="player-top"><div class="player-name"><span class="player-dot">黑</span><div><b>黑方</b><small id="blackStatus">本輪後手</small></div></div><b class="morale" id="blackMorale">50 <small>士氣</small></b></div><div class="meter"><i id="blackMeter"></i></div><small id="blackLedger" class="morale-inline"></small><p class="score-note" id="blackNote">將軍 Lv.1 尚未部署</p></article>
   </section>
   <p id="difficultyHelp" class="difficulty-help"></p><p id="roundTransition" class="round-transition" hidden></p><section class="game-layout">
-    <div class="board-panel"><div class="board-caption"><button id="leaveMatch" class="text-button" hidden>離開本局／回大廳</button><span>戰場 <small>7 × 7</small></span><button id="restartSolo" class="text-button">重新開始</button><button id="battleMenu" class="text-button" data-battle-tab="history">戰報／更多</button></div><p id="boardTask" class="board-task" role="status">選兵種，再點空位預覽；確認前不會落子。</p><p id="placementFeedback" class="placement-feedback" role="status" aria-live="polite" aria-atomic="true" hidden></p><div id="board" class="board" role="grid" aria-label="7乘7棋盤"></div><div class="board-legend">虛線＝預覽　施＝施放者　救＝救援目標　新＝本輪新棋；青框＝預估對象，虛框＝攻擊來源</div><div class="board-foot"><span>連氣 <b>四方向相連</b></span><span>本輪先手 <b id="firstPlayer">白方</b></span></div></div>
+    <div class="board-panel"><div class="board-caption"><button id="leaveMatch" class="text-button" hidden>離開本局／回大廳</button><span id="boardSeat" class="seat-chip">戰場 7 × 7</span><button id="restartSolo" class="text-button">重新開始</button><button id="battleMenu" class="text-button" data-battle-tab="history">戰報／更多</button></div><p id="boardTask" class="board-task" role="status">選兵種，再點空位預覽；確認前不會落子。</p><p id="inspectionSummary" role="status" aria-atomic="true" hidden></p><p id="placementFeedback" class="placement-feedback" role="status" aria-live="polite" aria-atomic="true" hidden></p><div id="board" class="board" role="grid" aria-label="7乘7棋盤"></div><div class="board-legend">白甲圓牌・黑甲切角牌　點棋查看敵我　金框＝對手最近落子<br>虛線＝預覽　新＝本輪新棋　施＝施放者　救＝救援目標　青框＝預估對象</div><div class="board-foot"><span>連氣 <b>四方向相連</b></span><span>本輪先手 <b id="firstPlayer">白方</b></span></div></div>
     <aside class="side-panel">
       <section class="action-box"><div class="section-title"><div><p class="eyebrow">本輪行動</p><h3 id="actionTitle">佈陣與暗選技能</h3></div><span id="actorBadge" class="actor-badge">白方</span></div><div id="actionContent"></div><div id="turnDock" class="confirm-row"><div><section id="battlePreview" class="battle-preview" aria-label="戰鬥預覽" aria-live="polite"></section><button id="inspectTurn" class="risk-toggle" data-battle-tab="preview" aria-haspopup="dialog"><span id="compactRisk">本手明細</span><span aria-hidden="true"> ›</span></button><b id="turnSummary">請先完成佈陣</b><small id="confirmReason">選兵種，再點空位。</small><small id="moraleWarning" class="morale-warning" hidden></small></div><button id="confirmTurn" class="primary-button" aria-describedby="confirmReason" disabled>確認本手</button></div></section>
     </aside>
   </section>
 
 </main>
-<footer>方寸棋盤，兩軍交鋒 <span>對戰電腦 · 網路雙人 · <b id="appVersion">v0.1.23</b> · <b id="variantLabel">A-fix-D5</b></span></footer>
+<footer>方寸棋盤，兩軍交鋒 <span>對戰電腦 · 網路雙人 · <b id="appVersion">v0.1.24</b> · <b id="variantLabel">A-fix-D5</b></span></footer>
 </div>
 
 <dialog id="battleDrawer" aria-labelledby="battleDrawerTitle">
@@ -101,7 +101,10 @@
   </details>
 </section>
   <section data-battle-pane="guide" hidden>
-    <img class="warrior-art" src="assets/warriors/roster.webp" loading="lazy" alt="羽冠虎將、熊貓盾兵、赤狐槍兵">
+    <div class="faction-guide" aria-label="辨識兩軍">
+      <div class="white"><b>白方・白甲圓牌</b><img src="assets/warriors/white-general-idle.webp" loading="lazy" alt="白方虎將"><img src="assets/warriors/white-shield-idle.webp" loading="lazy" alt="白方熊貓盾兵"><img src="assets/warriors/white-spear-idle.webp" loading="lazy" alt="白方赤狐槍兵"></div>
+      <div class="black"><b>黑方・黑甲切角牌</b><img src="assets/warriors/black-general-idle.webp" loading="lazy" alt="黑方虎將"><img src="assets/warriors/black-shield-idle.webp" loading="lazy" alt="黑方熊貓盾兵"><img src="assets/warriors/black-spear-idle.webp" loading="lazy" alt="黑方赤狐槍兵"></div>
+    </div>
     <div id="currentForces"></div>  <section class="unit-strip"><div class="unit-intro"><p class="eyebrow">FIELD GUIDE</p><h3>三兵種</h3></div><div class="unit-card"><span class="unit-token token-general">將</span><div><b>虎將軍</b><small>ATK 5 · DEF 2 · HP 16</small></div></div><div class="unit-card"><span class="unit-token token-shield">盾</span><div><b>熊貓盾兵</b><small>ATK 3 · DEF 3 · HP 14</small></div></div><div class="unit-card"><span class="unit-token token-spear">槍</span><div><b>赤狐槍兵</b><small>ATK 6 · DEF 1 · HP 10</small></div></div></section><button class="secondary-button" id="drawerRules">完整規則</button><p>虛線＝佈陣預覽，施＝施放者，救＝救援目標，新＝本輪新棋；青框＝預估對象，虛框＝攻擊來源。</p></section>
   <section data-battle-pane="connection" hidden><p>診斷不含私密技能；當前連線狀態仍顯示在戰場。</p><pre id="connectionDiagnostics"></pre><button id="copyDiagnostics" class="secondary-button">複製診斷</button></section>
 </dialog>
@@ -136,21 +139,21 @@
 <dialog id="result" aria-labelledby="resultTitle"><p class="eyebrow">MATCH RESULT</p><h2 id="resultTitle">對局結束</h2><p id="resultText"></p><div id="stageRewards" hidden></div><div id="resultTurningPoints" class="turning-points"></div><label id="nextAiDifficultyLabel" class="difficulty-picker">下一局難度<select id="nextAiDifficulty" aria-label="下一局電腦難度"></select></label><button class="primary-button" id="nextStage" hidden>前往下一關</button><button id="resultRestart" class="primary-button">再與電腦對戰</button><button class="secondary-button" data-home>回主選單</button><button id="resultLobby" class="secondary-button">回網路大廳</button><button id="resultChat" class="secondary-button" data-open-chat hidden>聊天</button><button id="resultInspect" class="secondary-button">檢視末盤與戰報</button></dialog>
 <dialog id="openingDialog" aria-labelledby="openingTitle"><p class="eyebrow">OPENING ORDER</p><h2 id="openingTitle">決定誰先佈陣</h2><p>先手拿白棋；後手拿黑棋。兩方選擇相同時，由雙方隨機值共同抽籤。每輪傷害仍同時結算。</p><div class="online-actions"><button class="secondary-button" data-order-preference="first" aria-pressed="true">我要先手</button><button class="secondary-button" data-order-preference="second" aria-pressed="false">我要後手</button></div><p id="openingStatus" role="status">等待對手連線。</p><div class="online-actions"><button id="openingConfirm" class="primary-button">確認選序</button><button id="openingChat" class="secondary-button" data-open-chat>聊天</button><button class="text-button" id="leaveOpening">離開／回大廳</button></div></dialog>
 <dialog id="chatDialog" aria-labelledby="chatTitle"><div class="chat-heading"><h2 id="chatTitle">與對手聊天</h2><button id="closeChat" class="secondary-button">關閉聊天</button></div><p>只傳給本局對手，不會自動分享暗選技能。每則最多300字。</p><ol id="chatMessages" aria-label="本局聊天紀錄" role="log" aria-live="polite"></ol><form id="chatForm"><label for="chatInput">訊息</label><textarea id="chatInput" rows="2" maxlength="600" placeholder="可先溝通誰先手，或討論下一局想換的打法。"></textarea><button id="chatSend" class="primary-button" type="submit">送出訊息</button><p id="chatStatus" role="status"></p></form></dialog>
-<script src="rules.js?v=0.1.23"></script>
-<script src="campaign.js?v=0.1.23"></script>
-<script src="chronicle.js?v=0.1.23"></script>
-<script src="chronicle-ui.js?v=0.1.23"></script>
-<script src="music.js?v=0.1.23"></script>
-<script src="sound.js?v=0.1.23"></script>
-<script src="journey-ui.js?v=0.1.23"></script>
-<script src="online-config.js?v=0.1.23"></script>
-<script src="dice-view.js?v=0.1.23"></script>
-<script src="battle-view.js?v=0.1.23"></script>
-<script src="weather-flow.js?v=0.1.23"></script>
-<script src="match-ui.js?v=0.1.23"></script>
-<script src="decision-ui.js?v=0.1.23"></script>
-<script src="ai-ui.js?v=0.1.23"></script>
-<script src="presentation-flow.js?v=0.1.23"></script>
-<script src="game.js?v=0.1.23"></script>
+<script src="rules.js?v=0.1.24"></script>
+<script src="campaign.js?v=0.1.24"></script>
+<script src="chronicle.js?v=0.1.24"></script>
+<script src="chronicle-ui.js?v=0.1.24"></script>
+<script src="music.js?v=0.1.24"></script>
+<script src="sound.js?v=0.1.24"></script>
+<script src="journey-ui.js?v=0.1.24"></script>
+<script src="online-config.js?v=0.1.24"></script>
+<script src="dice-view.js?v=0.1.24"></script>
+<script src="battle-view.js?v=0.1.24"></script>
+<script src="weather-flow.js?v=0.1.24"></script>
+<script src="match-ui.js?v=0.1.24"></script>
+<script src="decision-ui.js?v=0.1.24"></script>
+<script src="ai-ui.js?v=0.1.24"></script>
+<script src="presentation-flow.js?v=0.1.24"></script>
+<script src="game.js?v=0.1.24"></script>
 </body>
 </html>

@@ -24,15 +24,18 @@
   }
   function remember(key){if(shown.includes(key))return;shown.push(key);shown=shown.slice(-128);try{global.sessionStorage.setItem(storageKey,JSON.stringify(shown));}catch{}}
   function threeD(){return!!global.CSS?.supports?.('transform-style','preserve-3d')&&!!global.CSS?.supports?.('perspective','500px');}
-  // Start fetching each atlas just once on entry. While decoding or if
-  // that request fails the smaller on-board model is also the battle pose.
+  // Warm only the armies on the board. The matching lightweight portrait
+  // stays visible until its own atlas is ready, including on a slow network.
   const atlases=new Map();
-  function warmUp(){
-    if(atlases.size || !global.Image)return;
-    for(const type of Object.keys(glyphs)){
+  const atlasKey=row=>row.owner+'-'+row.type;
+  function warmUp(rows){
+    if(!global.Image)return;
+    for(const row of rows || []){
+      const key=atlasKey(row);
+      if(atlases.has(key) || !names[row.owner] || !glyphs[row.type])continue;
       const img=new Image();
-      img.src='assets/warriors/'+type+'.webp';
-      atlases.set(type,img);
+      img.src='assets/warriors/'+key+'.webp';
+      atlases.set(key,img);
     }
   }
   function modeFor(data){return data.flat||preference==='static'||motion?.matches||!threeD()||global.navigator?.deviceMemory<=2?'2d':'3d';}
@@ -145,7 +148,7 @@
     const cast=1-Math.abs(2*ramp(t,.055,.24)-1);
     for(const unit of s.cards.values()){
       const {row,stone,model,strike,skill}=unit;
-      if(!unit.ready && atlases.get(row.type)?.naturalWidth){
+      if(!unit.ready && atlases.get(atlasKey(row))?.naturalWidth){
         unit.ready=true;
         model.classList.add('has-poses');
       }
@@ -187,7 +190,11 @@
       const p=spots.get(row.id),card=el(doc,'div',`fc-battle-unit fc-battle-${row.owner}`);card.dataset.unitId=row.id;card.dataset.coord=row.coord;card.dataset.type=row.type;
       card.style.left=p.x*100/cols+'%';
       card.style.top=p.y*100/height+'%';
-      const heading=el(doc,'div','fc-battle-unit-heading'),loc=el(doc,'b','fc-battle-location',row.coord),hp=el(doc,'span','fc-battle-hp');heading.append(loc,el(doc,'span','fc-battle-role',names[row.owner][0]+glyphs[row.type]),hp);
+      const heading=el(doc,'div','fc-battle-unit-heading');
+      const loc=el(doc,'b','fc-battle-location',row.coord),hp=el(doc,'span','fc-battle-hp');
+      const role=el(doc,'span','fc-battle-role',names[row.owner][0]);
+      role.append(el(doc,'span','fc-battle-glyph',glyphs[row.type]));
+      heading.append(loc,role,hp);
       const meter=el(doc,'span','fc-battle-meter');meter.setAttribute('aria-hidden','true');meter.append(el(doc,'i',''));
       const stone=el(doc,'span','fc-battle-piece '+row.owner),model=el(doc,'span','fc-warrior');
       const effects=el(doc,'span','fc-battle-effects');
@@ -273,7 +280,7 @@
     s.skillText.textContent=s.skillLines.map(k=>phase==='prepare'||phase==='heal'?k.start:k.final).join('　·　');
     for(const {node,label,final} of s.totals)
       node.textContent=label+(phase==='accounts'?' → '+final:'');
-    if(mode==='3d')warmUp();
+    if(mode==='3d')warmUp(s.participants);
     if(mode==='2d')for(const u of s.cards.values()){
       u.stone.style.transform='';u.model.style.backgroundPosition='';u.frame=null;
     }
@@ -293,7 +300,7 @@
     const elapsed=now-s.clockStart,next=s.mode==='2d'?'accounts':phaseAt(elapsed,s.duration);if(next!==s.phase){s.phase=next;update(s);}if(elapsed>=s.duration){finish(s);return;}pose(s,elapsed/s.duration);s.raf=global.requestAnimationFrame(t=>frame(s,t));}
   function render(board,data={}){
     if(!board?.ownerDocument)return{played:false};const s=states.get(board)||create(board),r=data.settlement;
-    if(data.gameId&&!r && modeFor(data)==='3d')warmUp();
+    if(data.gameId && modeFor(data)==='3d')warmUp(data.units?.filter(u=>u.alive&&!u.inReserve));
     if(!r||!Number.isInteger(r.round)||!Array.isArray(r.hp)){if(s.playing)finish(s,'no-settlement');return{played:false};}
     const key=JSON.stringify([data.gameId||null,data.profile||null,r.round]);
     if(s.key===key){if(data.animate===false&&s.playing)finish(s,'restored');return{played:false,key};}

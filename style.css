@@ -224,8 +224,6 @@ dialog p,.rules-copy{font-size:14px;line-height:1.65}
 .stone.withdrawing{opacity:.48;filter:grayscale(.8)}
 .cell.withdraw-preview:after{content:'撤回';position:absolute;z-index:4;bottom:1px;left:50%;transform:translateX(-50%);font-size:9px;white-space:nowrap;color:#fff;background:#9c5949;border-radius:4px;padding:1px 4px}
 .cell.skill-target .stone{outline:3px solid var(--rust);outline-offset:2px}
-.cell.ai-last-move .stone{outline:3px solid #9de7de;outline-offset:4px;box-shadow:0 0 0 7px #9de7de44,0 4px 0 #887753}
-.ai-move-tag{position:absolute;z-index:4;top:-2px;right:-7px;max-width:100%;padding:2px 4px;border-radius:5px;background:#123a35;color:#d8fff6;font-size:8px;line-height:1.15;white-space:nowrap;pointer-events:none}
 .round-update{display:grid;gap:7px;margin-top:8px}
 .round-update[hidden]{display:none}
 .invite-share[hidden]{display:none}
@@ -262,7 +260,6 @@ dialog p,.rules-copy{font-size:14px;line-height:1.65}
  .skill-reason{font-size:12px}
  .round-event{grid-template-columns:1fr;gap:2px;font-size:12px}
  .round-event>strong,.round-event>small{grid-column:auto}
- .ai-move-tag{font-size:7px;right:-5px}
  .confirm-row{align-items:stretch;flex-direction:column}
  .confirm-row .primary-button{width:100%;min-height:48px}
 }

@@ -67,7 +67,8 @@ async function check(h,viewport){
       Rules.addUnit(G,...args,{enteredRound:1});
     render();
     await document.fonts.ready;
-    await Promise.all(['pass','general','shield','spear','general-idle','shield-idle','spear-idle','roster'].map(n=>{
+    const assets=['white','black'].flatMap(side=>['general','shield','spear'].flatMap(type=>[side+'-'+type,side+'-'+type+'-idle']));
+    await Promise.all(['pass',...assets].map(n=>{
       const img=new Image();img.src='assets/warriors/'+n+'.webp';return img.decode();
     }));
     window.cues=[];
@@ -117,6 +118,10 @@ async function check(h,viewport){
       const active=r.visual.attacks.filter(t=>t[2]>0);
       return {
         allPosed:cards.every(u=>!!u.querySelector('.has-poses')&&u.querySelector('.fc-warrior').offsetHeight>0),
+        correctKit:cards.every(u=>{
+          const owner=r.hp.find(row=>row.id===+u.dataset.unitId).owner;
+          return getComputedStyle(u.querySelector('.fc-warrior')).backgroundImage.includes('/'+owner+'-'+u.dataset.type+'.webp');
+        }),
         moved:cards.some(u=>u.dataset.strikes&&u.querySelector('.fc-battle-piece').style.transform),
         sources:cards.filter(u=>u.dataset.strikes).map(u=>+u.dataset.unitId).sort(),
         expected:[...new Set(active.map(t=>t[0]))].sort(),
@@ -127,7 +132,7 @@ async function check(h,viewport){
         deaths:r.deaths.length,score:[G.morale.white,G.morale.black],
       };
     });
-    assert.ok(snapshot.allPosed&&snapshot.moved&&snapshot.inBounds,JSON.stringify(snapshot));
+    assert.ok(snapshot.allPosed&&snapshot.correctKit&&snapshot.moved&&snapshot.inBounds,JSON.stringify(snapshot));
     assert.deepEqual(snapshot.sources,snapshot.expected);
     assert.deepEqual(snapshot.actual,snapshot.final);
     assert.deepEqual(snapshot.score,[[45,46],[42,41],[35,34],[35,34]][round-5]);
