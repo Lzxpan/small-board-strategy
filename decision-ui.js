@@ -129,7 +129,7 @@ function renderBattleDecision(){
 function renderDecisionTurningPoints(){
  const root=$('#resultTurningPoints');root.replaceChildren();const history=G?.roundHistory||[];
  const rounds=Rules.reviewRoundChoices?Rules.reviewRoundChoices(history):history.slice(-1).map(r=>r.round);
- for(const round of rounds){const r=history.find(x=>x.round===round);if(!r)continue;const b=document.createElement('button');b.className='secondary-button';b.dataset.reviewRound=round;b.textContent=`回看第 ${round} 輪：白 ${r.morale.white.start}→${r.morale.white.final}／黑 ${r.morale.black.start}→${r.morale.black.final}`;root.append(b);}
+ for(const round of rounds){const r=history.find(x=>x.round===round);if(!r)continue;const b=document.createElement('button');b.className='secondary-button';b.dataset.reviewRound=round;b.textContent=`回看第 ${round} 輪 · ${Chronicle.lead(r.morale).flip?"逆轉 · ":""}白 ${r.morale.white.start}→${r.morale.white.final}／黑 ${r.morale.black.start}→${r.morale.black.final}`;root.append(b);}
  const p=document.createElement('p');p.textContent='回看包含領先交換、將軍陣亡或士氣波動；不代表唯一敗因。下一局想改哪一格或技能？';root.append(p);
 }
 function reviewGrid(title,rows,morale,reserveKnown=true){
@@ -139,17 +139,21 @@ function reviewGrid(title,rows,morale,reserveKnown=true){
  for(let y=0;y<7;y++)for(let x=0;x<7;x++){const cell=document.createElement('span'),u=rows.find(u=>u.x===x&&u.y===y&&!u.inReserve&&u.hp>0);cell.className='review-cell';cell.textContent=`${String.fromCharCode(65+x)}${y+1}`;if(u){const token=document.createElement('b');token.className='review-token '+u.owner;token.textContent=Rules.CONFIG.units[u.type].glyph;const hp=document.createElement('small');hp.textContent=String(u.hp);token.append(hp);cell.append(token);cell.title=`${u.owner==='white'?'白':'黑'}${unitTypeName(u.type)} ${u.hp}/${u.maxHp} HP`;}board.append(cell);}wrap.append(board);
  const reserve=document.createElement('p');reserve.textContent='備戰：'+(!reserveKnown?'舊紀錄未保留':(rows.filter(u=>u.inReserve&&u.hp>0).map(u=>`${sideName(u.owner)}將 ${u.hp}/${u.maxHp}`).join('、')||'無'));wrap.append(reserve);return wrap;
 }
-function openRoundReview(round,opener){
- const r=G.roundHistory.find(x=>x.round===round);if(!r)return;reviewOpener=opener;const root=$('#reviewBoards');root.replaceChildren();
- const decode=t=>({id:t[0],owner:t[1]?'black':'white',type:['general','shield','spear'][t[2]],x:t[3],y:t[4],hp:t[5],maxHp:t[6],inReserve:!!t[7]});
- const historicalMax=(u,before)=>{if(u.type!=='general')return Rules.CONFIG.units[u.type].maxHp;const promos=G.roundHistory.filter(h=>h.round<(before?r.round:r.round+1)).flatMap(h=>h.promotions||[]).filter(p=>p.owner===u.owner);const level=(promos.at(-1)?.level||1)-1;return Rules.CONFIG.units.general.levels[level].maxHp;};
- const before=r.visual?.before?.map(decode),fallback=r.hp.map(u=>({...u,x:u.coord.charCodeAt(0)-65,y:Number(u.coord[1])-1,hp:u.before,maxHp:historicalMax(u,true)}));
- const after=r.hp.filter(u=>u.after>0).map(u=>({...u,x:u.coord.charCodeAt(0)-65,y:Number(u.coord[1])-1,hp:u.after,maxHp:r.promotions.find(v=>v.coord===u.coord)?.maxHp||before?.find(v=>v.id===u.id)?.maxHp||historicalMax(u,false)}));
- after.push(...(r.visual?.reserve||[]).map(decode));
- root.append(reviewGrid(before?'落子前':'佈陣後、交戰前',before||fallback,{white:r.morale.white.start,black:r.morale.black.start},!!before),reviewGrid('結算後',after,{white:r.morale.white.final,black:r.morale.black.final},!!r.visual));
- $('#reviewTitle').textContent=`第 ${round} 輪公開回看`;
- $('#reviewExplanation').textContent='只還原公開資料，不可在原局改手或重擲。'+(before?'':'此舊紀錄沒有落子前盤面，以下明確顯示佈陣後盤面。');
- $('#reviewEvents').textContent=Rules.SIDES.map(s=>`${sideName(s)} ${moveWithCoordinate(r.moves[s])}；${r.skills.filter(k=>k.side===s).map(k=>`${k.actor||''}${Rules.settingsFor(G).skills[k.skill]?.name||'技能'}${k.target?'→'+k.target:''}：${k.status==='activated'?'實扣'+k.cost:'未觸發／費0'}`).join('、')||'不放技能'}`).join('；')+'。HP：'+r.hp.filter(u=>u.before!==u.after||u.healed!==u.before).map(u=>`${u.coord} ${u.before}→補後${u.healed}→${u.after}`).join('；');
+function openRoundReview(round,opener,entry){
+ const record=G?.roundHistory.find(x=>x.round===round);
+ if(!record&&!entry)return;
+ const r=entry||Chronicle.roundEntry(G,record);
+ reviewOpener=opener;
+ const {before,preMove,after,reserveKnown}=r.boards;
+ const morale=row=>({white:row[1],black:row[2]});
+ $('#reviewBoards').replaceChildren(
+   reviewGrid(preMove?'落子前':'佈陣後、交戰前',before,morale(r.ledger[0]),preMove),
+   reviewGrid('結算後',after,morale(r.ledger.at(-1)),reserveKnown));
+ $('#reviewTitle').textContent='第 '+round+' 輪公開回看';
+ $('#reviewExplanation').textContent=r.lead.label+'。只還原公開資料，不可在原局改手或重擲。'+
+   (preMove?'':'此輪沒有落子前盤面，以下顯示佈陣後盤面。');
+ $('#reviewEvents').textContent=[...r.actions,...r.hits,...r.outcomes].join('　');
+ $('#closeReview').textContent=entry?'回到戰報':'回到結果';
  $('#roundReview').showModal();$('#reviewTitle').focus({preventScroll:true});
 }
 function renderSurroundDiagrams(){const root=$('#surroundDiagrams');if(!root||root.children.length)return;

@@ -13,6 +13,19 @@ async function main(){const h=await startHarness(out),results=[];const deadline=
   const actor=before.side==='white'?b:a;await skip(actor);turns++;await Promise.all([a,b].map(p=>p.waitForFunction(before=>G.done||(G.revision>before.revision&&G.phase==='turn'&&G.round===before.round+(before.turnIndex===1?1:0)&&Rules.weatherReady(G)),before,{timeout:20000})));await same(a,b);assert.ok(turns<=48);
  }
  const final=(await same(a,b))[0];assert.equal(final.round,24);assert.equal(final.roundHistory.length,24);assert.equal(final.actionIds.length,48);assert.equal(locks.size,24);assert.ok(final.roundHistory.every((r,i)=>r.weather.round===i+1&&r.weather.status==='ready'));results.push({case:'complete-24-rounds-with-24-immutable-rolls-and-48-actions',turns,endpoints:await same(a,b)});await b.screenshot({path:path.join(out,'phone-terminal.png'),fullPage:true});
+ const reports=await Promise.all([a,b].map(async page=>{
+   await page.locator('#resultInspect').click();
+   assert.equal(await page.locator('#log .chronicle-round').count(),24);
+   const [download]=await Promise.all([page.waitForEvent('download'),page.locator('#log').getByText('下載文字檔').click()]);
+   const text=fs.readFileSync(await download.path(),'utf8');
+   assert.ok(!text.includes(final.gameId));
+   assert.equal(text.split('\n').filter(line=>/^第 \d+ 輪　/.test(line)).length,24);
+   await page.locator('#log').getByText('返回結算').click();
+   return text;
+ }));
+ assert.equal(reports[0],reports[1]);
+ fs.writeFileSync(path.join(out,'shared-report.txt'),reports[0]);
+ results.push({case:'identical exported reports for 24 rounds on host and guest',passed:true});
  const old=final.gameId;await Promise.all([a.locator('#resultRestart').dblclick(),b.locator('#resultRestart').dblclick()]);await Promise.all([ready(a),ready(b)]);await Promise.all([a,b].map(p=>p.waitForFunction(()=>Rules.weatherReady(G))));const fresh=(await same(a,b))[0];assert.notEqual(fresh.gameId,old);assert.equal(fresh.profile,'TianShi-D5');assert.equal(fresh.round,1);assert.equal(fresh.units.length,0);assert.deepEqual(fresh.morale,{white:50,black:50});assert.ok(fresh.weather.rolls.white.id.startsWith(fresh.gameId));results.push({case:'terminal-rematch-remains-dice-new-game-empty-50',endpoints:await same(a,b)});
  // Separate private identities intentionally select incompatible profiles.
  const wrongHost=await(await h.context(undefined,{profile:'TianShi-D5'})).newPage(),wrongGuest=await(await h.context(undefined,{profile:'A-fix-D5'})).newPage();for(const p of[wrongHost,wrongGuest]){await p.goto(h.base);await p.locator('#matchMode').selectOption('online');}await wrongHost.locator('#createInvite').click();await wrongGuest.locator('#inviteCode').fill(await wrongHost.locator('#inviteCode').inputValue());await wrongGuest.locator('#joinInvite').click();await wrongGuest.waitForFunction(()=>connectionPhase==='failed',null,{timeout:15000});assert.match(await wrongGuest.locator('#onlineStatus').innerText(),/規則.*不相容|不同.*規則/);assert.equal(await wrongGuest.evaluate(()=>!!net?.ready),false);results.push({case:'private-room-profile-mismatch-explicit-rejection',passed:true});

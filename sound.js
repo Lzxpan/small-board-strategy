@@ -7,7 +7,7 @@
   let saved={};
   try{saved=JSON.parse(localStorage.getItem(key))||{};}catch{}
   const prefs={on:saved.on===true,sfx:clamp(saved.sfx,66),music:clamp(saved.music,27)};
-  let ctx,buses,timer,beat=0,mood='calm';
+  let ctx,buses,score,mood='calm';
   function mix(){
     if(!ctx)return;
     for(const channel of ['music','sfx'])
@@ -39,6 +39,9 @@
     tone(f*3.018,.31,level*.18,'sine',lag,f*3,group);
   }
   function effect(name,group='sfx'){
+    if(!prefs.on||document.hidden||!ctx||ctx.state!=='running')return;
+    if(prefs.sfx&&['charge','guard','heal','impact','flank','death','promotion'].includes(name))score.duck();
+    if(name==='victory'||name==='defeat')score.cue(name);
     if(name==='stone'){
       tone(460,.12,.19,'triangle',0,200,group);tone(1490,.052,.08,'sine',.008,810,group);
     }else if(name==='dice'){
@@ -58,20 +61,12 @@
       (name==='defeat'?[330,294,196]:[294,440,587,880]).forEach((f,i)=>string(f,i*.11,.16,group));
     }else if(name==='morale')string(392,0,.085,group);
   }
-  // Sparse pentatonic phrases with a long airy attack on the answering voice.
-  const melody=[196,0,294,330,0,392,330,0,294,0,0,220,196,0,0,0,
-    147,0,196,220,294,0,440,0,392,330,0,294,0,220,0,0];
-  function pulse(){
-    if(!prefs.on||document.hidden||!ctx||ctx.state!=='running')return;
-    const n=beat++%melody.length,f=melody[n];
-    if(f)string(f,0,.15,'music');
-    if(n%8===0)tone(n===16?147:98,3.3,.13,'sine',0,n===16?146.8:98,'music',.2);
-    if(n%8===4)tone(melody[(n+2)%32]*2||440,2,.065,'sine',0,melody[(n+2)%32]*2.009||442,'music',.23);
-    if(mood!=='calm'&&n%(mood==='danger'?2:4)===0)tone(156,.51,.22,'sine',0,44,'music');
-    timer=setTimeout(pulse,mood==='danger'?392:mood==='combat'?472:650);
+  function setMood(value,reset=false){
+    mood=value;
+    score?.setMood(value,reset);
   }
   function pause(){
-    clearTimeout(timer);timer=null;stop();if(ctx?.state==='running')ctx.suspend().catch(()=>{});
+    score?.pause();stop();if(ctx?.state==='running')ctx.suspend().catch(()=>{});
   }
   async function unlock(){
     if(!prefs.on||document.hidden)return;
@@ -81,10 +76,12 @@
         const limiter=ctx.createDynamicsCompressor();limiter.connect(ctx.destination);
         buses={music:ctx.createGain(),sfx:ctx.createGain()};
         for(const bus of Object.values(buses)){bus.gain.value=0;bus.connect(limiter);}
+        score=global.FangcunScore.create(ctx,buses.music);
+        score.setMood(mood);
       }
       if(ctx.state==='suspended')await ctx.resume();
       if(!prefs.on||document.hidden)return pause();
-      mix();if(!timer)pulse();
+      mix();if(prefs.music)score.start();
     }catch{prefs.on=false;renderSound();$('#audioEnabled').disabled=true;}
   }
   function renderSound(){
@@ -114,9 +111,12 @@
     $('#audioEnabled').onchange=e=>toggle(e.target.checked);
     for(const key of ['sfx','music'])$('#'+key+'Volume').oninput=e=>{
       prefs[key]=Number(e.target.value);mix();renderSound();
+      if(key==='music'&&score&&prefs.on&&!document.hidden) {
+        if(prefs.music)score.start();else score.pause();
+      }
     };
     $('#rollSpeed').onchange=e=>{FangcunDiceView.setFastForward(e.target.value==='skip');FangcunDiceView.setLongRoll(e.target.value==='long');};
     $('#fightSpeed').onchange=e=>FangcunBattleView.setPreference(boardEl,e.target.value);
   });
-  global.WarSound={effect,stop,setMood:value=>{mood=value;}};
+  global.WarSound={effect,stop,setMood,turn:()=>score?.cue('turn')};
 })(window);

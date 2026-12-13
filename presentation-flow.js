@@ -1,16 +1,22 @@
 'use strict';
 let turnPresentation=null;
 let lastPresentedGame,seenActionCount=0,lastResultSound;
-let lastBattleKey=null;
+let lastBattleKey=null, lastMusicKey=null;
 function cancelPresentations(){turnPresentation=null;lastBattleKey=null;window.FangcunDiceView?.cancelPresentation('leave');window.FangcunBattleView?.destroy(boardEl);}
 function renderBattlePresentation(){
  const s=G.lastSettlement,initial=lastPresentedGame!==G.gameId;
  const count=G.actionIds.length;
  if(!initial&&count>seenActionCount&&G.confirmations[G.order[G.turnIndex-1]]?.move.kind==='deploy')WarSound.effect('stone');
  lastPresentedGame=G.gameId;seenActionCount=count;
- WarSound.setMood(Math.min(G.morale.white,G.morale.black)<=15?'danger':s?.hp.some(r=>r.healed!==r.after)?'combat':'calm');
+ WarSound.setMood(FangcunScore.stage(G,Rules.settingsFor(G).roundLimit),initial);
  if(initial&&G.done)lastResultSound=G.gameId;
- const battleKey=s?`${G.gameId}:${s.round}`:null;if(battleKey&&lastBattleKey!==battleKey){window.FangcunDiceView?.cancelPresentation('settlement');lastBattleKey=battleKey;}
+ const battleKey=s?`${G.gameId}:${s.round}`:null;
+ if(battleKey&&lastBattleKey!==battleKey){
+   // Visual teardown (e.g. reconnect) must not replay the musical accent.
+   if(!initial&&!G.done&&lastMusicKey!==battleKey&&FangcunScore.reversal(s))WarSound.turn();
+   lastMusicKey=battleKey;
+   window.FangcunDiceView?.cancelPresentation('settlement');lastBattleKey=battleKey;
+ }
  const visual=s?.visual;
  const enriched=s?{...s,hp:s.hp.map(row=>({...row,maxHp:Rules.maxHp(Rules.unitById(G,row.id))})),attackEvents:(visual?.attacks||[]).filter(([, ,share])=>share>0).flatMap(([sourceId,targetId,share,flank])=>{const a=Rules.unitById(G,sourceId),b=Rules.unitById(G,targetId);return a&&b?[{sourceId,targetId,share,flank,from:Rules.coord(a),to:Rules.coord(b),side:a.owner}]:[];})}:null;
  const meaningful=s&&(s.hp.some(u=>u.before!==u.healed||u.healed!==u.after)||s.skills.some(k=>k.status==='activated')||s.promotions.length||enriched.attackEvents.length);

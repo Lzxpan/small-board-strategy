@@ -2,9 +2,15 @@
 
 《方寸兵略》是支援桌面與手機瀏覽器的 7×7 回合制網頁棋戰遊戲。
 
-## v0.1.21 戰鬥預覽與鐵壁門主
+## v0.1.22 全局戰報與國風戰樂
 
-[進入方寸兵略](https://lzxpan.github.io/small-board-strategy/?v=0.1.21)　·　[直接對戰電腦](https://lzxpan.github.io/small-board-strategy/?v=0.1.21&play=1)　·　[第三關 24 輪對照](https://lzxpan.github.io/small-board-strategy/?v=0.1.21&trial=gate3-24)　·　[本版驗收、對照與截圖](docs/RELEASE_QA_v0.1.21.md)
+[進入方寸兵略](https://lzxpan.github.io/small-board-strategy/?v=0.1.22)　·　[直接對戰電腦](https://lzxpan.github.io/small-board-strategy/?v=0.1.22&play=1)　·　[第三關 24 輪對照](https://lzxpan.github.io/small-board-strategy/?v=0.1.22&trial=gate3-24)　·　[驗收、對照與截圖](docs/RELEASE_QA_v0.1.22.md)
+
+- 在「戰報／更多」打開「逐輪戰報與棋步」，按「首輪」或選輪次。可回看該輪盤面、追查士氣收支，複製全文或下載文字檔。資料從第 1 輪依序匯出。
+- 主選單的「歷史戰報」保留此瀏覽器最近 20 場正式完賽和另 20 場對照局。舊版未留存的對局無法補回。重要戰報請先下載，清除網站資料會移除歷史。
+- 點喇叭開聲音，從箏簫對答到琵琶、二胡與鼓鑼，節奏隨接戰與決勝變化。[新版試聽](https://lzxpan.github.io/small-board-strategy/docs/chronicle-v0.1.22/new.mp3) · [前版對照](https://lzxpan.github.io/small-board-strategy/docs/chronicle-v0.1.22/old.mp3)
+
+## 戰鬥預覽與鐵壁門主
 
 - 確認前先看新棋預估 HP 和舊棋死活。畫面會標明是否已納入對手佈陣，基準一律假設對手不放技能。單人另檢查本輪合法反制。只有原本預估能活的棋可能因此倒下時才會警告，電腦實際走法仍由 AI 自行決定。
 - 第二關可以試選 C5 槍，再改 D6 盾，對照預估傷害和反制提示。捲離頁首仍可看輪次、行動方與士氣。網路雙人不執行反制搜尋。

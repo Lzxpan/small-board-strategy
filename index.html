@@ -6,10 +6,11 @@
 <meta name="theme-color" content="#111816">
 <title>方寸兵略</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css?v=0.1.21">
-<link rel="stylesheet" href="dice-view.css?v=0.1.21">
-<link rel="stylesheet" href="battle-view.css?v=0.1.21">
-<link rel="stylesheet" href="jianghu.css?v=0.1.21">
+<link rel="stylesheet" href="style.css?v=0.1.22">
+<link rel="stylesheet" href="dice-view.css?v=0.1.22">
+<link rel="stylesheet" href="battle-view.css?v=0.1.22">
+<link rel="stylesheet" href="jianghu.css?v=0.1.22">
+<link rel="stylesheet" href="chronicle.css?v=0.1.22">
 </head>
 <body>
 <svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden" xmlns="http://www.w3.org/2000/svg">
@@ -22,7 +23,7 @@
 <symbol id="ic-home" viewBox="0 0 24 24"><path d="M2 11 12 3l10 8M5 9v11h5v-6h4v6h5V9"/></symbol>
 </svg>
 <section id="homeScreen" hidden aria-label="方寸兵略主選單">
- <div class="home-tools"><button class="sound-toggle" data-sound aria-label="音效與音樂"></button><button data-preferences>設定</button></div>
+ <div class="home-tools"><button data-archive>歷史戰報</button><button class="sound-toggle" data-sound aria-label="音效與音樂"></button><button data-preferences>設定</button></div>
  <div class="home-center">
    <div class="logo-lockup"><h1>方寸兵略</h1><b>江湖</b></div>
    <p class="home-motto">落子成陣　方寸定乾坤</p>
@@ -33,7 +34,7 @@
     <button data-route="library"><svg><use href="#ic-scroll"/></svg><span>藏經閣</span></button>
    </nav>
    <p id="homeRank"></p><p id="saveStatus" role="alert"></p>
- </div><small class="home-version">v0.1.21</small>
+ </div><small class="home-version">v0.1.22</small>
 </section>
 <dialog id="journey" class="paper" aria-labelledby="journeyTitle">
   <div class="sheet-head"><h2 id="journeyTitle"></h2><button data-close="journey" aria-label="返回主選單">×</button></div>
@@ -43,7 +44,7 @@
   <div class="sheet-head"><h2 id="prefsTitle">聲畫設定</h2><button data-close="preferences" aria-label="關閉設定">×</button></div>
   <label>啟用聲音<input type="checkbox" id="audioEnabled"></label>
   <label>戰場音效<input type="range" id="sfxVolume" min="0" max="100"></label>
-  <label>琴簫配樂<input type="range" id="musicVolume" min="0" max="100"></label>
+  <label>古風戰樂<input type="range" id="musicVolume" min="0" max="100"></label>
   <label>擲骰<select id="rollSpeed"><option value="quick">俐落 · 1.8 秒</option><option value="long">完整 · 2.7 秒</option><option value="skip">只看點數</option></select></label>
   <label>交戰<select id="fightSpeed"><option value="normal">立體演出</option><option value="fast">快速演出</option><option value="static">2D 簡化</option></select></label>
   <p>音量與演出速度只影響這台裝置。系統開啟減少動態時，改用簡化畫面。</p>
@@ -86,7 +87,7 @@
   </section>
 
 </main>
-<footer>方寸棋盤，兩軍交鋒 <span>對戰電腦 · 網路雙人 · <b id="appVersion">v0.1.21</b> · <b id="variantLabel">A-fix-D5</b></span></footer>
+<footer>方寸棋盤，兩軍交鋒 <span>對戰電腦 · 網路雙人 · <b id="appVersion">v0.1.22</b> · <b id="variantLabel">A-fix-D5</b></span></footer>
 </div>
 
 <dialog id="battleDrawer" aria-labelledby="battleDrawerTitle">
@@ -94,10 +95,20 @@
   <nav class="battle-tabs" aria-label="明細分類"><button id="tabPreview" data-battle-tab="preview" aria-pressed="true">本手明細</button><button id="tabHistory" data-battle-tab="history" aria-pressed="false">結算／戰報</button><button id="tabGuide" data-battle-tab="guide" aria-pressed="false">圖鑑／規則</button><button id="tabConnection" data-battle-tab="connection" aria-pressed="false">連線診斷</button></nav>
   <section data-battle-pane="preview"><p>只依目前公開棋面及己方選擇估算；對手後續佈陣與暗招可能改變結果。</p><section id="publicRisk" class="public-risk" aria-labelledby="publicRiskTitle" hidden></section><div id="boardInsights" class="board-insights"></div></section>
   <section data-battle-pane="history" hidden>  <details id="roundDetails" class="settlement-box"><summary>上一輪結算：死活、士氣與技能</summary><div id="roundUpdate" class="round-update" aria-live="polite"></div></details>
-  <details id="battleDetails" class="log-box"><summary>逐輪戰報與棋步</summary><button id="newGame" class="text-button">重新開始</button><ol id="log" class="log-list"></ol></details>
+  <details id="battleDetails" class="log-box"><summary>逐輪戰報與棋步</summary>
+    <div id="log" class="chronicle"></div>
+    <div class="chronicle-tools"><button data-archive class="secondary-button">歷史戰報</button><button id="newGame" class="text-button">重新開始</button></div>
+  </details>
 </section>
   <section data-battle-pane="guide" hidden><div id="currentForces"></div>  <section class="unit-strip"><div class="unit-intro"><p class="eyebrow">FIELD GUIDE</p><h3>三兵種</h3></div><div class="unit-card"><span class="unit-token token-general">將</span><div><b>將軍</b><small>ATK 5 · DEF 2 · HP 16</small></div></div><div class="unit-card"><span class="unit-token token-shield">盾</span><div><b>盾兵</b><small>ATK 3 · DEF 3 · HP 14</small></div></div><div class="unit-card"><span class="unit-token token-spear">槍</span><div><b>槍兵</b><small>ATK 6 · DEF 1 · HP 10</small></div></div></section><button class="secondary-button" id="drawerRules">完整規則</button><p>虛線＝佈陣預覽，施＝施放者，救＝救援目標，新＝本輪新棋；青框＝預估對象，虛框＝攻擊來源。</p></section>
   <section data-battle-pane="connection" hidden><p>診斷不含私密技能；當前連線狀態仍顯示在戰場。</p><pre id="connectionDiagnostics"></pre><button id="copyDiagnostics" class="secondary-button">複製診斷</button></section>
+</dialog>
+<dialog id="archive" aria-labelledby="archiveTitle">
+  <div class="drawer-heading"><h2 id="archiveTitle" tabindex="-1">歷史戰報</h2><button id="archiveClose" class="secondary-button">關閉</button></div>
+  <p class="archive-help">僅儲存於這台裝置的瀏覽器。每類保留最近 20 場完賽紀錄。</p>
+  <div class="chronicle-tools"><button data-archive-type="matches">正式對局</button><button data-archive-type="trials">對照局</button></div>
+  <div id="archiveList"></div>
+  <div id="archiveReport" class="chronicle" hidden></div>
 </dialog>
 <dialog id="roundReview" aria-labelledby="reviewTitle"><h2 id="reviewTitle" tabindex="-1">回看這一輪</h2><p id="reviewExplanation"></p><div id="reviewBoards" class="review-boards"></div><div id="reviewEvents"></div><button id="closeReview" class="primary-button">回到結果</button></dialog>
 <dialog id="rules"><button class="dialog-close" data-close="rules" aria-label="關閉">×</button><p class="eyebrow">QUICK GUIDE</p><h2>如何對弈</h2><div class="rules-copy"><label class="rule-variant-label" for="ruleVariant">本局規則<select id="ruleVariant"><option value="TianShi-D5">天時骰子（試玩）</option><option value="A-fix-D5">經典無骰</option></select></label><p>切換規則會重開本局；網路只會配對相同規則。天時骰子仍是平衡測試版本。</p><details><summary>天時骰子：每輪各擲兩顆</summary><p>白黑各自兩骰相加：<span id="diceRuleTable"></span>。只修正本輪己方全軍攻擊；所有支援、氣、技能與士氣加減完成後，總攻擊最低1。防禦、HP、治療、技能費不變。新下／重派棋照常受天時影響，技能限制照舊。</p><p>雙方天時核對後公開再佈陣。重整、重連與重送不會重擲；下一輪重新擲，不累積。動畫可略過，減少動態與文字模式保留同樣結果。</p></details>
@@ -123,18 +134,21 @@
 <dialog id="result" aria-labelledby="resultTitle"><p class="eyebrow">MATCH RESULT</p><h2 id="resultTitle">對局結束</h2><p id="resultText"></p><div id="stageRewards" hidden></div><div id="resultTurningPoints" class="turning-points"></div><label id="nextAiDifficultyLabel" class="difficulty-picker">下一局難度<select id="nextAiDifficulty" aria-label="下一局電腦難度"></select></label><button class="primary-button" id="nextStage" hidden>前往下一關</button><button id="resultRestart" class="primary-button">再與電腦對戰</button><button class="secondary-button" data-home>回主選單</button><button id="resultLobby" class="secondary-button">回網路大廳</button><button id="resultChat" class="secondary-button" data-open-chat hidden>聊天</button><button id="resultInspect" class="secondary-button">檢視末盤與戰報</button></dialog>
 <dialog id="openingDialog" aria-labelledby="openingTitle"><p class="eyebrow">OPENING ORDER</p><h2 id="openingTitle">決定誰先佈陣</h2><p>先手拿白棋；後手拿黑棋。兩方選擇相同時，由雙方隨機值共同抽籤。每輪傷害仍同時結算。</p><div class="online-actions"><button class="secondary-button" data-order-preference="first" aria-pressed="true">我要先手</button><button class="secondary-button" data-order-preference="second" aria-pressed="false">我要後手</button></div><p id="openingStatus" role="status">等待對手連線。</p><div class="online-actions"><button id="openingConfirm" class="primary-button">確認選序</button><button id="openingChat" class="secondary-button" data-open-chat>聊天</button><button class="text-button" id="leaveOpening">離開／回大廳</button></div></dialog>
 <dialog id="chatDialog" aria-labelledby="chatTitle"><div class="chat-heading"><h2 id="chatTitle">與對手聊天</h2><button id="closeChat" class="secondary-button">關閉聊天</button></div><p>只傳給本局對手，不會自動分享暗選技能。每則最多300字。</p><ol id="chatMessages" aria-label="本局聊天紀錄" role="log" aria-live="polite"></ol><form id="chatForm"><label for="chatInput">訊息</label><textarea id="chatInput" rows="2" maxlength="600" placeholder="可先溝通誰先手，或討論下一局想換的打法。"></textarea><button id="chatSend" class="primary-button" type="submit">送出訊息</button><p id="chatStatus" role="status"></p></form></dialog>
-<script src="rules.js?v=0.1.21"></script>
-<script src="campaign.js?v=0.1.21"></script>
-<script src="sound.js?v=0.1.21"></script>
-<script src="journey-ui.js?v=0.1.21"></script>
-<script src="online-config.js?v=0.1.21"></script>
-<script src="dice-view.js?v=0.1.21"></script>
-<script src="battle-view.js?v=0.1.21"></script>
-<script src="weather-flow.js?v=0.1.21"></script>
-<script src="match-ui.js?v=0.1.21"></script>
-<script src="decision-ui.js?v=0.1.21"></script>
-<script src="ai-ui.js?v=0.1.21"></script>
-<script src="presentation-flow.js?v=0.1.21"></script>
-<script src="game.js?v=0.1.21"></script>
+<script src="rules.js?v=0.1.22"></script>
+<script src="campaign.js?v=0.1.22"></script>
+<script src="chronicle.js?v=0.1.22"></script>
+<script src="chronicle-ui.js?v=0.1.22"></script>
+<script src="music.js?v=0.1.22"></script>
+<script src="sound.js?v=0.1.22"></script>
+<script src="journey-ui.js?v=0.1.22"></script>
+<script src="online-config.js?v=0.1.22"></script>
+<script src="dice-view.js?v=0.1.22"></script>
+<script src="battle-view.js?v=0.1.22"></script>
+<script src="weather-flow.js?v=0.1.22"></script>
+<script src="match-ui.js?v=0.1.22"></script>
+<script src="decision-ui.js?v=0.1.22"></script>
+<script src="ai-ui.js?v=0.1.22"></script>
+<script src="presentation-flow.js?v=0.1.22"></script>
+<script src="game.js?v=0.1.22"></script>
 </body>
 </html>

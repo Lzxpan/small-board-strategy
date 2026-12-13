@@ -6,7 +6,7 @@
   if (root) root.FangcunRules = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   const CONFIG = freeze({
-    gameVersion: 'v0.1.21',
+    gameVersion: 'v0.1.22',
     networkVersion: 'fc-rules-8',
     profileId: 'A-fix-D5',
     onlineProfiles: ['A-fix-D5', 'TianShi-D5'],
@@ -1047,7 +1047,9 @@
     settlement.moves = publicMoves;
     if(!state[searching]){
     settlement.hp = state.units.filter(unit => hpBefore.has(unit.id)).map(unit => ({ id: unit.id, owner: unit.owner, type: unit.type, coord: coord(unit),
-      before: hpBefore.get(unit.id), healed: preHp.get(unit.id), after: unit.hp }));
+      before: hpBefore.get(unit.id), healed: preHp.get(unit.id), after: unit.hp,
+      // Preserve the pre-clamp hit when HP alone cannot tell us the full damage.
+      ...(combat.damage.get(unit.id) > preHp.get(unit.id) ? {damage:combat.damage.get(unit.id)} : {}) }));
     settlement.visual.reserve=reviewBoard(state).filter(u=>u[7]);
     const record=copyState(settlement);delete record.visual.attacks;
     state.roundHistory = [...(state.roundHistory || []), record].slice(-CONFIG.roundLimit);
