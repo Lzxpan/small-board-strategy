@@ -38,6 +38,54 @@
     tone(f*2.006,.62,level*.44,'triangle',lag,f*2,group);
     tone(f*3.018,.31,level*.18,'sine',lag,f*3,group);
   }
+  // Strike a cluster of inharmonic modes. The short scrape, broad contact
+  // transient and detuned resonances decay independently. No game RNG.
+  const metalBank=new Map();
+  let strike=0;
+  function metalBuffer(kind){
+    if(metalBank.has(kind))return metalBank.get(kind);
+    const rate=32000,air=kind==='charge',block=kind==='guard';
+    const buffer=ctx.createBuffer(1,Math.round(rate*(air ? .32:block ? .65:1.04)),rate);
+    const out=buffer.getChannelData(0),tau=2*Math.PI;
+    const modes=block?[278,438,764,1193,1997,2756,3480,5809]:[494,968,1560,2292,3149,4160,5362,7864];
+    const levels=block?[.29,.22,.17,.11,.08,.05,.04,.03]:[.095,.12,.151,.117,.101,.078,.054,.039];
+    let seed=121,lp=0,hp=0;
+    for(let i=0;i<out.length;i++){
+      const t=i/rate;
+      seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+      const n=seed/2147483648-1;
+      lp+=.19*(n-lp);hp+=.75*(n-hp);
+      if(air){
+        const swell=Math.sin(Math.PI*t/.32)**3;
+        out[i]=swell*(.27*lp+.105*(hp-lp)+.056*Math.sin(tau*(190+1380*t)*t));
+        continue;
+      }
+      let v=(hp-lp)*(.86*Math.exp(-156*t)+.29*Math.exp(-29*t));
+      v+=.29*Math.sin(tau*156*t+3.5*(1-Math.exp(-96*t)))*Math.exp(-32*t);
+      for(let j=0;j<modes.length;j++){
+        const a=tau*modes[j]*t;
+        const decay=(block?11:4.9)+Math.abs(j-3)*1.7+j*j*.24;
+        v+=levels[j]*(Math.sin(a)+.47*Math.sin(a*1.0046))*Math.exp(-decay*t);
+      }
+      out[i]=Math.tanh(v)*Math.min(1,i/15,(out.length-i)/320);
+    }
+    metalBank.set(kind,buffer);
+    return buffer;
+  }
+  function clash(kind,group){
+    if(!prefs.sfx||voices.size>50)return;
+    const pitch=[1,.943,1.074,.978][strike++%4];
+    const buffer=metalBuffer(kind==='flank'?'impact':kind);
+    for(const lag of kind==='flank'?[0,.089]:[0]){
+      const osc=ctx.createBufferSource(),env=ctx.createGain();
+      osc.buffer=buffer;osc.playbackRate.value=pitch*(lag?1.19:1);
+      env.gain.value=lag ? .48:kind==='charge'?1:.72;
+      osc.connect(env).connect(buses.sfx);
+      const voice={osc,env,group};voices.add(voice);
+      osc.onended=()=>{osc.disconnect();env.disconnect();voices.delete(voice);};
+      osc.start(ctx.currentTime+lag);
+    }
+  }
   function effect(name,group='sfx'){
     if(!prefs.on||document.hidden||!ctx||ctx.state!=='running')return;
     if(prefs.sfx&&['charge','guard','heal','impact','flank','death','promotion'].includes(name))score.duck();
@@ -46,15 +94,10 @@
       tone(460,.12,.19,'triangle',0,200,group);tone(1490,.052,.08,'sine',.008,810,group);
     }else if(name==='dice'){
       for(const [i,d]of [0,.105,.31,.458,.61,.68,.75].entries())tone(1020-i*43,.075,.11-i*.01,'triangle',d,421,'dice');
-    }else if(name==='charge'){
-      tone(220,.24,.075,'triangle',0,1810,group);tone(1350,.21,.055,'sine',.08,340,group);
-    }else if(name==='guard'){
-      for(const f of [357,846,1261,2233])tone(f,.54,.08,'sine',0,f*.99,group);
+    }else if(['charge','guard','impact','flank'].includes(name)){
+      clash(name,group);
     }else if(name==='heal'){
       [392,523,784].forEach((f,i)=>string(f,i*.071,.095,group));
-    }else if(name==='impact'||name==='flank'){
-      tone(176,.38,.36,'sine',0,41,group);tone(990,.13,.12,'triangle',0,163,group);
-      if(name==='flank')tone(610,.2,.12,'triangle',.045,170,group);
     }else if(name==='death')tone(174,.58,.16,'triangle',0,48,group);
     else if(name==='promotion'){string(523,0,.13,group);string(784,.095,.14,group);}
     else if(name==='victory'||name==='defeat'){

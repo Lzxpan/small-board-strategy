@@ -1,6 +1,6 @@
 {
   "name": "small-board-strategy",
-  "version": "0.1.22",
+  "version": "0.1.23",
   "private": true,
   "scripts": {
     "test": "node --test test/*.test.cjs test/*.test.mjs",
@@ -57,7 +57,8 @@
     "study:ai-depth": "node scripts/analyze-ai-depth-tactics.cjs",
     "compare:ai-depth": "node scripts/compare-ai-depth-minimax.cjs",
     "playtest:ai-depth": "node scripts/play-ai-depth-browser.cjs",
-    "replay:ai-depth": "node scripts/replay-ai-depth.cjs"
+    "replay:ai-depth": "node scripts/replay-ai-depth.cjs",
+    "test:warriors": "node scripts/check-warriors-browser.cjs"
   },
   "devDependencies": {
     "esbuild": "0.28.2",
