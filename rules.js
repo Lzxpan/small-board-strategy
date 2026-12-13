@@ -6,7 +6,7 @@
   if (root) root.FangcunRules = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   const CONFIG = freeze({
-    gameVersion: 'v0.1.24',
+    gameVersion: 'v0.1.25',
     networkVersion: 'fc-rules-8',
     profileId: 'A-fix-D5',
     onlineProfiles: ['A-fix-D5', 'TianShi-D5'],

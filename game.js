@@ -730,6 +730,17 @@ function matchWaitingPresentation() {
 }
 
 function renderTurnDock() {
+  const frame=playingFrame();
+  if(frame){
+    renderFieldStatus(null,frame);
+    const label=`第 ${frame.round} 輪結算中`;
+    $('#boardTask').textContent=$('#turnSummary').textContent=label;
+    $('#confirmReason').textContent=label;
+    $('#confirmTurn').textContent='結算中';
+    $('#confirmTurn').disabled=true;
+    $('#turnDock').dataset.waitingStage='settling';
+    return;
+  }
   const own = viewerSide();
   const active = canAct();
   const moveValid = !!draft.move && !!Rules.projectMove(G, currentSide(), draft.move);
@@ -834,23 +845,25 @@ function renderRoundFlow() {
   }
 }
 
-function render() {
-  if (!G) return;
-  const focused = document.activeElement;
-  const focusCell = focused?.classList.contains('cell') ? { x: focused.dataset.x, y: focused.dataset.y } : null;
-  const focusSelector = focused?.id ? `#${focused.id}` : focused?.dataset?.unitType ? `[data-unit-type="${focused.dataset.unitType}"]${focused.dataset.unitId ? `[data-unit-id="${focused.dataset.unitId}"]` : ':not([data-unit-id])'}` : focused?.dataset?.skillChoice ? `[data-skill-choice="${focused.dataset.skillChoice}"]` : focused?.dataset?.moveSelection ? `[data-move-selection="${focused.dataset.moveSelection}"]` : null;
-  reconcileDraft();
-  renderBoard();
-  const side = currentSide();
-  const gameRules = Rules.settingsFor(G);
-  $('#rulesSkillText').textContent = `槍兵破陣突刺（耗 ${gameRules.skills.charge.cost}，攻擊 +3）、盾兵架盾（耗 ${gameRules.skills.guard.cost}，防禦 +3）、將軍整隊救援（耗 ${gameRules.skills.heal.cost}，治療相鄰受傷友軍）。技能費用結算後至少保留 1 士氣；無接敵的突刺／架盾不發動也不扣費。`;
-  const formation=gameRules.shape;
-  $('#rulesSurroundText').textContent = `己方新落點連接舊友軍，至少一枚接敵，佈陣後有兩氣以上且兩枚戰後存活，連氣 +${formation.link}。若救起原本一氣的接敵舊棋，改得解圍 +${formation.rescue}，同一入場棋限領一次。把接敵舊敵棋從兩氣壓至一氣，戰後存活得逼氣 +${formation.pressure}。${gameRules.surroundBeforeCombat ? '雙方佈陣後零氣、接敵且未計分的敵棋先記包圍收入，同輪擊殺可另加分' : '交戰前零氣、接觸敵軍且交戰後仍存活的敵棋才給包圍分'}，每枚累計最多 +${gameRules.surroundMoralePerUnit}（已逼氣只補差額）。包圍、解圍、逼氣、連氣依序計入，同類按棋子編號，合計每輪最多 +${gameRules.surroundMoraleCap}，達上限未入帳者也標記，重派不重置。擊倒盾／槍／將軍使攻方 +3／+3／+8、守方 −${gameRules.units.shield.moraleOnDeath}／−${gameRules.units.spear.moraleOnDeath}／−14。全輪收支合併，再限制 0–100。`;
-  $('#rulesMoraleText').textContent = gameRules.attackMoraleBonus ? `高士氣：扣除撤回及合法技能成本後、尚未加本輪收入的士氣至少 ${gameRules.attackMoraleThreshold}，本輪全軍攻擊 +${gameRules.attackMoraleBonus}。技能費至少保留 1，不得預支戰果。` : '本變體不提供高士氣攻擊加成；技能仍不得預支戰果，付費後至少剩 1。';
-  $('#variantLabel').textContent = Rules.weatherEnabled(G)?rulesProfileName(G.profile):G.profile;
-  $('.score-row').classList.toggle('has-attack-bonus', !!gameRules.attackMoraleBonus);
-  $('.score-row').style.setProperty('--attack-threshold', `${gameRules.attackMoraleThreshold}%`);
-  $('#lobbyVersion').textContent = `${GAME_VERSION} · ${rulesProfileName(NETWORK_PROFILE)}；只與相同規則配對。`;
+function renderRoundHeader() {
+  const frame=playingFrame(),side=currentSide(),gameRules=Rules.settingsFor(G);
+  const round=frame?.round??G.round;
+  const c=G.campaign;
+  if(c)$('#stageInfo').textContent=`${c.stage} · ${Jianghu.stages[c.stage-1].name} · ${round}/${c.limit}${c.trial?' · 對照試玩':''}`;
+  if(frame){
+    const text=`第 ${round} 輪結算中`;
+    $('#phaseLabel').textContent=text;
+    $('#turnTitle').textContent=text;
+    $('#roundNum').textContent=String(round).padStart(2,'0');
+    $('#actionTitle').textContent=text;
+    $('#actorBadge').textContent='交戰';
+    for(const side of Rules.SIDES){
+      $(`#${side}Morale`).innerHTML=`${frame.morale[side]} <small>士氣</small>`;
+      $(`#${side}Meter`).style.width=frame.morale[side]+'%';
+      $(`#${side}Status`).textContent='結算中';
+    }
+    return;
+  }
   const weatherPending=Rules.weatherEnabled(G)&&!Rules.weatherReady(G);
   const turnStatus = weatherPending?'天時核對中':G.phase === 'reveal' ? '雙方確認・技能揭露' : G.phase === 'done' ? '對局結束'
     : isComputer(side) ? `${playerName(side)}・${side === G.first ? '先手' : '後手'}` : `${playerName(side)}行動`;
@@ -870,6 +883,26 @@ function render() {
   }
   $('#actorBadge').textContent = playerName(side);
   $('#actionTitle').textContent = G.phase === 'reveal' ? '等待技能揭露' : G.done ? '戰局結算' : '佈陣與暗選技能';
+}
+
+function render() {
+  if (!G) return;
+  const focused = document.activeElement;
+  const focusCell = focused?.classList.contains('cell') ? { x: focused.dataset.x, y: focused.dataset.y } : null;
+  const focusSelector = focused?.id ? `#${focused.id}` : focused?.dataset?.unitType ? `[data-unit-type="${focused.dataset.unitType}"]${focused.dataset.unitId ? `[data-unit-id="${focused.dataset.unitId}"]` : ':not([data-unit-id])'}` : focused?.dataset?.skillChoice ? `[data-skill-choice="${focused.dataset.skillChoice}"]` : focused?.dataset?.moveSelection ? `[data-move-selection="${focused.dataset.moveSelection}"]` : null;
+  reconcileDraft();
+  renderBoard();
+  const side = currentSide();
+  const gameRules = Rules.settingsFor(G);
+  $('#rulesSkillText').textContent = `槍兵破陣突刺（耗 ${gameRules.skills.charge.cost}，攻擊 +3）、盾兵架盾（耗 ${gameRules.skills.guard.cost}，防禦 +3）、將軍整隊救援（耗 ${gameRules.skills.heal.cost}，治療相鄰受傷友軍）。技能費用結算後至少保留 1 士氣；無接敵的突刺／架盾不發動也不扣費。`;
+  const formation=gameRules.shape;
+  $('#rulesSurroundText').textContent = `己方新落點連接舊友軍，至少一枚接敵，佈陣後有兩氣以上且兩枚戰後存活，連氣 +${formation.link}。若救起原本一氣的接敵舊棋，改得解圍 +${formation.rescue}，同一入場棋限領一次。把接敵舊敵棋從兩氣壓至一氣，戰後存活得逼氣 +${formation.pressure}。${gameRules.surroundBeforeCombat ? '雙方佈陣後零氣、接敵且未計分的敵棋先記包圍收入，同輪擊殺可另加分' : '交戰前零氣、接觸敵軍且交戰後仍存活的敵棋才給包圍分'}，每枚累計最多 +${gameRules.surroundMoralePerUnit}（已逼氣只補差額）。包圍、解圍、逼氣、連氣依序計入，同類按棋子編號，合計每輪最多 +${gameRules.surroundMoraleCap}，達上限未入帳者也標記，重派不重置。擊倒盾／槍／將軍使攻方 +3／+3／+8、守方 −${gameRules.units.shield.moraleOnDeath}／−${gameRules.units.spear.moraleOnDeath}／−14。全輪收支合併，再限制 0–100。`;
+  $('#rulesMoraleText').textContent = gameRules.attackMoraleBonus ? `高士氣：扣除撤回及合法技能成本後、尚未加本輪收入的士氣至少 ${gameRules.attackMoraleThreshold}，本輪全軍攻擊 +${gameRules.attackMoraleBonus}。技能費至少保留 1，不得預支戰果。` : '本變體不提供高士氣攻擊加成；技能仍不得預支戰果，付費後至少剩 1。';
+  $('#variantLabel').textContent = Rules.weatherEnabled(G)?rulesProfileName(G.profile):G.profile;
+  $('.score-row').classList.toggle('has-attack-bonus', !!gameRules.attackMoraleBonus);
+  $('.score-row').style.setProperty('--attack-threshold', `${gameRules.attackMoraleThreshold}%`);
+  $('#lobbyVersion').textContent = `${GAME_VERSION} · ${rulesProfileName(NETWORK_PROFILE)}；只與相同規則配對。`;
+  renderRoundHeader();
   $('#actionContent').innerHTML = actionContent(side);
   renderTurnDock();
   renderRoundFlow();

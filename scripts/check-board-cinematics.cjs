@@ -35,22 +35,35 @@ async function main(){const h=await startHarness(out),results=[];let page;try{
   const fixture=await flankFixture(page);assert.deepEqual([fixture.hp.before,fixture.hp.after],[14,12]);assert.deepEqual(fixture.attacks.filter(a=>a[1]===4).map(a=>a.slice(0,3)),[[1,4,0],[2,4,3]]);
   const window=page.locator('.fc-battle-window');assert.equal(await window.getAttribute('role'),'dialog');assert.equal(await window.getAttribute('aria-modal'),'false');assert.match(await window.locator('h2').innerText(),/第 6 輪交戰/);assert.equal(await window.locator('.fc-battle-piece').count(),4);assert.equal(await page.locator('#board .fc-battle-overlay').count(),0);
   assert.equal(await window.locator('.fc-battle-trace[data-source-id="1"][data-target-id="4"]').count(),0);assert.equal(await window.locator('.fc-battle-unit[data-unit-id="1"][data-strikes="C4"]').count(),0);assert.equal(await window.locator('.fc-battle-trace[data-source-id="2"][data-target-id="4"]').count(),1);assert.equal(await window.locator('[data-coord="C4"] .fc-battle-flank').count(),1);assert.equal(await window.locator('[data-coord="C4"] .fc-battle-flank').textContent(),'有夾擊');assert.doesNotMatch(await page.locator('.fc-battle-live').innerText(),/C3→C4|夾擊\s*[＋+]1/);
-  await page.evaluate(()=>{window.observedHp=[];const n=document.querySelector('.fc-battle-window [data-coord="C4"] .fc-battle-hp');new MutationObserver(()=>observedHp.push(n.textContent)).observe(n,{subtree:true,childList:true,characterData:true});});
-  await window.locator('[data-coord="C4"] .fc-battle-hp').filter({hasText:'12/14'}).waitFor();assert.equal(await window.getAttribute('data-phase'),'attack');
-  const attacker=window.locator('.fc-battle-unit[data-unit-id="2"][data-strikes="C4"] .fc-battle-piece');
-  const motion=await attacker.evaluate(n=>({
-    transform:getComputedStyle(n).transform,pose:n.querySelector('.fc-warrior.has-poses')?.style.backgroundPosition
-  }));
-  assert.ok(motion.pose);
-  assert.notEqual(motion.transform,'none');
-  await page.waitForTimeout(215);
-  const position2=await attacker.evaluate(n=>({
-    transform:getComputedStyle(n).transform,pose:n.querySelector('.fc-warrior').style.backgroundPosition
-  }));
-  assert.notEqual(position2.transform,motion.transform,'Only a positive source lunges');
-  assert.notEqual(position2.pose,motion.pose,'The character also changes its articulated pose');
+  // Sample actual attack frames. Playwright polling + a fixed sleep can
+  // otherwise take both readings after the character has returned home.
+  await page.evaluate(()=>{
+    const win=document.querySelector('.fc-battle-window');
+    const hp=win.querySelector('[data-coord="C4"] .fc-battle-hp');
+    const attacker=win.querySelector('.fc-battle-unit[data-unit-id="2"][data-strikes="C4"] .fc-battle-piece');
+    window.observedHp=[];window.attackFrames=[];
+    new MutationObserver(()=>observedHp.push(hp.textContent)).observe(hp,{subtree:true,childList:true,characterData:true});
+    function sample(){
+      if(!win.isConnected)return;
+      if(win.dataset.phase==='attack'){
+        const transform=getComputedStyle(attacker).transform;
+        const pose=attacker.querySelector('.fc-warrior.has-poses')?.style.backgroundPosition;
+        const matrix=new DOMMatrixReadOnly(transform);
+        attackFrames.push({transform,pose,x:matrix.m41,scale:matrix.a,hp:hp.textContent});
+      }
+      requestAnimationFrame(sample);
+    }
+    requestAnimationFrame(sample);
+  });
+  await page.waitForFunction(()=>attackFrames.some(f=>f.hp==='12/14'));
   const hpBar=await window.locator('[data-coord="C4"] .fc-battle-meter i').evaluate(n=>n.style.width);assert.ok(Math.abs(parseFloat(hpBar)-12/14*100)<.01);const bounds=await window.boundingBox();assert.ok(bounds.x>=0&&bounds.y>=0&&bounds.x+bounds.width<=viewport.width+1&&bounds.y+bounds.height<=viewport.height+1);assert.ok((await window.locator('.fc-battle-window-skip').boundingBox()).height>=44);
   await page.screenshot({path:path.join(out,`${viewport.width}-battle-attack.png`)});await page.waitForFunction(()=>!FangcunBattleView.getTiming(document.querySelector('#board')).playing);assert.equal(await page.evaluate(()=>JSON.stringify(Rules.publicSnapshot(G))),JSON.stringify(fixture.snapshot));assert.deepEqual(await page.evaluate(()=>observedHp),['12/14'],'one target HP update, independent of the number of attack shares');
+  const frames=await page.evaluate(()=>attackFrames);
+  // Small duels stage black on the right. Distinguish lunging from hit recoil.
+  const motion=frames.find(f=>f.x < -5 && f.scale>1 && f.pose);
+  assert.ok(motion,'C5 must visibly lunge left toward C4 with its character pose loaded');
+  assert.ok(frames.slice(frames.indexOf(motion)+1).some(f=>f.pose && f.pose!==motion.pose && f.x>motion.x+3),
+    'The character must both change articulated pose and return from the strike');
   results.push({case:'formal-zero-share-flank-and-independent-miniature-battle',viewport,fixture,motion,timing:await page.evaluate(()=>FangcunBattleView.getTiming(document.querySelector('#board'))),passed:true});
   await page.evaluate(()=>{const s=structuredClone(G.lastSettlement);s.hp=s.hp.map(r=>({...r,maxHp:Rules.maxHp(Rules.unitById(G,r.id))}));delete s.visual;s.attackEvents=[];FangcunBattleView.render(document.querySelector('#board'),{gameId:'legacy-no-sources',settlement:s,units:G.units});});assert.equal(await page.locator('.fc-battle-window .fc-battle-trace').count(),0);assert.equal(await page.locator('.fc-battle-window .fc-battle-unit[data-strikes]').count(),0);assert.ok(await page.locator('.fc-battle-window .fc-battle-piece').count()>0);await page.locator('.fc-battle-window-skip').click();
   results.push({case:'legacy-without-sources-only-shows-official-target-HP',viewport,passed:true});await c.close();

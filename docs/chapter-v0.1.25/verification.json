@@ -1,0 +1,1383 @@
+{
+  "chromium": [
+    {
+      "earlyResizeAndScroll": true
+    },
+    {
+      "mode": "normal",
+      "reply": "block",
+      "skip": false,
+      "frames": 89,
+      "phases": [
+        "prepare",
+        "heal",
+        "attack",
+        "casualties",
+        "accounts"
+      ],
+      "bad": [],
+      "finished": true,
+      "lesson": "首輪 A1、A2 兩枚盾兵都存活。\n未得解圍分，黑方 B2 將 壓到只剩 A3 一氣。",
+      "round": "第 2/6 輪",
+      "actor": "等電腦",
+      "score": {
+        "white": 50,
+        "black": 55
+      },
+      "hp": [
+        13,
+        13,
+        11,
+        15
+      ],
+      "history": 1,
+      "actions": 2
+    },
+    {
+      "mode": "fast",
+      "reply": "block",
+      "skip": false,
+      "frames": 31,
+      "phases": [
+        "prepare",
+        "heal",
+        "attack",
+        "casualties",
+        "accounts"
+      ],
+      "bad": [],
+      "finished": true,
+      "lesson": "首輪 A1、A2 兩枚盾兵都存活。\n未得解圍分，黑方 B2 將 壓到只剩 A3 一氣。",
+      "round": "第 2/6 輪",
+      "actor": "等電腦",
+      "score": {
+        "white": 50,
+        "black": 55
+      },
+      "hp": [
+        13,
+        13,
+        11,
+        15
+      ],
+      "history": 1,
+      "actions": 2
+    },
+    {
+      "mode": "static",
+      "reply": "block",
+      "skip": false,
+      "frames": 55,
+      "phases": [
+        "accounts"
+      ],
+      "bad": [],
+      "finished": true,
+      "lesson": "首輪 A1、A2 兩枚盾兵都存活。\n未得解圍分，黑方 B2 將 壓到只剩 A3 一氣。",
+      "round": "第 2/6 輪",
+      "actor": "等電腦",
+      "score": {
+        "white": 50,
+        "black": 55
+      },
+      "hp": [
+        13,
+        13,
+        11,
+        15
+      ],
+      "history": 1,
+      "actions": 2
+    },
+    {
+      "mode": "normal",
+      "reply": "block",
+      "skip": true,
+      "frames": 1,
+      "phases": [
+        "prepare"
+      ],
+      "bad": [],
+      "finished": true,
+      "lesson": "首輪 A1、A2 兩枚盾兵都存活。\n未得解圍分，黑方 B2 將 壓到只剩 A3 一氣。",
+      "round": "第 2/6 輪",
+      "actor": "等電腦",
+      "score": {
+        "white": 50,
+        "black": 55
+      },
+      "hp": [
+        13,
+        13,
+        11,
+        15
+      ],
+      "history": 1,
+      "actions": 2
+    },
+    {
+      "mode": "fast",
+      "reply": "skip",
+      "skip": false,
+      "frames": 31,
+      "phases": [
+        "prepare",
+        "heal",
+        "attack",
+        "casualties",
+        "accounts"
+      ],
+      "bad": [],
+      "finished": true,
+      "lesson": "首輪 A1、A2 兩枚盾兵都存活。\n解圍 +5，雙方佈陣後有 A3、B2 兩氣。",
+      "round": "第 2/6 輪",
+      "actor": "等電腦",
+      "score": {
+        "white": 55,
+        "black": 50
+      },
+      "hp": [
+        13,
+        13,
+        14
+      ],
+      "history": 1,
+      "actions": 2
+    },
+    {
+      "mode": "fast",
+      "reply": "far",
+      "skip": false,
+      "frames": 29,
+      "phases": [
+        "prepare",
+        "heal",
+        "attack",
+        "casualties",
+        "accounts"
+      ],
+      "bad": [],
+      "finished": true,
+      "lesson": "首輪 A1、A2 兩枚盾兵都存活。\n解圍 +5，雙方佈陣後有 A3、B2 兩氣。",
+      "round": "第 2/6 輪",
+      "actor": "等電腦",
+      "score": {
+        "white": 55,
+        "black": 50
+      },
+      "hp": [
+        13,
+        13,
+        14,
+        16
+      ],
+      "history": 1,
+      "actions": 2
+    },
+    {
+      "restored": [
+        "same-local-game",
+        1,
+        55,
+        false,
+        "首輪 A1、A2 兩枚盾兵都存活。\n未得解圍分，黑方 B2 將 壓到只剩 A3 一氣。"
+      ]
+    },
+    {
+      "finish": [
+        true,
+        "第 16/16 輪",
+        "結算中",
+        false,
+        0
+      ],
+      "defense": true
+    },
+    {
+      "viewport": [
+        1366,
+        768
+      ],
+      "dense": true,
+      "touch": false,
+      "zoom": 1,
+      "metrics": {
+        "twoDigits": true,
+        "minGap": 0,
+        "overflow": 0
+      }
+    },
+    {
+      "viewport": [
+        375,
+        844
+      ],
+      "dense": true,
+      "touch": true,
+      "zoom": 1,
+      "metrics": {
+        "twoDigits": true,
+        "minGap": 0.875,
+        "overflow": 0
+      }
+    },
+    {
+      "viewport": [
+        683,
+        340
+      ],
+      "dense": true,
+      "touch": false,
+      "zoom": 2,
+      "metrics": {
+        "twoDigits": true,
+        "minGap": 0.5,
+        "overflow": 0
+      }
+    }
+  ],
+  "levels": [
+    {
+      "id": "advanced-vs-novice",
+      "higher": "advanced",
+      "lower": "novice",
+      "pairs": 20,
+      "games": 40,
+      "meanScoreHigher": 0.65,
+      "ci95": [
+        0.5,
+        0.775
+      ],
+      "bootstrapSamples": 20000,
+      "bootstrapUnit": "paired two-game cluster",
+      "bootstrapSeed": 3085863415,
+      "criteria": {
+        "meanAtLeast": 0.6,
+        "ciLowerStrictlyGreaterThan": 0.5
+      },
+      "status": "NOT VERIFIED"
+    },
+    {
+      "id": "standard-vs-advanced",
+      "higher": "standard",
+      "lower": "advanced",
+      "pairs": 20,
+      "games": 40,
+      "meanScoreHigher": 0.6,
+      "ci95": [
+        0.45,
+        0.75
+      ],
+      "bootstrapSamples": 20000,
+      "bootstrapUnit": "paired two-game cluster",
+      "bootstrapSeed": 559522682,
+      "criteria": {
+        "meanAtLeast": 0.6,
+        "ciLowerStrictlyGreaterThan": 0.5
+      },
+      "status": "NOT VERIFIED"
+    },
+    {
+      "id": "hard-vs-standard",
+      "higher": "hard",
+      "lower": "standard",
+      "pairs": 20,
+      "games": 40,
+      "meanScoreHigher": 0.625,
+      "ci95": [
+        0.475,
+        0.775
+      ],
+      "bootstrapSamples": 20000,
+      "bootstrapUnit": "paired two-game cluster",
+      "bootstrapSeed": 3368737017,
+      "criteria": {
+        "meanAtLeast": 0.6,
+        "ciLowerStrictlyGreaterThan": 0.5
+      },
+      "status": "NOT VERIFIED"
+    }
+  ],
+  "novice": [
+    [
+      "A",
+      "center-370003-0",
+      24,
+      "limit",
+      0,
+      1,
+      0
+    ],
+    [
+      "B",
+      "center-370003-0",
+      24,
+      "limit",
+      0,
+      1,
+      0
+    ],
+    [
+      "C",
+      "center-370003-0",
+      24,
+      "limit",
+      0,
+      1,
+      0
+    ],
+    [
+      "A",
+      "center-370003-1",
+      24,
+      "limit",
+      0,
+      1,
+      0
+    ],
+    [
+      "B",
+      "center-370003-1",
+      24,
+      "limit",
+      0,
+      1,
+      0
+    ],
+    [
+      "C",
+      "center-370003-1",
+      24,
+      "limit",
+      0,
+      1,
+      0
+    ],
+    [
+      "A",
+      "center-370004-0",
+      24,
+      "limit",
+      1,
+      2,
+      0
+    ],
+    [
+      "B",
+      "center-370004-0",
+      24,
+      "limit",
+      1,
+      2,
+      0
+    ],
+    [
+      "C",
+      "center-370004-0",
+      24,
+      "limit",
+      1,
+      2,
+      0
+    ],
+    [
+      "A",
+      "center-370004-1",
+      22,
+      "zero",
+      1,
+      3,
+      1
+    ],
+    [
+      "B",
+      "center-370004-1",
+      22,
+      "zero",
+      1,
+      3,
+      1
+    ],
+    [
+      "C",
+      "center-370004-1",
+      22,
+      "zero",
+      1,
+      3,
+      1
+    ],
+    [
+      "A",
+      "center-370005-0",
+      24,
+      "limit",
+      0,
+      1,
+      0
+    ],
+    [
+      "B",
+      "center-370005-0",
+      24,
+      "limit",
+      0,
+      1,
+      0
+    ],
+    [
+      "C",
+      "center-370005-0",
+      24,
+      "limit",
+      0,
+      1,
+      0
+    ],
+    [
+      "A",
+      "center-370005-1",
+      24,
+      "limit",
+      1,
+      1,
+      0
+    ],
+    [
+      "B",
+      "center-370005-1",
+      24,
+      "limit",
+      1,
+      1,
+      0
+    ],
+    [
+      "C",
+      "center-370005-1",
+      24,
+      "limit",
+      1,
+      1,
+      0
+    ],
+    [
+      "A",
+      "center-370006-0",
+      24,
+      "limit",
+      1,
+      1,
+      0
+    ],
+    [
+      "B",
+      "center-370006-0",
+      24,
+      "limit",
+      1,
+      1,
+      0
+    ],
+    [
+      "C",
+      "center-370006-0",
+      24,
+      "limit",
+      1,
+      1,
+      0
+    ],
+    [
+      "A",
+      "center-370006-1",
+      24,
+      "limit",
+      2,
+      1,
+      2
+    ],
+    [
+      "B",
+      "center-370006-1",
+      24,
+      "limit",
+      1,
+      4,
+      2
+    ],
+    [
+      "C",
+      "center-370006-1",
+      24,
+      "limit",
+      2,
+      1,
+      2
+    ],
+    [
+      "A",
+      "center-370007-0",
+      19,
+      "zero",
+      0,
+      0,
+      0
+    ],
+    [
+      "B",
+      "center-370007-0",
+      19,
+      "zero",
+      0,
+      0,
+      0
+    ],
+    [
+      "C",
+      "center-370007-0",
+      19,
+      "zero",
+      0,
+      0,
+      0
+    ],
+    [
+      "A",
+      "center-370007-1",
+      18,
+      "zero",
+      0,
+      1,
+      0
+    ],
+    [
+      "B",
+      "center-370007-1",
+      18,
+      "zero",
+      0,
+      1,
+      0
+    ],
+    [
+      "C",
+      "center-370007-1",
+      18,
+      "zero",
+      0,
+      1,
+      0
+    ],
+    [
+      "A",
+      "flank-370003-0",
+      24,
+      "limit",
+      1,
+      3,
+      1
+    ],
+    [
+      "B",
+      "flank-370003-0",
+      24,
+      "limit",
+      1,
+      3,
+      1
+    ],
+    [
+      "C",
+      "flank-370003-0",
+      24,
+      "limit",
+      1,
+      3,
+      1
+    ],
+    [
+      "A",
+      "flank-370003-1",
+      24,
+      "limit",
+      2,
+      2,
+      3
+    ],
+    [
+      "B",
+      "flank-370003-1",
+      24,
+      "limit",
+      2,
+      2,
+      3
+    ],
+    [
+      "C",
+      "flank-370003-1",
+      24,
+      "limit",
+      2,
+      2,
+      3
+    ],
+    [
+      "A",
+      "flank-370004-0",
+      24,
+      "limit",
+      1,
+      1,
+      1
+    ],
+    [
+      "B",
+      "flank-370004-0",
+      24,
+      "limit",
+      1,
+      1,
+      1
+    ],
+    [
+      "C",
+      "flank-370004-0",
+      24,
+      "limit",
+      1,
+      1,
+      1
+    ],
+    [
+      "A",
+      "flank-370004-1",
+      24,
+      "limit",
+      1,
+      1,
+      1
+    ],
+    [
+      "B",
+      "flank-370004-1",
+      24,
+      "limit",
+      1,
+      0,
+      1
+    ],
+    [
+      "C",
+      "flank-370004-1",
+      24,
+      "limit",
+      1,
+      1,
+      1
+    ],
+    [
+      "A",
+      "flank-370005-0",
+      24,
+      "limit",
+      1,
+      1,
+      1
+    ],
+    [
+      "B",
+      "flank-370005-0",
+      24,
+      "limit",
+      0,
+      1,
+      0
+    ],
+    [
+      "C",
+      "flank-370005-0",
+      24,
+      "limit",
+      0,
+      1,
+      0
+    ],
+    [
+      "A",
+      "flank-370005-1",
+      18,
+      "zero",
+      1,
+      2,
+      0
+    ],
+    [
+      "B",
+      "flank-370005-1",
+      18,
+      "zero",
+      1,
+      2,
+      0
+    ],
+    [
+      "C",
+      "flank-370005-1",
+      18,
+      "zero",
+      1,
+      2,
+      0
+    ],
+    [
+      "A",
+      "flank-370006-0",
+      24,
+      "limit",
+      1,
+      0,
+      1
+    ],
+    [
+      "B",
+      "flank-370006-0",
+      24,
+      "limit",
+      1,
+      0,
+      1
+    ],
+    [
+      "C",
+      "flank-370006-0",
+      24,
+      "limit",
+      1,
+      0,
+      1
+    ],
+    [
+      "A",
+      "flank-370006-1",
+      17,
+      "zero",
+      0,
+      0,
+      0
+    ],
+    [
+      "B",
+      "flank-370006-1",
+      17,
+      "zero",
+      0,
+      0,
+      0
+    ],
+    [
+      "C",
+      "flank-370006-1",
+      17,
+      "zero",
+      0,
+      0,
+      0
+    ],
+    [
+      "A",
+      "flank-370007-0",
+      24,
+      "zero",
+      0,
+      1,
+      0
+    ],
+    [
+      "B",
+      "flank-370007-0",
+      24,
+      "zero",
+      0,
+      1,
+      0
+    ],
+    [
+      "C",
+      "flank-370007-0",
+      24,
+      "zero",
+      0,
+      1,
+      0
+    ],
+    [
+      "A",
+      "flank-370007-1",
+      19,
+      "zero",
+      0,
+      0,
+      0
+    ],
+    [
+      "B",
+      "flank-370007-1",
+      19,
+      "zero",
+      0,
+      0,
+      0
+    ],
+    [
+      "C",
+      "flank-370007-1",
+      19,
+      "zero",
+      0,
+      0,
+      0
+    ],
+    [
+      "A",
+      "corner-370003-0",
+      24,
+      "limit",
+      1,
+      3,
+      0
+    ],
+    [
+      "B",
+      "corner-370003-0",
+      24,
+      "limit",
+      1,
+      3,
+      0
+    ],
+    [
+      "C",
+      "corner-370003-0",
+      24,
+      "limit",
+      1,
+      3,
+      0
+    ],
+    [
+      "A",
+      "corner-370003-1",
+      18,
+      "zero",
+      0,
+      1,
+      1
+    ],
+    [
+      "B",
+      "corner-370003-1",
+      18,
+      "zero",
+      0,
+      1,
+      1
+    ],
+    [
+      "C",
+      "corner-370003-1",
+      18,
+      "zero",
+      0,
+      1,
+      1
+    ],
+    [
+      "A",
+      "corner-370004-0",
+      16,
+      "hundred",
+      0,
+      0,
+      1
+    ],
+    [
+      "B",
+      "corner-370004-0",
+      16,
+      "hundred",
+      0,
+      0,
+      1
+    ],
+    [
+      "C",
+      "corner-370004-0",
+      16,
+      "hundred",
+      0,
+      0,
+      1
+    ],
+    [
+      "A",
+      "corner-370004-1",
+      18,
+      "zero",
+      0,
+      0,
+      0
+    ],
+    [
+      "B",
+      "corner-370004-1",
+      18,
+      "zero",
+      0,
+      0,
+      0
+    ],
+    [
+      "C",
+      "corner-370004-1",
+      18,
+      "zero",
+      0,
+      0,
+      0
+    ],
+    [
+      "A",
+      "corner-370005-0",
+      24,
+      "limit",
+      0,
+      0,
+      0
+    ],
+    [
+      "B",
+      "corner-370005-0",
+      24,
+      "limit",
+      0,
+      0,
+      0
+    ],
+    [
+      "C",
+      "corner-370005-0",
+      24,
+      "limit",
+      0,
+      0,
+      0
+    ],
+    [
+      "A",
+      "corner-370005-1",
+      24,
+      "limit",
+      0,
+      1,
+      0
+    ],
+    [
+      "B",
+      "corner-370005-1",
+      24,
+      "limit",
+      0,
+      1,
+      0
+    ],
+    [
+      "C",
+      "corner-370005-1",
+      24,
+      "limit",
+      0,
+      1,
+      0
+    ],
+    [
+      "A",
+      "corner-370006-0",
+      24,
+      "limit",
+      1,
+      1,
+      0
+    ],
+    [
+      "B",
+      "corner-370006-0",
+      24,
+      "limit",
+      1,
+      1,
+      0
+    ],
+    [
+      "C",
+      "corner-370006-0",
+      24,
+      "limit",
+      1,
+      1,
+      0
+    ],
+    [
+      "A",
+      "corner-370006-1",
+      24,
+      "limit",
+      1,
+      0,
+      0
+    ],
+    [
+      "B",
+      "corner-370006-1",
+      24,
+      "limit",
+      1,
+      0,
+      0
+    ],
+    [
+      "C",
+      "corner-370006-1",
+      24,
+      "limit",
+      1,
+      0,
+      0
+    ],
+    [
+      "A",
+      "corner-370007-0",
+      24,
+      "limit",
+      0,
+      1,
+      1
+    ],
+    [
+      "B",
+      "corner-370007-0",
+      24,
+      "limit",
+      0,
+      1,
+      1
+    ],
+    [
+      "C",
+      "corner-370007-0",
+      24,
+      "limit",
+      0,
+      1,
+      1
+    ],
+    [
+      "A",
+      "corner-370007-1",
+      24,
+      "limit",
+      1,
+      1,
+      1
+    ],
+    [
+      "B",
+      "corner-370007-1",
+      24,
+      "limit",
+      1,
+      1,
+      1
+    ],
+    [
+      "C",
+      "corner-370007-1",
+      24,
+      "limit",
+      1,
+      1,
+      1
+    ],
+    [
+      "A",
+      "general-370003-0",
+      24,
+      "limit",
+      3,
+      2,
+      1
+    ],
+    [
+      "B",
+      "general-370003-0",
+      21,
+      "zero",
+      1,
+      6,
+      1
+    ],
+    [
+      "C",
+      "general-370003-0",
+      24,
+      "limit",
+      3,
+      2,
+      1
+    ],
+    [
+      "A",
+      "general-370003-1",
+      21,
+      "zero",
+      2,
+      2,
+      1
+    ],
+    [
+      "B",
+      "general-370003-1",
+      24,
+      "limit",
+      3,
+      1,
+      2
+    ],
+    [
+      "C",
+      "general-370003-1",
+      24,
+      "limit",
+      2,
+      3,
+      1
+    ],
+    [
+      "A",
+      "general-370004-0",
+      24,
+      "limit",
+      1,
+      3,
+      0
+    ],
+    [
+      "B",
+      "general-370004-0",
+      24,
+      "limit",
+      0,
+      2,
+      0
+    ],
+    [
+      "C",
+      "general-370004-0",
+      24,
+      "limit",
+      1,
+      3,
+      0
+    ],
+    [
+      "A",
+      "general-370004-1",
+      24,
+      "limit",
+      1,
+      2,
+      2
+    ],
+    [
+      "B",
+      "general-370004-1",
+      24,
+      "limit",
+      1,
+      2,
+      2
+    ],
+    [
+      "C",
+      "general-370004-1",
+      24,
+      "limit",
+      1,
+      3,
+      1
+    ],
+    [
+      "A",
+      "general-370005-0",
+      24,
+      "zero",
+      1,
+      0,
+      0
+    ],
+    [
+      "B",
+      "general-370005-0",
+      24,
+      "zero",
+      1,
+      0,
+      0
+    ],
+    [
+      "C",
+      "general-370005-0",
+      24,
+      "zero",
+      1,
+      0,
+      0
+    ],
+    [
+      "A",
+      "general-370005-1",
+      24,
+      "limit",
+      1,
+      2,
+      1
+    ],
+    [
+      "B",
+      "general-370005-1",
+      24,
+      "limit",
+      1,
+      2,
+      1
+    ],
+    [
+      "C",
+      "general-370005-1",
+      24,
+      "limit",
+      1,
+      2,
+      1
+    ],
+    [
+      "A",
+      "general-370006-0",
+      19,
+      "zero",
+      1,
+      0,
+      0
+    ],
+    [
+      "B",
+      "general-370006-0",
+      19,
+      "zero",
+      1,
+      0,
+      0
+    ],
+    [
+      "C",
+      "general-370006-0",
+      19,
+      "zero",
+      1,
+      0,
+      0
+    ],
+    [
+      "A",
+      "general-370006-1",
+      19,
+      "zero",
+      1,
+      1,
+      1
+    ],
+    [
+      "B",
+      "general-370006-1",
+      19,
+      "zero",
+      1,
+      1,
+      1
+    ],
+    [
+      "C",
+      "general-370006-1",
+      19,
+      "zero",
+      1,
+      1,
+      1
+    ],
+    [
+      "A",
+      "general-370007-0",
+      24,
+      "limit",
+      0,
+      0,
+      0
+    ],
+    [
+      "B",
+      "general-370007-0",
+      24,
+      "limit",
+      0,
+      0,
+      0
+    ],
+    [
+      "C",
+      "general-370007-0",
+      24,
+      "limit",
+      0,
+      0,
+      0
+    ],
+    [
+      "A",
+      "general-370007-1",
+      24,
+      "limit",
+      0,
+      2,
+      0
+    ],
+    [
+      "B",
+      "general-370007-1",
+      24,
+      "limit",
+      0,
+      2,
+      0
+    ],
+    [
+      "C",
+      "general-370007-1",
+      24,
+      "limit",
+      0,
+      2,
+      0
+    ]
+  ]
+}

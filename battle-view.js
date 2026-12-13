@@ -40,11 +40,13 @@
   }
   function modeFor(data){return data.flat||preference==='static'||motion?.matches||!threeD()||global.navigator?.deviceMemory<=2?'2d':'3d';}
   function finish(s,reason='finished'){
+    const wasPlaying=s.playing;
     const owned=s.overlay?.contains(s.doc.activeElement)||s.doc.activeElement===s.skip;
     if(s.playing&&reason!=='finished')global.WarSound?.stop('battle');
     if(s.raf)global.cancelAnimationFrame(s.raf);s.raf=null;s.playing=false;active.delete(s);s.resize?.disconnect();s.resize=null;
     s.overlay?.remove();s.overlay=null;s.skip.hidden=true;s.board.classList.remove('fc-battle-playing');s.board.dataset.battleState='settled';
     if(s.timing&&!s.timing.completedAt){s.timing.completedAt=global.performance.now();s.timing.elapsedMs=s.timing.completedAt-s.timing.startedAt;s.timing.reason=reason;s.timing.meanFrameGapMs=s.timing.frames?s.timing.frameGapTotalMs/s.timing.frames:0;}
+    if(wasPlaying)s.data.onFrame?.();
     for(const resolve of s.waiters)resolve();s.waiters.clear();
     if(owned){const target=s.opener?.isConnected&&s.opener!==s.doc.body&&s.opener!==s.doc.documentElement&&!s.opener.disabled&&!s.opener.closest('[hidden],[inert]')&&s.opener.getClientRects().length?s.opener:s.options.querySelector('summary');target?.focus({preventScroll:true});}
   }
@@ -276,6 +278,7 @@
   }
   function update(s){
     if(!s.overlay)return;const {phase,mode}=s;s.overlay.dataset.phase=phase;s.overlay.dataset.mode=mode;s.board.dataset.battleMode=mode;
+    s.data.onFrame?.();
     playCue(s,phase);
     s.skillText.textContent=s.skillLines.map(k=>phase==='prepare'||phase==='heal'?k.start:k.final).join('　·　');
     for(const {node,label,final} of s.totals)
@@ -312,6 +315,12 @@
     s.heard=new Set();s.duration=durationFor(s);s.timing.requestedMs=s.duration;s.playing=true;s.phase=s.mode==='2d'?'accounts':'prepare';s.lastFrame=null;s.opener=s.doc.activeElement;
     s.clockStart=s.timing.startedAt;active.add(s);board.classList.add('fc-battle-playing');board.dataset.battleState='playing';build(s);s.raf=global.requestAnimationFrame(t=>frame(s,t));return{played:true,key};
   }
+  function currentFrame(board,gameId){
+    const s=states.get(board);
+    if(!s?.playing||s.data.gameId!==gameId)return null;
+    const r=s.data.settlement,key=s.phase==='accounts'?'final':'start';
+    return {round:r.round,morale:{white:r.morale.white[key],black:r.morale.black[key]}};
+  }
   function whenIdle(board){const s=states.get(board);return s?.playing?new Promise(resolve=>s.waiters.add(resolve)):Promise.resolve();}
   function skip(board){const s=states.get(board);if(s)finish(s,'skipped');}
   function destroy(board){const s=states.get(board);if(!s)return;finish(s,'destroyed');s.controls.remove();board.classList.remove('fc-battle-board','fc-battle-flat');delete board.dataset.battleState;delete board.dataset.battleMode;states.delete(board);}
@@ -319,7 +328,7 @@
   motion?.addEventListener?.('change',e=>{if(e.matches)for(const s of active){s.mode='2d';s.phase='accounts';update(s);}});
   global.document?.addEventListener('visibilitychange',()=>{if(global.document.hidden)for(const s of active)finish(s,'backgrounded');});
   global.document?.addEventListener('keydown',e=>{if(e.key==='Escape'&&active.size){e.preventDefault();for(const s of active)finish(s,'keyboard-skip');}});
-  global.FangcunBattleView=Object.freeze({render,skip,destroy,getTiming,whenIdle,
+  global.FangcunBattleView=Object.freeze({render,skip,destroy,getTiming,whenIdle,currentFrame,
     getPreference:()=>preference,
     setPreference(board,value){
       if(!['normal','fast','static'].includes(value))return;
