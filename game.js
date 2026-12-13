@@ -90,7 +90,7 @@ function canAct(side = currentSide()) {
   return !!net && net.stage === 'match' && net.ready && playingMatch(net) && !!net.partnerId && !net.outbox && side === net.color;
 }
 
-function startGame(mode = 'vs-ai', gameId = null, difficulty = null, stage = null) {
+function startGame(mode = 'vs-ai', gameId = null, difficulty = null, stage = null, trial = false) {
   const selectedDifficulty=normalizeAiDifficulty(difficulty||G?.aiDifficulty||localStorage.getItem('fangcun.aiDifficulty'));
   cancelAiSearch();
   cancelPresentations();
@@ -102,7 +102,7 @@ function startGame(mode = 'vs-ai', gameId = null, difficulty = null, stage = nul
   $('#matchMode').value = matchMode;
   G = Rules.createState({ mode: matchMode, gameId:gameId || (matchMode==='vs-ai'?randomId():null), profile:NETWORK_PROFILE });
   G.aiDifficulty=selectedDifficulty;
-  if(stage)Jianghu.setup(G,book,stage);
+  if(stage)Jianghu.setup(G,book,stage,trial);
   if(matchMode==='online')sessionStorage.removeItem('fangcun.local-game.v1');
   if(!stage&&matchMode==='vs-ai')localStorage.setItem('fangcun.aiDifficulty',selectedDifficulty);
   inspectedUnitId = null;
@@ -117,7 +117,7 @@ function startGame(mode = 'vs-ai', gameId = null, difficulty = null, stage = nul
   G.log.unshift(`第 01 輪 · 對局開始，白方先手。`);
   draft = emptyDraft();
   roundSecrets = { white: null, black: null };
-  localStorage.setItem('fangcun.matchMode', matchMode);
+  if (!trial) localStorage.setItem('fangcun.matchMode', matchMode);
   if(!stage)localStorage.setItem('fangcun.rulesProfile', NETWORK_PROFILE);
   render();
 }
@@ -241,6 +241,7 @@ function chooseDeployType(type, unitId = null) {
 }
 
 function chooseNoSkill() {
+  if (matchMedia('(max-width:900px)').matches) choicePanels.skill = false;
   draft.skillChosen = true;
   draft.skill = null;
   draft.skillStage = null;
@@ -248,6 +249,8 @@ function chooseNoSkill() {
   draft.actorId = null;
   skillNotice = '';
   render();
+  focusSkillChoices();
+  fitDraftBoard();
 }
 
 function chooseSkillType(skill) {
@@ -273,13 +276,17 @@ function chooseSkillType(skill) {
     draft.skillStage = 'actor';
     draft.actorId = null;
   }
-  choicePanels.skill = true;
+  choicePanels.skill = !matchMedia('(max-width:900px)').matches;
   render();
   focusSkillChoices();
+  fitDraftBoard();
 }
 
 function focusSkillChoices() {
-  if (!draft.skillStage) return;
+  if (!draft.skillStage) {
+    if (!choicePanels.skill) $('[data-choice-panel="skill"] summary')?.focus({preventScroll:true});
+    return;
+  }
   $('#boardTask').scrollIntoView({ block:'start', behavior:'auto' });
   const selected = boardEl.querySelector(draft.skillStage === 'target' ? '.skill-target' : '.caster-eligible');
   if (selected) {
@@ -304,6 +311,7 @@ function setDraftMove(move) {
   reconcileDraft();
   if (matchMedia('(max-width: 760px)').matches) choicePanels.move = false;
   render();
+  fitDraftBoard();
 }
 
 function handleCellClick(x, y) {
@@ -638,9 +646,10 @@ function actionContent(side) {
         ${skillButton('guard', `架盾 · ${gameRules.skills.guard.cost}`, '盾兵防禦 +3；未接敵可預選')}
         ${skillButton('heal', `整隊救援 · ${gameRules.skills.heal.cost}`, `將軍治療相鄰舊友軍，最多 ${general ? Rules.configuredHeal(general) : Rules.CONFIG.units.general.levels[0].heal} HP；目標須點選`)}
         <button id="noSkill" aria-pressed="${draft.skillChosen && !draft.skill}" class="secondary-button ${draft.skillChosen && !draft.skill ? 'active' : ''}">不放技能（預設）</button>
-      </div>${artButton}${contactReminder}${draft.skillStage ? `<p class="action-help">${skillStageHelp} <button id="cancelSkillPick" class="inline-button">取消選擇</button></p>` : `<p class="action-help">${skillStageHelp}</p>`}
+      </div>${contactReminder}<p class="action-help">${skillStageHelp}</p>
       ${skillNotice ? `<p class="skill-notice" role="status">${skillNotice}</p>` : ''}
     </details>
+    ${artButton}${draft.skillStage ? '<button id="cancelSkillPick" class="inline-button">取消選擇</button>' : ''}
   </div>`;
 }
 
@@ -709,6 +718,7 @@ function renderTurnDock() {
   }
   if (!waiting && !G.done && !Rules.weatherReady(G)) {reason=skillNotice || '正在擲本輪天時；結果確定後自動開放佈陣。';label='擲骰中';enabled=false;}
   $('#turnDock').dataset.waitingStage = waiting?.stage || (G.done ? 'done' : busy ? 'sending' : resolving ? 'resolving' : 'choosing');
+  renderFieldStatus(waiting);
   $('#turnSummary').textContent = summary;
   $('#confirmReason').textContent = reason;
   $('#confirmTurn').disabled = !enabled;
@@ -1772,13 +1782,13 @@ function handleActionClick(event) {
   if (button.id === 'newGame' || button.id==='restartSolo') {
     if (isOnline()) { openOnlineLobby(); return; }
     if(hasGameProgress()&&!window.confirm('重新開始會放棄本局棋步與骰果，不能返回。要重新開始嗎？'))return;
-    if(G.campaign)launchStage(G.campaign.stage);else startGame('vs-ai');
+    if(G.campaign)launchStage(G.campaign.stage,!!G.campaign.trial);else startGame('vs-ai');
     return;
   }
   if (button.id === 'resultRestart') {
     $('#result').close();
     if (isOnline()) { quickMatch(); return; }
-    if(G.campaign)launchStage(G.campaign.stage);else startGame('vs-ai',null,$('#nextAiDifficulty').value);
+    if(G.campaign)launchStage(G.campaign.stage,!!G.campaign.trial);else startGame('vs-ai',null,$('#nextAiDifficulty').value);
     return;
   }
   if ((button.dataset.moveSelection || button.dataset.unitType || button.dataset.skillChoice || ['noSkill','cancelSkillPick','cancelMovePreview'].includes(button.id)) && !canAct()) return;
@@ -1853,6 +1863,10 @@ if (savedSession?.rulesVersion === RULES_VERSION && savedSession.profile === NET
 } else {
   if (savedSessionText) clearSavedSession();
   const mode = initialMode(),sharedCode=new URLSearchParams(location.search).get('room');
+  if (!sharedCode && new URLSearchParams(location.search).get('trial')==='gate3-24') {
+    if (!await restoreLocalGame(true)) launchStage(3,true);
+    return;
+  }
   if(mode==='vs-ai'&&!sharedCode&&await restoreLocalGame())return;
   if(G)return;
   const url=new URLSearchParams(location.search);

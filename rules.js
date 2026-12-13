@@ -6,7 +6,7 @@
   if (root) root.FangcunRules = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   const CONFIG = freeze({
-    gameVersion: 'v0.1.20',
+    gameVersion: 'v0.1.21',
     networkVersion: 'fc-rules-8',
     profileId: 'A-fix-D5',
     onlineProfiles: ['A-fix-D5', 'TianShi-D5'],
@@ -98,7 +98,7 @@
   const settingsFor = state => {
     const base = PROFILES[state?.profile] || CONFIG;
     const limit = campaignOf(state)?.limit;
-    return [6,8].includes(limit) ? {...base,roundLimit:limit} : base;
+    return ([6,8].includes(limit) || (limit===16 && state.campaign.stage===3)) ? {...base,roundLimit:limit} : base;
   };
 
   const SIDES = ['white', 'black'];
@@ -655,6 +655,44 @@
     return buildCombatSnapshot(view, effects);
   }
 
+  // Exhaust one public round, never consult the real AI or pending secrets.
+  // ids is the union across replies. together is the maximum in any ONE reply.
+  function lethalReplies(state, side, move, ownSkill = null) {
+    if (state.matchMode !== 'vs-ai' || !move || !weatherReady(state)) return null;
+    const root = decisionSnapshot(state);
+    root[searching] = true;
+    root.roundHistory = []; root.lastSettlement = null;
+    const after = projectMove(root, side, move);
+    if (!after || (ownSkill && !canUseSkill(after,side,ownSkill))) return null;
+    const enemy = other(side);
+    const base = combatSnapshot(after,{[side]:ownSkill});
+    const exposed = after.units.filter(u => onBoard(u) && u.owner === side && previewHp(u,base)>0);
+    if (!exposed.length) return {ids:[],together:0};
+    const atRisk = new Set();
+    let together = 0;
+    const replies = after.phase === 'reveal' ? [null] : listLegalMoves(after,enemy);
+    for (const reply of replies) {
+      const view = reply ? projectMove(after,enemy,reply) : after;
+      if (!view || view.phase !== 'reveal') continue;
+      for (const skill of listSkillChoices(view,enemy)) {
+        const combat = combatSnapshot(view,{[side]:ownSkill,[enemy]:skill});
+        let count = 0;
+        for (const unit of exposed) {
+          if (previewHp(unit,combat)===0) { atRisk.add(unit.id); count++; }
+        }
+        together = Math.max(together,count);
+        if (together === exposed.length) break;
+      }
+      if (together === exposed.length) break;
+    }
+    return {ids:exposed.map(u=>u.id).filter(id=>atRisk.has(id)),together};
+  }
+
+  function previewHp(unit, combat) {
+    const healing = combat.healing.find(h=>h.targetId===unit.id)?.amount || 0;
+    return Math.max(0,unit.hp+healing-(combat.damage.get(unit.id)||0));
+  }
+
   // Explain only this public position and the acting player's selected intent.
   // No opponent intent, secret draft or commitment is consulted or returned.
   function analyzeTurnPreview(state, side, move, ownSkill = null) {
@@ -681,7 +719,7 @@
         defense:defense(unit),skillDefense:combat.guards.get(unit.id)||0,
         flankBonus:incoming>0?(combat.flankBonus.get(unit.id)||0):0,
         damageBefore:before.damage.get(unit.id) ?? null,
-        expectedHp:Math.max(0,unit.hp+healing-damage),
+        expectedHp:previewHp(unit,combat),
         liberties:airById.get(unit.id)||[],surroundScored:!!unit.scoredBy[other(unit.owner)],surround:null};
     });
     const lookup=new Map(rows.map(u=>[u.id,u]));
@@ -1562,7 +1600,7 @@
     maxHp, attack, defense, configuredHeal, actualHealAmount, skillValue, levelStats,
     boardUnitAt, onBoard, neighbors, group, liberties, libertyPoints, isLegalPlacement,
     legalPlacements, listLegalMoves, validateMove, applyTurn, projectMove,
-    canUseSkill, listSkillChoices, combatSnapshot, resolveRound, analyzeTurnPreview, resultPresentation,
+    canUseSkill, listSkillChoices, combatSnapshot, resolveRound, analyzeTurnPreview, lethalReplies, resultPresentation,
     publicSnapshot, decisionSnapshot, formationNames, totalLivingHp, moraleWinner, analyzeMovePreview, chooseAiTurn, aiRandom, pickAiChoice, scorePosition, reviewRoundChoices,
   };
 });

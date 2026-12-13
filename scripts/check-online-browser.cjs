@@ -178,10 +178,14 @@ async function main() {
     console.error('PASS: same-profile invite handshake');
     await a.locator('[data-unit-type="spear"]').click();
     await a.locator('button.cell[aria-label^="D4"]').click();
+    assert.ok(await a.evaluate(()=>!replyWorker&&!replyJob&&document.querySelector('#lethalNote').hidden));
+    assert.match(await a.locator('#battlePreview').innerText(),/對手尚未佈陣/);
     await a.locator('#confirmTurn').dblclick();
     await b.waitForFunction(() => !!G.confirmations.white, null, { timeout });
     await b.locator('[data-unit-type="shield"]').click();
     await b.locator('button.cell[aria-label^="D5"]').click();
+    assert.ok(await b.evaluate(()=>!replyWorker&&!replyJob&&document.querySelector('#lethalNote').hidden));
+    assert.match(await b.locator('#battlePreview').innerText(),/已納入對手佈陣/);
     await b.locator('#confirmTurn').dblclick();
     await Promise.all([a, b].map(p => p.waitForFunction(() => G.round === 2, null, { timeout })));
     const hp = await a.evaluate(() => G.units.map(unit => [unit.owner, unit.hp]));
@@ -219,7 +223,7 @@ async function main() {
     }
     const final = await a.evaluate(() => ({ round: G.round, morale: G.morale, result: G.result, actions: G.actionIds.length }));
     assert.equal(final.actions, turns);
-    reports.push({ scenario: 'same-profile-invite-full-game', passed: true, baselineHp: hp, turns, final });
+    reports.push({ scenario: 'same-profile-invite-full-game', passed: true, gameId:await a.evaluate(()=>G.gameId), baselineHp: hp, turns, final });
     console.error('PASS: complete invitation game');
     const previousGameId=await a.evaluate(()=>G.gameId);
     await Promise.all([a.locator('#resultRestart').click(),b.locator('#resultRestart').click()]);
@@ -228,6 +232,10 @@ async function main() {
     assert.notEqual(restart.gameId,previousGameId);assert.deepEqual({round:restart.round,morale:restart.morale,units:restart.units,mode:restart.mode},{round:1,morale:{white:50,black:50},units:0,mode:'online'});
     reports.push({scenario:'terminal-rematch-new-game-empty-50-online',passed:true,restart});
     await shared.close();
+    if(process.env.FANGCUN_BROWSER_CASE==='invite-only'){
+      assert.deepEqual(errors,[]);
+      return;
+    }
 
     // Independent contexts use the same queue, then must both reach one private game.
     const ca = await context(), cb = await context(390);

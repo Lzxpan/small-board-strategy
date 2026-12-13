@@ -95,13 +95,16 @@ function handleRuleVariantChange(){
  $('#rules').close();startGame(mode,mode==='online'?randomId():null);if(mode==='online')openOnlineLobby(false);
 }
 
+function soloSaveKey(trial) {
+ return trial ? 'fangcun.trial-gate3.v1' : 'fangcun.local-game.v1';
+}
 function saveLocalGame(){
  if(!G||isOnline()||!G.gameId)return;
- try{sessionStorage.setItem('fangcun.local-game.v1',JSON.stringify({rulesVersion:RULES_VERSION,profile:G.profile,state:Rules.copyState(G),draft,roundSecrets}));}catch{/* Do not substitute a new roll if storage is unavailable. */}
+ try{sessionStorage.setItem(soloSaveKey(G.campaign?.trial),JSON.stringify({rulesVersion:RULES_VERSION,profile:G.profile,state:Rules.copyState(G),draft,roundSecrets}));}catch{/* Do not substitute a new roll if storage is unavailable. */}
 }
-async function restoreLocalGame(){
- let saved;try{saved=JSON.parse(sessionStorage.getItem('fangcun.local-game.v1')||'null');}catch{return false;}
- if(!saved||saved.rulesVersion!==RULES_VERSION||(!saved.state?.campaign&&saved.profile!==NETWORK_PROFILE)||saved.state?.matchMode!=='vs-ai')return false;
+async function restoreLocalGame(trial=false){
+ let saved;try{saved=JSON.parse(sessionStorage.getItem(soloSaveKey(trial))||'null');}catch{return false;}
+ if(!saved||!!saved.state?.campaign?.trial!==trial||saved.rulesVersion!==RULES_VERSION||(!saved.state?.campaign&&saved.profile!==NETWORK_PROFILE)||saved.state?.matchMode!=='vs-ai')return false;
  try{
   const helpers=await import(new URL(`./online.mjs?v=${GAME_VERSION}`,location.href).href);
   if(!Jianghu.validLoadout(saved.state)||saved.profile!==saved.state.profile)return false;

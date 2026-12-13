@@ -166,3 +166,39 @@ body[data-skin="3"] .board{--wood:#87a8a3;border-color:#446261}
 #stageRewards .reward{width:100%;text-align:center;color:#fff0dc}
 #result.stage-result .eyebrow{display:none}
 #result.stage-result #nextStage:not([hidden])+#resultRestart{background:#273735;color:#e8e6d6;border:1px solid #79674a}
+
+/* The compact score strip takes over only when the full turn header scrolls away. */
+.field-status{
+  position:fixed;inset:0 0 auto;z-index:14;pointer-events:none;
+  display:flex;align-items:center;justify-content:center;gap:clamp(7px,2vw,18px);
+  padding:calc(5px + env(safe-area-inset-top)) 6px 5px;background:#122323;
+  border-bottom:1px solid #ac8b55;color:#f8edda;font-size:14px;line-height:23px;
+  font-variant-numeric:tabular-nums;box-shadow:0 3px 8px #05141152;
+}
+.field-status[hidden]{display:none}
+#fieldAction{color:#ffda8d}
+#fieldWhite,#fieldBlack{padding:0 8px;border-radius:4px;font-weight:bold}
+#fieldWhite{background:#f7ecd1;color:#182321}
+#fieldBlack{background:#0b1111;border:1px solid #90876d}
+#turnDock .battle-preview>b{display:flex;align-items:baseline;justify-content:space-between;gap:4px;flex-wrap:wrap}
+#turnDock .battle-preview>b span{font:normal 13px/1.35 system-ui,sans-serif;color:#f4dfbc}
+.decision-hp{color:#fff4d6;font-weight:600}
+.counter-check{color:#c5cecb;font-size:12px}
+.counter-risk{background:#502c20;color:#ffe3c3;padding:3px 5px;border-radius:3px}
+#cancelSkillPick{min-height:44px;color:#ffe2a1}
+@media(max-width:900px) and (min-height:501px){
+  .deployment-controls{top:calc(36px + env(safe-area-inset-top));background:#172727}
+  .board,.board-task,.cell,[data-choice-panel="skill"]{scroll-margin-top:100px}
+  #useArt,#cancelSkillPick{order:0;width:100%}
+  #turnDock .battle-preview{font-size:14px}
+  #turnDock:has(.battle-preview:not(.preview-idle)) #turnSummary{display:none}
+}
+@media(min-width:650px) and (max-height:500px){
+  .field-status{right:376px;font-size:13px;gap:6px}
+  #turnDock{max-height:62dvh;overflow:auto;padding:3px 6px}
+  #turnDock .battle-preview{line-height:1.22}
+  #turnDock .battle-preview p{margin:1px 0}
+  #turnDock:has(.battle-preview:not(.preview-idle)) #turnSummary{display:none}
+  .game-layout .board{width:min(314px,calc(100dvh - 48px))}
+  .board-panel{padding-bottom:40px}
+}

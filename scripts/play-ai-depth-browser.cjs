@@ -4,7 +4,8 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
 const {startHarness}=require('./fixtures/browser-harness.cjs');
 const {choose}=require('./play-dice-comparison-browser.cjs');
 const out=process.argv[2]||'/tmp/fangcun-ai-depth-games';
-const openings=process.argv.includes('--all')?['D4盾','C3盾','D4槍','D3將','C5盾']:['D4盾'];
+const openings=process.argv.includes('--clarity')?['D4盾','C3槍','D3將','A1盾','C5盾']
+  :process.argv.includes('--all')?['D4盾','C3盾','D4槍','D3將','C5盾']:['D4盾'];
 const levels=['novice','advanced','standard','hard'];
 (async()=>{
  const h=await startHarness(out),games=[];

@@ -25,7 +25,7 @@
     ['天下棋聖','hard','charge','留意兩翼集火。看準一輪，以突刺終結殘局。','','','balanced']
   ].map(([name,difficulty,objective,hint,white,black,style='balanced'],i)=>({
     id:i+1,chapter:Math.floor(i/3),name,difficulty,objective,hint,white,black,style,
-    limit:[6,8,R.CONFIG.roundLimit][i%3],profile:i<3?R.CONFIG.profileId:R.CONFIG.dice.profileId
+    limit:i===2?16:[6,8,R.CONFIG.roundLimit][i%3],profile:i<3?R.CONFIG.profileId:R.CONFIG.dice.profileId
   }));
   const goals={rescue:'解圍得分',link:'前線連氣得分',kills:'擊倒敵棋',pressure:'逼氣得分',surround:'包圍得分',heal:'發動救援',guard:'發動架盾',charge:'發動突刺'};
   const empty=()=>({version:1,seals:stages.map(()=>0),trained:[],art:'guard',skin:0,title:0});
@@ -52,10 +52,10 @@
     const data=parse(JSON.stringify(p));
     store.setItem(key,JSON.stringify(data));return data;
   }
-  function setup(s,p,id){
+  function setup(s,p,id,trial=false){
     const stage=stages[id-1];
-    if(!stage||id>clears(p)+1||s.matchMode!=='vs-ai'||s.profile!==stage.profile||s.units.length||s.round!==1)throw Error('無法開始此關');
-    s.campaign={stage:id,trained:[...p.trained],art:p.art,used:false,limit:stage.limit,style:stage.style};
+    if(!stage||(trial?id!==3:id>clears(p)+1)||s.matchMode!=='vs-ai'||s.profile!==stage.profile||s.units.length||s.round!==1)throw Error('無法開始此關');
+    s.campaign={stage:id,trained:[...p.trained],art:p.art,used:false,limit:trial?24:stage.limit,style:stage.style,...(trial?{trial:true}:{})};
     s.aiDifficulty=stage.difficulty;
     for(const side of R.SIDES)for(const token of stage[side].split(' ').filter(Boolean)){
       const [pos,hp]=token.split(':');
@@ -67,7 +67,9 @@
     if(!c)return s.units.every(u=>u.trained===undefined);
     const stage=stages[c.stage-1];
     return stage&&s.matchMode==='vs-ai'&&stage.id===c.stage&&s.profile===stage.profile&&s.aiDifficulty===stage.difficulty&&
-      c.limit===stage.limit&&c.style===stage.style&&typeof c.used==='boolean'&&Object.hasOwn(arts,c.art)&&
+      (c.limit===stage.limit || (c.stage===3 && c.limit===24)) &&
+      (c.trial===undefined || (c.trial===true && c.stage===3 && c.limit===24)) &&
+      s.round<=c.limit && c.style===stage.style&&typeof c.used==='boolean'&&Object.hasOwn(arts,c.art)&&
       Array.isArray(c.trained)&&c.trained.length<=2&&new Set(c.trained).size===c.trained.length&&
       c.trained.every(t=>Object.hasOwn(R.CONFIG.units,t))&&s.units.every(u=>
         !!u.trained===(u.owner==='white'&&c.trained.includes(u.type))&&u.hp<=R.maxHp(u));
@@ -78,7 +80,7 @@
   }
   function award(p,s){
     const index=s.campaign.stage-1;
-    if(!validLoadout(s)||index>clears(p)||R.resultPresentation(s)?.winner!=='white')return 0;
+    if(s.campaign.trial||!validLoadout(s)||index>clears(p)||R.resultPresentation(s)?.winner!=='white')return 0;
     const mask=1|(goalMet(s)?2:0)|(R.generalOf(s,'white')?.alive?4:0);
     p.seals[index]|=mask;return mask;
   }

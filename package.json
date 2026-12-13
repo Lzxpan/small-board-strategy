@@ -1,9 +1,14 @@
 {
   "name": "small-board-strategy",
-  "version": "0.1.20",
+  "version": "0.1.21",
   "private": true,
   "scripts": {
     "test": "node --test test/*.test.cjs test/*.test.mjs",
+    "test:clarity": "node scripts/check-clarity-browser.cjs",
+    "bench:clarity": "node scripts/bench-clarity-browser.cjs",
+    "playtest:gates": "node scripts/play-gates-browser.cjs",
+    "study:clarity": "node scripts/study-clarity.cjs",
+    "replay:clarity": "node scripts/report-clarity.cjs",
     "test:journey": "node scripts/check-journey-browser.cjs",
     "test:sound": "node scripts/check-sound.cjs",
     "test:campaign": "node scripts/check-campaign.cjs",
