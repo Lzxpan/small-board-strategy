@@ -60,7 +60,7 @@ function generalFirst(a,b){
   return Number(b.type==='general')-Number(a.type==='general')||a.y-b.y||a.x-b.x;
 }
 function unitLabel(u){return u.coord+unitTypeName(u.type);}
-function renderFieldStatus(waiting){
+function renderFieldStatus(waiting,frame){
   const seat=viewerSide();
   for(const id of ['boardSeat','fieldSeat']){
     const el=$('#'+id);
@@ -70,10 +70,11 @@ function renderFieldStatus(waiting){
   const action=G.done?'已結束':resolving?'結算中':waiting?.label||(
     busy?'送出中':!Rules.weatherReady(G)?'核對天時中':G.phase==='reveal'?'結算中':
     isComputer(currentSide())?'等電腦':canAct()?'你行動':'等對手');
-  $('#fieldRound').textContent=`第 ${G.round}/${Rules.settingsFor(G).roundLimit} 輪`;
-  $('#fieldAction').textContent=action;
-  $('#fieldWhite').textContent=`白 ${G.morale.white}`;
-  $('#fieldBlack').textContent=`黑 ${G.morale.black}`;
+  const {round,morale}=frame||G;
+  $('#fieldRound').textContent=`第 ${round}/${Rules.settingsFor(G).roundLimit} 輪`;
+  $('#fieldAction').textContent=frame?'結算中':action;
+  $('#fieldWhite').textContent=`白 ${morale.white}`;
+  $('#fieldBlack').textContent=`黑 ${morale.black}`;
   syncFieldStatus();
 }
 function syncFieldStatus(){
@@ -81,8 +82,12 @@ function syncFieldStatus(){
   const anchor=$('.match-head').getBoundingClientRect();
   bar.hidden=!anchor.height||anchor.top>=0;
 }
-window.addEventListener('scroll',syncFieldStatus,{passive:true});
-window.addEventListener('resize',syncFieldStatus);
+// Scroll restoration can run between this script and game.js (which defines $).
+document.addEventListener('DOMContentLoaded',()=>{
+  window.addEventListener('scroll',syncFieldStatus,{passive:true});
+  window.addEventListener('resize',syncFieldStatus);
+  syncFieldStatus();
+});
 
 function fitDraftBoard(){
   if(!G||!canAct()||!draft.move||document.querySelector('dialog[open]')||!matchMedia('(max-width:900px)').matches)return;
@@ -128,7 +133,11 @@ function renderBattleDecision(){
  const fee=draft.skill?Rules.settingsFor(G).skills[draft.skill.skill].cost:0;
  const income=Object.entries(p.formation?.[side]||{}).filter(([,n])=>n>0).map(([k,n])=>Rules.formationNames[k]+' +'+n);
  const cost=draft.skill?`${coordForId(projectedState(),draft.skill.actorId)} ${draft.skill.art?Jianghu.arts[draft.skill.skill].name:Rules.settingsFor(G).skills[draft.skill.skill].name} −${fee}${draft.skill.skill==='heal'?'':'（無接敵不收）'}`:draft.skillStage?'選技能中':'不放技能';
- add('p',`${income.join('、')||'棋形預估 +0'} · ${cost}`);
+ const lesson=G.campaign?.stage===1&&G.round===1&&deployed?.coord==='A2'&&!p.opponentConfirmed;
+ if(lesson){
+   condition.textContent='對手尚未佈陣 · 假設對手不放技能';
+   add('p',`A2 可接氣，解圍分未定。至少兩氣且雙棋存活才有解圍 +${Rules.settingsFor(G).shape.rescue} · ${cost}`,'decision-lesson');
+ }else add('p',`${income.join('、')||'棋形預估 +0'} · ${cost}`);
  if(draft.skill){const base=Rules.analyzeTurnPreview(G,side,draft.move,null);const changed=p.units.filter(u=>u.expectedHp!==base?.units.find(v=>v.id===u.id)?.expectedHp);const chosen=p.units.find(u=>u.id===(draft.skill.targetId||draft.skill.actorId));const rows=changed.length?changed:chosen?[chosen]:[];
   add('p',`不放／施放：${rows.slice(0,3).map(u=>`${u.owner===side?'我方':'敵方'}${u.coord}${unitTypeName(u.type)} ${base.units.find(v=>v.id===u.id)?.expectedHp??u.expectedHp}→${u.expectedHp} HP${u.expectedHp===0?'（仍會倒）':''}`).join('；')||'HP不變'}。`,'decision-skill');}
 
@@ -144,23 +153,66 @@ function reviewGrid(title,rows,morale,reserveKnown=true){
  const p=document.createElement('p');p.textContent=`白 ${morale.white}／黑 ${morale.black} 士氣`;wrap.append(p);
  const board=document.createElement('div');board.className='review-grid';board.setAttribute('role','group');board.setAttribute('aria-label',title+'，公開盤面');
  for(let y=0;y<7;y++)for(let x=0;x<7;x++){
-   const cell=document.createElement('span'),u=rows.find(u=>u.x===x&&u.y===y&&!u.inReserve&&u.hp>0);
-   cell.className='review-cell';
+   const cell=document.createElement('button'),u=rows.find(u=>u.x===x&&u.y===y&&!u.inReserve&&u.hp>0);
+   cell.className='review-cell';cell.type='button';cell.dataset.coord=Rules.coord({x,y});
    if(u){
      const token=document.createElement('b'),hp=document.createElement('small');
      token.className='review-token '+u.owner;
-     token.textContent=Rules.CONFIG.units[u.type].glyph;
+     const name=document.createElement('span');name.textContent=Rules.CONFIG.units[u.type].glyph;
+     token.append(name);
      hp.textContent=String(u.hp);
      token.append(hp);
      cell.append(token);
      cell.title=`${Rules.coord(u)} ${sideName(u.owner)}${unitTypeName(u.type)} ${u.hp}/${u.maxHp} HP`;
-     cell.setAttribute('role','img');
      cell.setAttribute('aria-label',cell.title);
    }else cell.textContent=Rules.coord({x,y});
    board.append(cell);
  }
  wrap.append(board);
  const reserve=document.createElement('p');reserve.textContent='備戰：'+(!reserveKnown?'舊紀錄未保留':(rows.filter(u=>u.inReserve&&u.hp>0).map(u=>`${sideName(u.owner)}將 ${u.hp}/${u.maxHp}`).join('、')||'無'));wrap.append(reserve);return wrap;
+}
+function wireReview(r,initial){
+ const boards=$('#reviewBoards'),toggle=$('#reviewSwitch'),details=$('#reviewPiece');
+ const panels=[...boards.children];
+ function show(index){
+   boards.dataset.phase=String(index);
+   [...toggle.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
+ }
+ [...toggle.children].forEach((b,i)=>{
+   b.textContent=panels[i].querySelector('h3').textContent;
+   b.onclick=()=>show(i);
+ });
+ show(0);
+ // Keep the coordinate across panels. Old archived reports have only
+ // public text for hits. Show those lines verbatim, never infer a hit.
+ function select(coord){
+   for(const cell of boards.querySelectorAll('.review-cell')){
+     const picked=cell.dataset.coord===coord;
+     cell.tabIndex=picked?0:-1;
+     cell.setAttribute('aria-pressed',String(picked));
+   }
+   const at=rows=>rows.find(u=>!u.inReserve&&Rules.coord(u)===coord);
+   const a=at(r.boards.before),b=at(r.boards.after),u=a||b;
+   const hit=r.hits.find(line=>line.includes(' '+coord+' '));
+   const extra=[...r.actions,...r.outcomes].filter(line=>line.includes(coord));
+   const description=u?sideGlyph(u.owner)+Rules.CONFIG.units[u.type].glyph+' '+coord+
+     (a&&b?'｜HP '+a.hp+' → '+b.hp:b?'｜部署後剩 '+b.hp+' HP':'｜離開盤面'):coord+' 空位';
+   details.textContent='實戰　'+[hit||description,...extra].join(' · ');
+ }
+ boards.onclick=event=>{
+   const cell=event.target.closest('.review-cell');
+   if(cell)select(cell.dataset.coord);
+ };
+ boards.onkeydown=event=>{
+   const cell=event.target.closest('.review-cell');
+   const shift={ArrowUp:-7,ArrowDown:7,ArrowLeft:-1,ArrowRight:1}[event.key];
+   if(!cell||!shift)return;
+   event.preventDefault();
+   const cells=[...cell.parentNode.children],index=cells.indexOf(cell),target=index+shift;
+   if(!cells[target]||Math.abs(shift)===1&&Math.floor(target/7)!==Math.floor(index/7))return;
+   select(cells[target].dataset.coord);cells[target].focus();
+ };
+ select(initial||boards.querySelector('.review-token')?.parentNode.dataset.coord||'D4');
 }
 function openRoundReview(round,opener,entry){
  const record=G?.roundHistory.find(x=>x.round===round);
@@ -172,18 +224,20 @@ function openRoundReview(round,opener,entry){
  $('#reviewBoards').replaceChildren(
    reviewGrid(preMove?'落子前':'佈陣後、交戰前',before,morale(r.ledger[0]),preMove),
    reviewGrid('結算後',after,morale(r.ledger.at(-1)),reserveKnown));
+ wireReview(r,opener?.dataset.coord);
  $('#reviewTitle').textContent='第 '+round+' 輪公開回看';
  $('#reviewExplanation').textContent=r.lead.label+'。只還原公開資料，不可在原局改手或重擲。'+
    (preMove?'':'此輪沒有落子前盤面，以下顯示佈陣後盤面。');
+ if(opener?.classList.contains('retry-tip'))$('#reviewExplanation').textContent=opener.textContent;
  $('#reviewEvents').textContent=[...r.actions,...r.hits,...r.outcomes].join('　');
  $('#closeReview').textContent=entry?'回到戰報':'回到結果';
- $('#roundReview').showModal();$('#reviewTitle').focus({preventScroll:true});
+ $('#roundReview').showModal();$('#roundReview').scrollTop=0;$('#reviewTitle').focus({preventScroll:true});
 }
 function renderSurroundDiagrams(){const root=$('#surroundDiagrams');if(!root||root.children.length)return;
  for(const [title,hp,caption]of [['封最後一氣，敵棋存活',4,'兩枚白棋封住角落黑棋最後一氣；戰後仍存活且未計分，每枚 +'],['同輪陣亡只計擊殺',0,'同一盤面黑棋被擊倒：只算擊殺，包圍 +0；已計分 ID 重派也不能重領。']]){
  const f=document.createElement('figure'),h=document.createElement('b');h.textContent=title;f.append(h);const diagram=document.createElement('pre');diagram.textContent=`  A B\n1 黑 白\n2 白 ·\n黑棋戰後 HP ${hp}`;f.append(diagram);const c=document.createElement('figcaption');c.textContent=caption+(hp?Rules.settingsFor(G).surroundMoralePerUnit+'，每輪上限 +'+Rules.settingsFor(G).surroundMoraleCap+'。':'');f.append(c);root.append(f);}
 }
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(b?.dataset.reviewRound)openRoundReview(Number(b.dataset.reviewRound),b);if(b?.id==='closeReview')$('#roundReview').close();});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(b?.dataset.reviewRound)openRoundReview(Number(b.dataset.reviewRound),b);if(b?.id==='closeReview'||b?.id==='closeReviewTop')$('#roundReview').close();});
 document.addEventListener('DOMContentLoaded',()=>{$('#roundReview').addEventListener('close',()=>{(reviewOpener?.isConnected?reviewOpener:$('#resultRestart')).focus({preventScroll:true});});renderSurroundDiagrams();const observer=new ResizeObserver(entries=>{document.documentElement.style.setProperty('--dock-height',Math.ceil(entries[0].target.getBoundingClientRect().height)+'px');});observer.observe($('#turnDock'));const gridObserver=new ResizeObserver(()=>{
  if(document.activeElement?.closest('#board,[data-choice-panel="skill"],#useArt'))fitDraftBoard();
 });gridObserver.observe($('#turnDock')); });

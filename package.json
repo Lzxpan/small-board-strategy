@@ -1,6 +1,6 @@
 {
   "name": "small-board-strategy",
-  "version": "0.1.24",
+  "version": "0.1.25",
   "private": true,
   "scripts": {
     "test": "node --test test/*.test.cjs test/*.test.mjs",
@@ -60,7 +60,9 @@
     "replay:ai-depth": "node scripts/replay-ai-depth.cjs",
     "test:factions-network": "node scripts/check-factions-network.cjs",
     "test:factions": "node scripts/check-factions-browser.cjs",
-    "test:warriors": "node scripts/check-warriors-browser.cjs"
+    "test:warriors": "node scripts/check-warriors-browser.cjs",
+    "study:chapter": "node scripts/study-first-chapter.cjs",
+    "test:chapter": "node scripts/check-first-chapter-browser.cjs"
   },
   "devDependencies": {
     "esbuild": "0.28.2",

@@ -1,0 +1,22 @@
+{
+  "gameId": "chapter-3-C3-4",
+  "trained": ["shield"],
+  "rows": [
+    {"white":{"move":{"kind":"deploy","unitType":"spear","x":2,"y":2},"skill":null},"black":{"move":{"kind":"deploy","unitType":"general","x":2,"y":1},"skill":null},"morale":{"white":50,"black":50}},
+    {"black":{"move":{"kind":"deploy","unitType":"shield","x":3,"y":2},"skill":null},"white":{"move":{"kind":"deploy","unitType":"general","x":3,"y":1},"skill":null},"morale":{"white":45,"black":53}},
+    {"white":{"move":{"kind":"deploy","unitType":"shield","x":2,"y":2},"skill":null},"black":{"move":{"kind":"deploy","unitType":"spear","x":3,"y":0},"skill":null},"morale":{"white":45,"black":56}},
+    {"black":{"move":{"kind":"withdraw","unitId":2},"skill":null},"white":{"move":{"kind":"withdraw","unitId":4},"skill":null},"morale":{"white":40,"black":51}},
+    {"white":{"move":{"kind":"deploy","unitType":"spear","x":2,"y":1},"skill":null},"black":{"move":{"kind":"deploy","unitType":"shield","x":3,"y":1},"skill":null},"morale":{"white":42,"black":53}},
+    {"black":{"move":{"kind":"deploy","unitType":"shield","x":4,"y":2},"skill":{"skill":"guard","actorId":3}},"white":{"move":{"kind":"deploy","unitType":"spear","x":3,"y":3},"skill":null},"morale":{"white":42,"black":51}},
+    {"white":{"move":{"kind":"deploy","unitType":"shield","x":4,"y":1},"skill":null},"black":{"move":{"kind":"deploy","unitType":"spear","x":4,"y":3},"skill":{"skill":"guard","actorId":8}},"morale":{"white":35,"black":50}},
+    {"black":{"move":{"kind":"deploy","unitType":"spear","x":4,"y":0},"skill":{"skill":"guard","actorId":8}},"white":{"move":{"kind":"deploy","unitType":"shield","x":3,"y":2},"skill":null},"morale":{"white":35,"black":46}},
+    {"white":{"move":{"kind":"deploy","unitType":"shield","x":3,"y":1},"skill":null},"black":{"move":{"kind":"deploy","unitType":"shield","x":4,"y":1},"skill":null},"morale":{"white":37,"black":48}},
+    {"black":{"move":{"kind":"deploy","unitType":"shield","x":3,"y":3},"skill":null},"white":{"move":{"kind":"deploy","unitType":"shield","x":2,"y":3},"skill":null},"morale":{"white":34,"black":53}},
+    {"white":{"move":{"kind":"deploy","unitType":"spear","x":3,"y":4},"skill":{"skill":"guard","actorId":14}},"black":{"move":{"kind":"deploy","unitType":"shield","x":2,"y":4},"skill":null},"morale":{"white":30,"black":53}},
+    {"black":{"move":{"kind":"deploy","unitType":"shield","x":4,"y":4},"skill":null},"white":{"move":{"kind":"deploy","unitType":"spear","x":1,"y":4},"skill":null},"morale":{"white":26,"black":51}},
+    {"white":{"move":{"kind":"deploy","unitType":"shield","x":3,"y":2},"skill":null},"black":{"move":{"kind":"deploy","unitId":2,"unitType":"general","x":5,"y":2},"skill":null},"morale":{"white":28,"black":53}},
+    {"black":{"move":{"kind":"deploy","unitType":"spear","x":3,"y":1},"skill":null},"white":{"move":{"kind":"deploy","unitType":"spear","x":2,"y":1},"skill":null},"morale":{"white":33,"black":48}},
+    {"white":{"move":{"kind":"deploy","unitType":"shield","x":3,"y":3},"skill":null},"black":{"move":{"kind":"deploy","unitType":"spear","x":3,"y":4},"skill":{"skill":"charge","actorId":12}},"morale":{"white":28,"black":48}},
+    {"black":{"move":{"kind":"deploy","unitType":"shield","x":3,"y":3},"skill":null},"white":{"move":{"kind":"skip"},"skill":null},"morale":{"white":23,"black":53}}
+  ]
+}

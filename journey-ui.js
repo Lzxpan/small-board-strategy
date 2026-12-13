@@ -57,6 +57,11 @@ function setSheet(title,html){
   $('#journeyStatus').textContent=bookError;
   if(!$('#journey').open)$('#journey').showModal();
 }
+function passOptions(stage,mission){
+  const goal=Jianghu.goals[stage.objective];
+  const alternative=mission?`<p class="lesson-option"><b>任務通關 · 1 枚戰印</b><br>${Jianghu.missions[stage.id]}</p>`:'';
+  return `<p>贏得對戰即可通關。勝出時，${goal}、部署將軍並存活各加 1 枚戰印。</p>${alternative}`;
+}
 function showStages(id){
   const J=Jianghu,stage=J.stages[id-1],n=J.clears(book);
   selectedStage=id;
@@ -66,8 +71,8 @@ function showStages(id){
     <div class="mission"><h3>第 ${id} 關　${stage.name}</h3>
     <b>${stage.limit} 輪 · ${Rules.AI_LEVELS[stage.difficulty].name} · ${rulesProfileName(stage.profile)}</b>
     <p>${stage.hint}</p>
-    <p>戰印　勝出通關 ／ ${J.goals[stage.objective]} ／ 部署將軍並存活</p>
-    <p>首勝　${({1:'修習點 +1',3:'孤鋒訣、青瓷棋盤與守關人',4:'修習點 +1',6:'回春訣、丹楓棋盤與破陣客',9:'墨玉棋盤與方寸棋聖'})[id]||'開啟下一關'}</p>
+    ${passOptions(stage,J.missions[id])}
+    <p>首次通關　${({1:'修習點 +1',3:'孤鋒訣、青瓷棋盤與守關人',4:'修習點 +1',6:'回春訣、丹楓棋盤與破陣客',9:'墨玉棋盤與方寸棋聖'})[id]||'開啟下一關'}</p>
     </div><button class="equip-link" data-route="library">武學　${J.arts[book.art].name}　·　修習 ${book.trained.length}/${J.points(book)}　調整 ›</button>
     <button class="ink-action" data-start-stage="${id}">進入第 ${id} 關</button>`);
 }
@@ -76,7 +81,7 @@ function showLibrary(){
   const select=(arr,key)=>`<select data-equip="${key}">${arr.map((x,i)=>`<option value="${i}" ${book[key]===i?'selected':''} ${n<i*3?'disabled':''}>${x}${n<i*3?' · 第 '+i*3+' 關':''}</option>`).join('')}</select>`;
   setSheet('藏經閣',`<p>已通過 ${n} / 9 關。修習與武學只適用江湖闖關。</p>
     <h3>修習　可分配 ${points-book.trained.length} 點</h3>
-    <p>第 1、4 關首勝各得 1 點。每個兵種最多 +1 HP，再按一次取回。</p>
+    <p>第 1、4 關首次通關各得 1 點。每個兵種最多 +1 HP，再按一次取回。</p>
     <div class="study-grid">${Object.entries(Rules.CONFIG.units).map(([t,v])=>{
       const trained=book.trained.includes(t);
       return `<button data-train="${t}" aria-pressed="${trained}" ${!trained&&points===book.trained.length?'disabled':''}>${v.name}　${Rules.maxHp({type:t,level:0,trained})} HP</button>`;}).join('')}</div>
@@ -98,15 +103,39 @@ function showMode(online){
     <p>對戰不套用闖關修習與武學。</p>
     <button class="ink-action" id="startMode">${online?'進入網路大廳':'開始對戰'}</button>`);
 }
+function lessonLines(){
+  const c=G.campaign;
+  if(!Jianghu.hasMission(G))return [];
+  if(c.stage===3){
+    const {rounds,morale}=Jianghu.defense;
+    const n=Jianghu.linkRounds(G),need=Math.max(0,rounds-n),left=c.limit-G.roundHistory.length;
+    return [`連氣或解圍 ${n}/${rounds} 輪　·　終局守住 ${morale} 士氣`,
+      ...(need>left?['得分輪數已不足，贏下對戰仍可通關。']:[])];
+  }
+  if(G.round===1&&!G.done)return ['下 A2 盾接上 A1，讓雙盾活過首輪。'];
+  const first=Jianghu.firstLesson(G);
+  if(!first?.held)return ['首輪雙盾未守住，贏下對戰仍可通關。'];
+  if(G.round!==2)return [G.done?'首輪雙盾已守住':'首輪雙盾已守住　·　撐到第 6 輪裁決即可通關'];
+  const score=first.rescue?`解圍 +${first.rescue}，雙方佈陣後有 ${first.air.join('、')} 兩氣。`:
+    first.blocker?`未得解圍分，黑方 ${first.blocker} 壓到只剩 ${first.air.join('、')} 一氣。`:'未得解圍分。';
+  const last=first.air[0];
+  const extend=first.air.length===1&&canAct()&&!draft.move&&Rules.isLegalPlacement(G,'white',last.charCodeAt(0)-65,+last[1]-1);
+  return ['首輪 A1、A2 兩枚盾兵都存活。',score+(extend?`試在 ${last} 接盾，看看能否留兩氣。`:'')];
+}
 function campaignBar(){
   const c=G.campaign,stage=c&&Jianghu.stages[c.stage-1];
   document.body.dataset.skin=book.skin;
   $('#stageInfo').hidden=!c;
+  const lesson=$('#missionNote'),lines=lessonLines();
+  lesson.classList.toggle('show-task',!!(draft.skillStage||skillNotice));
+  lesson.hidden=!lines.length;
+  lesson.replaceChildren(...lines.map((text,i)=>{
+    const el=document.createElement(i?'span':'b');el.textContent=text;return el;
+  }));
   $('.mode-picker').hidden=!!c;$('#ruleVariant').disabled=!!c;
   $('.round-pill i').textContent='/ '+Rules.settingsFor(G).roundLimit;
   if(c){
     $('#aiDifficultyLabel').hidden=$('#nextAiDifficultyLabel').hidden=true;
-    $('#stageInfo').textContent=`${c.stage} · ${stage.name} · ${G.round}/${c.limit}${c.trial?' · 對照試玩':''}`;
     $('#difficultyHelp').textContent=stage.hint+(c.trial?'　對照局不計進度':'　戰印 · '+Jianghu.goals[stage.objective]+(Jianghu.goalMet(G)?' ✓':''));
   }
 }
@@ -142,9 +171,25 @@ function campaignResult(presentation){
     node.textContent=label;box.append(node);
   }
   if(earned){
-    seals.forEach((v,i)=>line((earned&(1<<i)?'◆ ':'◇ ')+v,'seal'));
+    if(presentation.winner!=='white')line('◆ 任務通關 · 1 枚戰印。再戰取勝可挑戰額外戰印。','reward');
+    else seals.forEach((v,i)=>line((earned&(1<<i)?'◆ ':'◇ ')+v,'seal'));
     if(first)line(({1:'獲得 1 修習點，可到藏經閣加強兵種',3:'習得孤鋒訣 · 獲得青瓷棋盤',4:'獲得 1 修習點，可到藏經閣加強兵種',6:'習得回春訣 · 獲得丹楓棋盤',9:'九關全通 · 獲得墨玉棋盤與方寸棋聖稱號'}[c.stage]||'下一關已開啟'),'reward');
-  }else line(stage.hint,'reward');
+  }else if(!Jianghu.hasMission(G))line(stage.hint,'reward');
+  if(Jianghu.hasMission(G)&&presentation.winner!=='white'){
+    if(c.stage===1){
+      line(earned?'首輪雙盾都存活，已撐到第 6 輪裁決。':Jianghu.firstLesson(G)?.held?'首輪守住雙盾。下次要撐到第 6 輪裁決。':'再試一次，首輪下 A2 盾接上 A1，兩枚盾都要活過首輪。','reward');
+    }else{
+      const d=Jianghu.defense;
+      line(`連氣或解圍 ${Jianghu.linkRounds(G)}/${d.rounds} 輪 · 終局士氣 ${G.morale.white}（需 ${d.morale}）`,'reward');
+      const tip=Jianghu.retryTip(G);
+      if(tip){
+        const review=document.createElement('button');
+        review.className='retry-tip';review.dataset.reviewRound=tip.round;review.dataset.coord=tip.coord;
+        review.textContent=`回看第 ${tip.round} 輪 › 假設黑方出招不變，${tip.text}`;
+        box.append(review);
+      }else line('下次先讓盾接上前線友軍，留至少兩氣。新舊兩棋都活下來才有分。','reward');
+    }
+  }
   if(bookError)line(bookError,'reward');
 }
 document.addEventListener('click',e=>{
@@ -165,7 +210,9 @@ document.addEventListener('click',e=>{
   if(b.id==='nextStage'&&G?.reward?.earned)launchStage(G.campaign.stage+1);
   if(b.id==='stageInfo'&&G.campaign){
     const c=G.campaign,s=Jianghu.stages[c.stage-1];
-    setSheet(s.name,`<p>${s.hint}</p><p>${c.trial?'對照局不計戰印或通關進度。':'勝出即可通關。額外戰印　'+Jianghu.goals[s.objective]+' ／ 部署將軍並存活'}</p><p>${Jianghu.arts[c.art].name} · ${c.used?'已施放':'未使用'}　${Jianghu.arts[c.art].text}</p><p>修習　${c.trained.map(unitTypeName).join('、')||'無'}</p><button class="ink-action" data-close="journey">回到戰局</button>`);
+    const opening=c.stage===1&&G.roundHistory.length?Jianghu.firstLesson(G):null;
+    const summary=opening?.held?`<p>首輪雙盾存活，佈陣後共用氣位為 ${opening.air.join('、')}。解圍實收 +${opening.rescue}，至少需要兩氣。</p>`:'';
+    setSheet(s.name,`<p>${s.hint}</p>${summary}${c.trial?'<p>對照局不計戰印或通關進度。</p>':passOptions(s,Jianghu.hasMission(G))}<p>${Jianghu.arts[c.art].name} · ${c.used?'已施放':'未使用'}　${Jianghu.arts[c.art].text}</p><p>修習　${c.trained.map(unitTypeName).join('、')||'無'}</p><button class="ink-action" data-close="journey">回到戰局</button>`);
   }
   if(d.train||d.art){
     if(d.train){if(book.trained.includes(d.train))book.trained=book.trained.filter(t=>t!==d.train);

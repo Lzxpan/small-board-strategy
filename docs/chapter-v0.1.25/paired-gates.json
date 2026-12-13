@@ -1,0 +1,416 @@
+[
+  {
+    "gameId": "chapter-1-A2-1",
+    "id": 1,
+    "position": "A2",
+    "trained": [],
+    "winner": "white",
+    "round": 6,
+    "links": 0,
+    "old": 5,
+    "now": 5,
+    "white": 55,
+    "black": 53
+  },
+  {
+    "gameId": "chapter-1-A2-2",
+    "id": 1,
+    "position": "A2",
+    "trained": [],
+    "winner": "black",
+    "round": 6,
+    "links": 2,
+    "old": 0,
+    "now": 1,
+    "white": 24,
+    "black": 66
+  },
+  {
+    "gameId": "chapter-1-A2-3",
+    "id": 1,
+    "position": "A2",
+    "trained": [],
+    "winner": "white",
+    "round": 6,
+    "links": 2,
+    "old": 7,
+    "now": 7,
+    "white": 60,
+    "black": 56
+  },
+  {
+    "gameId": "chapter-1-A2-4",
+    "id": 1,
+    "position": "A2",
+    "trained": [],
+    "winner": "black",
+    "round": 6,
+    "links": 0,
+    "old": 0,
+    "now": 1,
+    "white": 52,
+    "black": 55
+  },
+  {
+    "gameId": "chapter-1-A2-5",
+    "id": 1,
+    "position": "A2",
+    "trained": [],
+    "winner": "white",
+    "round": 6,
+    "links": 3,
+    "old": 7,
+    "now": 7,
+    "white": 66,
+    "black": 48
+  },
+  {
+    "gameId": "chapter-1-A2-6",
+    "id": 1,
+    "position": "A2",
+    "trained": [],
+    "winner": "white",
+    "round": 6,
+    "links": 0,
+    "old": 5,
+    "now": 5,
+    "white": 56,
+    "black": 50
+  },
+  {
+    "gameId": "chapter-2-D6-1",
+    "id": 2,
+    "position": "D6",
+    "trained": [],
+    "winner": "white",
+    "round": 8,
+    "links": 4,
+    "old": 7,
+    "now": 7,
+    "white": 41,
+    "black": 34
+  },
+  {
+    "gameId": "chapter-2-D6-2",
+    "id": 2,
+    "position": "D6",
+    "trained": [
+      "shield"
+    ],
+    "winner": "white",
+    "round": 8,
+    "links": 6,
+    "old": 3,
+    "now": 3,
+    "white": 41,
+    "black": 33
+  },
+  {
+    "gameId": "chapter-2-D6-3",
+    "id": 2,
+    "position": "D6",
+    "trained": [],
+    "winner": "black",
+    "round": 8,
+    "links": 4,
+    "old": 0,
+    "now": 0,
+    "white": 36,
+    "black": 47
+  },
+  {
+    "gameId": "chapter-2-D6-4",
+    "id": 2,
+    "position": "D6",
+    "trained": [
+      "shield"
+    ],
+    "winner": "black",
+    "round": 8,
+    "links": 5,
+    "old": 0,
+    "now": 0,
+    "white": 42,
+    "black": 52
+  },
+  {
+    "gameId": "chapter-2-D6-5",
+    "id": 2,
+    "position": "D6",
+    "trained": [],
+    "winner": "black",
+    "round": 8,
+    "links": 3,
+    "old": 0,
+    "now": 0,
+    "white": 30,
+    "black": 43
+  },
+  {
+    "gameId": "chapter-2-D6-6",
+    "id": 2,
+    "position": "D6",
+    "trained": [
+      "shield"
+    ],
+    "winner": "white",
+    "round": 8,
+    "links": 6,
+    "old": 3,
+    "now": 3,
+    "white": 49,
+    "black": 32
+  },
+  {
+    "gameId": "chapter-3-D4-1",
+    "id": 3,
+    "position": "D4",
+    "trained": [],
+    "winner": "white",
+    "round": 16,
+    "links": 10,
+    "old": 7,
+    "now": 7,
+    "white": 62,
+    "black": 45
+  },
+  {
+    "gameId": "chapter-3-D4-2",
+    "id": 3,
+    "position": "D4",
+    "trained": [
+      "shield"
+    ],
+    "winner": "white",
+    "round": 16,
+    "links": 10,
+    "old": 7,
+    "now": 7,
+    "white": 53,
+    "black": 35
+  },
+  {
+    "gameId": "chapter-3-D4-3",
+    "id": 3,
+    "position": "D4",
+    "trained": [],
+    "winner": "black",
+    "round": 16,
+    "links": 8,
+    "old": 0,
+    "now": 1,
+    "white": 45,
+    "black": 49
+  },
+  {
+    "gameId": "chapter-3-D4-4",
+    "id": 3,
+    "position": "D4",
+    "trained": [
+      "shield"
+    ],
+    "winner": "white",
+    "round": 16,
+    "links": 10,
+    "old": 7,
+    "now": 7,
+    "white": 44,
+    "black": 41
+  },
+  {
+    "gameId": "chapter-3-D4-5",
+    "id": 3,
+    "position": "D4",
+    "trained": [],
+    "winner": "black",
+    "round": 16,
+    "links": 10,
+    "old": 0,
+    "now": 1,
+    "white": 38,
+    "black": 57
+  },
+  {
+    "gameId": "chapter-3-D4-6",
+    "id": 3,
+    "position": "D4",
+    "trained": [
+      "shield"
+    ],
+    "winner": "black",
+    "round": 16,
+    "links": 9,
+    "old": 0,
+    "now": 1,
+    "white": 26,
+    "black": 41
+  },
+  {
+    "gameId": "chapter-3-C3-1",
+    "id": 3,
+    "position": "C3",
+    "trained": [],
+    "winner": "black",
+    "round": 16,
+    "links": 4,
+    "old": 0,
+    "now": 0,
+    "white": 1,
+    "black": 58
+  },
+  {
+    "gameId": "chapter-3-C3-2",
+    "id": 3,
+    "position": "C3",
+    "trained": [
+      "shield"
+    ],
+    "winner": "black",
+    "round": 16,
+    "links": 6,
+    "old": 0,
+    "now": 0,
+    "white": 15,
+    "black": 66
+  },
+  {
+    "gameId": "chapter-3-C3-3",
+    "id": 3,
+    "position": "C3",
+    "trained": [],
+    "winner": "black",
+    "round": 16,
+    "links": 8,
+    "old": 0,
+    "now": 1,
+    "white": 32,
+    "black": 63
+  },
+  {
+    "gameId": "chapter-3-C3-4",
+    "id": 3,
+    "position": "C3",
+    "trained": [
+      "shield"
+    ],
+    "winner": "black",
+    "round": 16,
+    "links": 6,
+    "old": 0,
+    "now": 1,
+    "white": 23,
+    "black": 53
+  },
+  {
+    "gameId": "chapter-3-C3-5",
+    "id": 3,
+    "position": "C3",
+    "trained": [],
+    "winner": "black",
+    "round": 16,
+    "links": 10,
+    "old": 0,
+    "now": 0,
+    "white": 7,
+    "black": 55
+  },
+  {
+    "gameId": "chapter-3-C3-6",
+    "id": 3,
+    "position": "C3",
+    "trained": [
+      "shield"
+    ],
+    "winner": "black",
+    "round": 16,
+    "links": 8,
+    "old": 0,
+    "now": 0,
+    "white": 2,
+    "black": 55
+  },
+  {
+    "gameId": "chapter-3-D3-1",
+    "id": 3,
+    "position": "D3",
+    "trained": [],
+    "winner": "black",
+    "round": 16,
+    "links": 7,
+    "old": 0,
+    "now": 0,
+    "white": 2,
+    "black": 69
+  },
+  {
+    "gameId": "chapter-3-D3-2",
+    "id": 3,
+    "position": "D3",
+    "trained": [
+      "shield"
+    ],
+    "winner": "black",
+    "round": 16,
+    "links": 6,
+    "old": 0,
+    "now": 1,
+    "white": 21,
+    "black": 65
+  },
+  {
+    "gameId": "chapter-3-D3-3",
+    "id": 3,
+    "position": "D3",
+    "trained": [],
+    "winner": "white",
+    "round": 16,
+    "links": 5,
+    "old": 3,
+    "now": 3,
+    "white": 41,
+    "black": 37
+  },
+  {
+    "gameId": "chapter-3-D3-4",
+    "id": 3,
+    "position": "D3",
+    "trained": [
+      "shield"
+    ],
+    "winner": "black",
+    "round": 16,
+    "links": 10,
+    "old": 0,
+    "now": 1,
+    "white": 23,
+    "black": 44
+  },
+  {
+    "gameId": "chapter-3-D3-5",
+    "id": 3,
+    "position": "D3",
+    "trained": [],
+    "winner": "black",
+    "round": 16,
+    "links": 10,
+    "old": 0,
+    "now": 1,
+    "white": 29,
+    "black": 62
+  },
+  {
+    "gameId": "chapter-3-D3-6",
+    "id": 3,
+    "position": "D3",
+    "trained": [
+      "shield"
+    ],
+    "winner": "black",
+    "round": 16,
+    "links": 8,
+    "old": 0,
+    "now": 0,
+    "white": 17,
+    "black": 59
+  }
+]
