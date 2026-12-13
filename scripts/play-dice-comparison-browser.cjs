@@ -15,6 +15,7 @@ async function choose(p,turn){
  if(turn.skill){const panel=p.locator('[data-choice-panel="skill"]');if(!await panel.evaluate(e=>e.open))await panel.locator('summary').click();await p.locator(`[data-skill-choice="${turn.skill.skill}"]`).click();
   if(await p.evaluate(()=>draft.skillStage==='actor')){const u=await p.evaluate(id=>{const x=Rules.unitById(G,id);return{x:x.x,y:x.y}},turn.skill.actorId);await cell(p,u.x,u.y).click();}
   if(turn.skill.targetId){const u=await p.evaluate(id=>{const x=Rules.unitById(G,id);return{x:x.x,y:x.y}},turn.skill.targetId);await cell(p,u.x,u.y).click();}
+  if(turn.skill.art)await p.locator('#useArt').click();
  }
  assert.equal(await p.locator('#confirmTurn').isEnabled(),true);await p.locator('#confirmTurn').click();
 }

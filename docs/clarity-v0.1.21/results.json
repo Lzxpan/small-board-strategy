@@ -1,0 +1,1594 @@
+{
+  "version": "v0.1.21",
+  "base": "cfa85dda8d5de121c92cb720745c702050e06579",
+  "protocol": "fc-rules-8",
+  "testScope": "Controlled Chromium UI with scripted players and isolated network only. Simulations separate. No physical mobile or human participants.",
+  "solo": [
+    {
+      "opening": "D4盾",
+      "difficulty": "novice",
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "rounds": 24,
+      "winner": "white",
+      "morale": {
+        "white": 31,
+        "black": 24
+      },
+      "reason": "第 24 輪裁決：白方士氣 31、黑方士氣 24，白方士氣較高。",
+      "mistakes": 7,
+      "eligible": 22
+    },
+    {
+      "opening": "D4盾",
+      "difficulty": "advanced",
+      "viewport": {
+        "width": 375,
+        "height": 844
+      },
+      "rounds": 24,
+      "winner": "black",
+      "morale": {
+        "white": 0,
+        "black": 83
+      },
+      "reason": "白方士氣歸零。",
+      "mistakes": 0,
+      "eligible": 16
+    },
+    {
+      "opening": "C3槍",
+      "difficulty": "novice",
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "rounds": 24,
+      "winner": "white",
+      "morale": {
+        "white": 47,
+        "black": 15
+      },
+      "reason": "第 24 輪裁決：白方士氣 47、黑方士氣 15，白方士氣較高。",
+      "mistakes": 8,
+      "eligible": 22
+    },
+    {
+      "opening": "C3槍",
+      "difficulty": "advanced",
+      "viewport": {
+        "width": 375,
+        "height": 844
+      },
+      "rounds": 24,
+      "winner": "black",
+      "morale": {
+        "white": 4,
+        "black": 67
+      },
+      "reason": "第 24 輪裁決：白方士氣 4、黑方士氣 67，黑方士氣較高。",
+      "mistakes": 4,
+      "eligible": 16
+    },
+    {
+      "opening": "D3將",
+      "difficulty": "novice",
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "rounds": 20,
+      "winner": "white",
+      "morale": {
+        "white": 40,
+        "black": 0
+      },
+      "reason": "黑方士氣歸零。",
+      "mistakes": 9,
+      "eligible": 19
+    },
+    {
+      "opening": "D3將",
+      "difficulty": "advanced",
+      "viewport": {
+        "width": 375,
+        "height": 844
+      },
+      "rounds": 24,
+      "winner": "black",
+      "morale": {
+        "white": 3,
+        "black": 53
+      },
+      "reason": "第 24 輪裁決：白方士氣 3、黑方士氣 53，黑方士氣較高。",
+      "mistakes": 1,
+      "eligible": 11
+    },
+    {
+      "opening": "A1盾",
+      "difficulty": "advanced",
+      "viewport": {
+        "width": 375,
+        "height": 844
+      },
+      "rounds": 17,
+      "winner": "black",
+      "morale": {
+        "white": 0,
+        "black": 61
+      },
+      "reason": "白方士氣歸零。",
+      "mistakes": 2,
+      "eligible": 11
+    },
+    {
+      "opening": "A1盾",
+      "difficulty": "novice",
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "rounds": 24,
+      "winner": "black",
+      "morale": {
+        "white": 28,
+        "black": 48
+      },
+      "reason": "第 24 輪裁決：白方士氣 28、黑方士氣 48，黑方士氣較高。",
+      "mistakes": 3,
+      "eligible": 21
+    },
+    {
+      "opening": "C5盾",
+      "difficulty": "advanced",
+      "viewport": {
+        "width": 375,
+        "height": 844
+      },
+      "rounds": 24,
+      "winner": "black",
+      "morale": {
+        "white": 33,
+        "black": 40
+      },
+      "reason": "第 24 輪裁決：白方士氣 33、黑方士氣 40，黑方士氣較高。",
+      "mistakes": 1,
+      "eligible": 13
+    },
+    {
+      "opening": "C5盾",
+      "difficulty": "novice",
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "rounds": 22,
+      "winner": "black",
+      "morale": {
+        "white": 0,
+        "black": 78
+      },
+      "reason": "白方士氣歸零。",
+      "mistakes": 3,
+      "eligible": 18
+    },
+    {
+      "opening": "D4盾",
+      "difficulty": "standard",
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "rounds": 24,
+      "winner": "black",
+      "morale": {
+        "white": 8,
+        "black": 87
+      },
+      "reason": "第 24 輪裁決：白方士氣 8、黑方士氣 87，黑方士氣較高。",
+      "mistakes": 0,
+      "eligible": 0
+    },
+    {
+      "opening": "D4盾",
+      "difficulty": "hard",
+      "viewport": {
+        "width": 375,
+        "height": 844
+      },
+      "rounds": 24,
+      "winner": "black",
+      "morale": {
+        "white": 5,
+        "black": 37
+      },
+      "reason": "第 24 輪裁決：白方士氣 5、黑方士氣 37，黑方士氣較高。",
+      "mistakes": 0,
+      "eligible": 0
+    },
+    {
+      "opening": "C3槍",
+      "difficulty": "standard",
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "rounds": 21,
+      "winner": "black",
+      "morale": {
+        "white": 0,
+        "black": 100
+      },
+      "reason": "白方士氣歸零。",
+      "mistakes": 0,
+      "eligible": 0
+    },
+    {
+      "opening": "C3槍",
+      "difficulty": "hard",
+      "viewport": {
+        "width": 375,
+        "height": 844
+      },
+      "rounds": 24,
+      "winner": "black",
+      "morale": {
+        "white": 28,
+        "black": 61
+      },
+      "reason": "第 24 輪裁決：白方士氣 28、黑方士氣 61，黑方士氣較高。",
+      "mistakes": 0,
+      "eligible": 0
+    },
+    {
+      "opening": "D3將",
+      "difficulty": "standard",
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "rounds": 24,
+      "winner": "white",
+      "morale": {
+        "white": 38,
+        "black": 11
+      },
+      "reason": "第 24 輪裁決：白方士氣 38、黑方士氣 11，白方士氣較高。",
+      "mistakes": 0,
+      "eligible": 0
+    },
+    {
+      "opening": "D3將",
+      "difficulty": "hard",
+      "viewport": {
+        "width": 375,
+        "height": 844
+      },
+      "rounds": 24,
+      "winner": "black",
+      "morale": {
+        "white": 32,
+        "black": 58
+      },
+      "reason": "第 24 輪裁決：白方士氣 32、黑方士氣 58，黑方士氣較高。",
+      "mistakes": 0,
+      "eligible": 0
+    },
+    {
+      "opening": "A1盾",
+      "difficulty": "standard",
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "rounds": 21,
+      "winner": "black",
+      "morale": {
+        "white": 6,
+        "black": 100
+      },
+      "reason": "黑方士氣達到 100。",
+      "mistakes": 0,
+      "eligible": 0
+    },
+    {
+      "opening": "A1盾",
+      "difficulty": "hard",
+      "viewport": {
+        "width": 375,
+        "height": 844
+      },
+      "rounds": 19,
+      "winner": "black",
+      "morale": {
+        "white": 0,
+        "black": 100
+      },
+      "reason": "白方士氣歸零。",
+      "mistakes": 0,
+      "eligible": 0
+    },
+    {
+      "opening": "C5盾",
+      "difficulty": "standard",
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "rounds": 24,
+      "winner": "white",
+      "morale": {
+        "white": 49,
+        "black": 32
+      },
+      "reason": "第 24 輪裁決：白方士氣 49、黑方士氣 32，白方士氣較高。",
+      "mistakes": 0,
+      "eligible": 0
+    },
+    {
+      "opening": "C5盾",
+      "difficulty": "hard",
+      "viewport": {
+        "width": 375,
+        "height": 844
+      },
+      "rounds": 24,
+      "winner": "black",
+      "morale": {
+        "white": 0,
+        "black": 53
+      },
+      "reason": "白方士氣歸零。",
+      "mistakes": 0,
+      "eligible": 0
+    }
+  ],
+  "campaign": [
+    {
+      "name": "1-1",
+      "gameId": "journey-1-1",
+      "stage": 1,
+      "limit": 6,
+      "trial": false,
+      "winner": "white",
+      "morale": {
+        "white": 66,
+        "black": 53
+      },
+      "rounds": 6,
+      "actions": 12,
+      "seals": [
+        7,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "1-A2",
+      "gameId": "local-1-A2",
+      "stage": 1,
+      "limit": 6,
+      "trial": false,
+      "winner": "white",
+      "morale": {
+        "white": 40,
+        "black": 39
+      },
+      "rounds": 6,
+      "actions": 12,
+      "seals": [
+        5,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "2-1",
+      "gameId": "journey-2-1",
+      "stage": 2,
+      "limit": 8,
+      "trial": false,
+      "winner": "white",
+      "morale": {
+        "white": 44,
+        "black": 38
+      },
+      "rounds": 8,
+      "actions": 16,
+      "seals": [
+        7,
+        7,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "2-C5",
+      "gameId": "local-2-C5",
+      "stage": 2,
+      "limit": 8,
+      "trial": false,
+      "winner": "white",
+      "morale": {
+        "white": 47,
+        "black": 33
+      },
+      "rounds": 8,
+      "actions": 16,
+      "seals": [
+        7,
+        7,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "2-D6",
+      "gameId": "local-2-D6",
+      "stage": 2,
+      "limit": 8,
+      "trial": false,
+      "winner": "white",
+      "morale": {
+        "white": 49,
+        "black": 24
+      },
+      "rounds": 8,
+      "actions": 16,
+      "seals": [
+        7,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "3-1",
+      "gameId": "journey-3-1",
+      "stage": 3,
+      "limit": 16,
+      "trial": false,
+      "winner": "black",
+      "morale": {
+        "white": 50,
+        "black": 54
+      },
+      "rounds": 16,
+      "actions": 32,
+      "seals": [
+        7,
+        7,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "3-12",
+      "gameId": "journey-3-12",
+      "stage": 3,
+      "limit": 16,
+      "trial": false,
+      "winner": "white",
+      "morale": {
+        "white": 52,
+        "black": 45
+      },
+      "rounds": 16,
+      "actions": 32,
+      "seals": [
+        7,
+        7,
+        7,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "3-2",
+      "gameId": "journey-3-2",
+      "stage": 3,
+      "limit": 16,
+      "trial": false,
+      "winner": "black",
+      "morale": {
+        "white": 49,
+        "black": 61
+      },
+      "rounds": 16,
+      "actions": 32,
+      "seals": [
+        7,
+        7,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "3-D4",
+      "gameId": "local-3-D4",
+      "stage": 3,
+      "limit": 16,
+      "trial": false,
+      "winner": "black",
+      "morale": {
+        "white": 20,
+        "black": 56
+      },
+      "rounds": 16,
+      "actions": 32,
+      "seals": [
+        7,
+        7,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "3-24",
+      "gameId": "journey-3-1",
+      "stage": 3,
+      "limit": 24,
+      "trial": true,
+      "winner": "white",
+      "morale": {
+        "white": 55,
+        "black": 51
+      },
+      "rounds": 24,
+      "actions": 48,
+      "seals": [
+        7,
+        7,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "resumedFromRound17": {
+    "gameId": "journey-3-1",
+    "stage": 3,
+    "limit": 24,
+    "trial": false,
+    "winner": "white",
+    "morale": {
+      "white": 55,
+      "black": 51
+    },
+    "rounds": 24,
+    "actions": 48,
+    "scores": [
+      [
+        50,
+        50
+      ],
+      [
+        50,
+        55
+      ],
+      [
+        60,
+        49
+      ],
+      [
+        50,
+        52
+      ],
+      [
+        45,
+        57
+      ],
+      [
+        45,
+        57
+      ],
+      [
+        45,
+        57
+      ],
+      [
+        45,
+        57
+      ],
+      [
+        45,
+        57
+      ],
+      [
+        45,
+        57
+      ],
+      [
+        45,
+        57
+      ],
+      [
+        45,
+        57
+      ],
+      [
+        45,
+        57
+      ],
+      [
+        45,
+        57
+      ],
+      [
+        45,
+        59
+      ],
+      [
+        47,
+        61
+      ],
+      [
+        47,
+        61
+      ],
+      [
+        49,
+        63
+      ],
+      [
+        53,
+        55
+      ],
+      [
+        52,
+        52
+      ],
+      [
+        49,
+        57
+      ],
+      [
+        51,
+        59
+      ],
+      [
+        52,
+        54
+      ],
+      [
+        55,
+        51
+      ]
+    ],
+    "seals": [
+      7,
+      7,
+      7,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "reward": {
+      "first": true,
+      "earned": 7
+    },
+    "start": 16
+  },
+  "localNetwork": [
+    {
+      "scenario": "same-profile-invite-full-game",
+      "passed": true,
+      "gameId": "d4c1708d-6ddd-4b1a-b709-088d1848215b",
+      "baselineHp": [
+        [
+          "white",
+          8
+        ],
+        [
+          "black",
+          11
+        ]
+      ],
+      "turns": 48,
+      "final": {
+        "round": 24,
+        "morale": {
+          "white": 43,
+          "black": 44
+        },
+        "result": {
+          "winner": "black",
+          "reason": "第 24 輪裁決：白方士氣 43、黑方士氣 44，黑方士氣較高。"
+        },
+        "actions": 48
+      },
+      "rematch": {
+        "gameId": "quick-541a499ae7a80716",
+        "round": 1,
+        "morale": {
+          "white": 50,
+          "black": 50
+        },
+        "units": 0,
+        "mode": "online"
+      },
+      "all": [
+        "hidden-skill-refresh-and-reveal",
+        "same-profile-invite-full-game",
+        "terminal-rematch-new-game-empty-50-online"
+      ]
+    },
+    {
+      "scenario": "same-profile-invite-full-game",
+      "passed": true,
+      "gameId": "3e98e9d1-2ed4-4549-b861-82746921e461",
+      "baselineHp": [
+        [
+          "white",
+          8
+        ],
+        [
+          "black",
+          11
+        ]
+      ],
+      "turns": 48,
+      "final": {
+        "round": 24,
+        "morale": {
+          "white": 43,
+          "black": 44
+        },
+        "result": {
+          "winner": "black",
+          "reason": "第 24 輪裁決：白方士氣 43、黑方士氣 44，黑方士氣較高。"
+        },
+        "actions": 48
+      },
+      "rematch": {
+        "gameId": "quick-9ab4ecef36f6501b",
+        "round": 1,
+        "morale": {
+          "white": 50,
+          "black": 50
+        },
+        "units": 0,
+        "mode": "online"
+      },
+      "all": [
+        "hidden-skill-refresh-and-reveal",
+        "same-profile-invite-full-game",
+        "terminal-rematch-new-game-empty-50-online"
+      ]
+    },
+    {
+      "scenario": "same-profile-invite-full-game",
+      "passed": true,
+      "gameId": "6c2c6d7b-b215-4e13-a14e-58f56a7ad5c3",
+      "baselineHp": [
+        [
+          "white",
+          8
+        ],
+        [
+          "black",
+          11
+        ]
+      ],
+      "turns": 48,
+      "final": {
+        "round": 24,
+        "morale": {
+          "white": 43,
+          "black": 44
+        },
+        "result": {
+          "winner": "black",
+          "reason": "第 24 輪裁決：白方士氣 43、黑方士氣 44，黑方士氣較高。"
+        },
+        "actions": 48
+      },
+      "rematch": {
+        "gameId": "quick-b5eaf27d648c4509",
+        "round": 1,
+        "morale": {
+          "white": 50,
+          "black": 50
+        },
+        "units": 0,
+        "mode": "online"
+      },
+      "all": [
+        "hidden-skill-refresh-and-reveal",
+        "same-profile-invite-full-game",
+        "terminal-rematch-new-game-empty-50-online",
+        "quick-match-one-round",
+        "encrypted-transport-no-rtc-loss-duplicate-forgery",
+        "room-wait-keeps-room-open-and-late-peer-joins",
+        "handshake-wait-keeps-room-open-and-recovers",
+        "incompatible-version-fails-explicitly"
+      ]
+    }
+  ],
+  "browserPerformance": [
+    {
+      "units": 2,
+      "n": 30,
+      "p50": 16,
+      "p95": 21.299999997019768,
+      "max": 112.60000000149012
+    },
+    {
+      "units": 21,
+      "n": 30,
+      "p50": 54.399999998509884,
+      "p95": 87.60000000149012,
+      "max": 103.5
+    }
+  ],
+  "layout": [
+    {
+      "name": "375x844",
+      "first": {
+        "css": [
+          375,
+          844
+        ],
+        "board": [
+          327.6875,
+          649.6875
+        ],
+        "dock": 655.984375,
+        "blocked": [],
+        "sticky": false,
+        "header": 36,
+        "preview": "戰鬥預覽\n對手尚未佈陣 · 假設對手不放技能\n\n新棋 C5槍兵 7 HP ｜ 舊棋 未見陣亡\n\n⚠ 有致命反制 · C5槍兵可能陣亡\n\n主要目標 D5槍兵 · 傷 10，預估剩 0 HP\n\n棋形預估 +0 · 不放技能",
+        "status": "\n    第 1/8 輪你行動\n    白 50黑 50\n  ",
+        "overflow": 0
+      },
+      "skill": {
+        "css": [
+          375,
+          844
+        ],
+        "board": [
+          264.6875,
+          586.6875
+        ],
+        "dock": 592.890625,
+        "blocked": [],
+        "sticky": true,
+        "header": -27,
+        "preview": "戰鬥預覽\n對手尚未佈陣 · 假設對手不放技能\n\n新棋 C5槍兵 7 HP ｜ 舊棋 未見陣亡\n\n⚠ 有致命反制 · C5槍兵可能陣亡\n\n主要目標 D5槍兵 · 傷 10，預估剩 0 HP\n\n棋形預估 +0 · C3 破陣突刺 −5（無接敵不收）\n\n不放／施放：C3槍兵 10→10 HP。",
+        "status": "\n    第 1/8 輪你行動\n    白 50黑 50\n  ",
+        "overflow": 0
+      },
+      "defense": "戰鬥預覽\n對手尚未佈陣 · 假設對手不放技能\n\n新棋 D6盾兵 13 HP ｜ 舊棋 未見陣亡\n\n主要目標 D5槍兵 · 傷 7，預估剩 3 HP\n\n棋形預估 +0 · 不放技能"
+    },
+    {
+      "name": "390x844",
+      "first": {
+        "css": [
+          390,
+          844
+        ],
+        "board": [
+          327.6875,
+          649.6875
+        ],
+        "dock": 655.984375,
+        "blocked": [],
+        "sticky": false,
+        "header": 36,
+        "preview": "戰鬥預覽\n對手尚未佈陣 · 假設對手不放技能\n\n新棋 C5槍兵 7 HP ｜ 舊棋 未見陣亡\n\n⚠ 有致命反制 · C5槍兵可能陣亡\n\n主要目標 D5槍兵 · 傷 10，預估剩 0 HP\n\n棋形預估 +0 · 不放技能",
+        "status": "\n    第 1/8 輪你行動\n    白 50黑 50\n  ",
+        "overflow": 0
+      },
+      "skill": {
+        "css": [
+          390,
+          844
+        ],
+        "board": [
+          264.6875,
+          586.6875
+        ],
+        "dock": 592.890625,
+        "blocked": [],
+        "sticky": true,
+        "header": -27,
+        "preview": "戰鬥預覽\n對手尚未佈陣 · 假設對手不放技能\n\n新棋 C5槍兵 7 HP ｜ 舊棋 未見陣亡\n\n⚠ 有致命反制 · C5槍兵可能陣亡\n\n主要目標 D5槍兵 · 傷 10，預估剩 0 HP\n\n棋形預估 +0 · C3 破陣突刺 −5（無接敵不收）\n\n不放／施放：C3槍兵 10→10 HP。",
+        "status": "\n    第 1/8 輪你行動\n    白 50黑 50\n  ",
+        "overflow": 0
+      },
+      "defense": "戰鬥預覽\n對手尚未佈陣 · 假設對手不放技能\n\n新棋 D6盾兵 13 HP ｜ 舊棋 未見陣亡\n\n主要目標 D5槍兵 · 傷 7，預估剩 3 HP\n\n棋形預估 +0 · 不放技能"
+    },
+    {
+      "name": "540x900",
+      "first": {
+        "css": [
+          540,
+          900
+        ],
+        "board": [
+          352.6875,
+          674.6875
+        ],
+        "dock": 711.984375,
+        "blocked": [],
+        "sticky": false,
+        "header": 61,
+        "preview": "戰鬥預覽\n對手尚未佈陣 · 假設對手不放技能\n\n新棋 C5槍兵 7 HP ｜ 舊棋 未見陣亡\n\n⚠ 有致命反制 · C5槍兵可能陣亡\n\n主要目標 D5槍兵 · 傷 10，預估剩 0 HP\n\n棋形預估 +0 · 不放技能",
+        "status": "\n    第 1/8 輪你行動\n    白 50黑 50\n  ",
+        "overflow": 0
+      },
+      "skill": {
+        "css": [
+          540,
+          900
+        ],
+        "board": [
+          340.6875,
+          662.6875
+        ],
+        "dock": 668.484375,
+        "blocked": [],
+        "sticky": false,
+        "header": 49,
+        "preview": "戰鬥預覽\n對手尚未佈陣 · 假設對手不放技能\n\n新棋 C5槍兵 7 HP ｜ 舊棋 未見陣亡\n\n⚠ 有致命反制 · C5槍兵可能陣亡\n\n主要目標 D5槍兵 · 傷 10，預估剩 0 HP\n\n棋形預估 +0 · C3 破陣突刺 −5（無接敵不收）\n\n不放／施放：C3槍兵 10→10 HP。",
+        "status": "\n    第 1/8 輪你行動\n    白 50黑 50\n  ",
+        "overflow": 0
+      },
+      "defense": "戰鬥預覽\n對手尚未佈陣 · 假設對手不放技能\n\n新棋 D6盾兵 13 HP ｜ 舊棋 未見陣亡\n\n主要目標 D5槍兵 · 傷 7，預估剩 3 HP\n\n棋形預估 +0 · 不放技能"
+    },
+    {
+      "name": "844x375",
+      "first": {
+        "css": [
+          844,
+          375
+        ],
+        "board": [
+          39.890625,
+          353.890625
+        ],
+        "dock": 179.171875,
+        "blocked": [],
+        "sticky": true,
+        "header": -117,
+        "preview": "戰鬥預覽\n對手尚未佈陣 · 假設對手不放技能\n\n新棋 C5槍兵 7 HP ｜ 舊棋 未見陣亡\n\n⚠ 有致命反制 · C5槍兵可能陣亡\n\n主要目標 D5槍兵 · 傷 10，預估剩 0 HP\n\n棋形預估 +0 · 不放技能",
+        "status": "\n    第 1/8 輪你行動\n    白 50黑 50\n  ",
+        "overflow": 0
+      },
+      "skill": {
+        "css": [
+          844,
+          375
+        ],
+        "board": [
+          39.890625,
+          353.890625
+        ],
+        "dock": 129.5,
+        "blocked": [],
+        "sticky": true,
+        "header": -117,
+        "preview": "戰鬥預覽\n對手尚未佈陣 · 假設對手不放技能\n\n新棋 C5槍兵 7 HP ｜ 舊棋 未見陣亡\n\n⚠ 有致命反制 · C5槍兵可能陣亡\n\n主要目標 D5槍兵 · 傷 10，預估剩 0 HP\n\n棋形預估 +0 · C3 破陣突刺 −5（無接敵不收）\n\n不放／施放：C3槍兵 10→10 HP。",
+        "status": "\n    第 1/8 輪你行動\n    白 50黑 50\n  ",
+        "overflow": 0
+      },
+      "defense": "戰鬥預覽\n對手尚未佈陣 · 假設對手不放技能\n\n新棋 D6盾兵 13 HP ｜ 舊棋 未見陣亡\n\n主要目標 D5槍兵 · 傷 7，預估剩 3 HP\n\n棋形預估 +0 · 不放技能"
+    },
+    {
+      "name": "1366x640",
+      "first": {
+        "css": [
+          1366,
+          640
+        ],
+        "board": [
+          292,
+          619
+        ],
+        "dock": 369.796875,
+        "blocked": [],
+        "sticky": false,
+        "header": 61,
+        "preview": "戰鬥預覽\n對手尚未佈陣 · 假設對手不放技能\n\n新棋 C5槍兵 7 HP ｜ 舊棋 未見陣亡\n\n⚠ 有致命反制 · C5槍兵可能陣亡\n\n主要目標 D5槍兵 · 傷 10，預估剩 0 HP\n\n棋形預估 +0 · 不放技能",
+        "status": "\n    第 1/8 輪你行動\n    白 50黑 50\n  ",
+        "overflow": 0
+      },
+      "skill": {
+        "css": [
+          1366,
+          640
+        ],
+        "board": [
+          292,
+          619
+        ],
+        "dock": 283.265625,
+        "blocked": [],
+        "sticky": false,
+        "header": 61,
+        "preview": "戰鬥預覽\n對手尚未佈陣 · 假設對手不放技能\n\n新棋 C5槍兵 7 HP ｜ 舊棋 未見陣亡\n\n⚠ 有致命反制 · C5槍兵可能陣亡\n\n主要目標 D5槍兵 · 傷 10，預估剩 0 HP\n\n棋形預估 +0 · C3 破陣突刺 −5（無接敵不收）\n\n不放／施放：C3槍兵 10→10 HP。",
+        "status": "\n    第 1/8 輪你行動\n    白 50黑 50\n  ",
+        "overflow": 0
+      },
+      "defense": "戰鬥預覽\n對手尚未佈陣 · 假設對手不放技能\n\n新棋 D6盾兵 13 HP ｜ 舊棋 未見陣亡\n\n主要目標 D5槍兵 · 傷 7，預估剩 3 HP\n\n棋形預估 +0 · 不放技能"
+    },
+    {
+      "name": "1366x768",
+      "first": {
+        "css": [
+          1366,
+          768
+        ],
+        "board": [
+          292,
+          747
+        ],
+        "dock": 497.796875,
+        "blocked": [],
+        "sticky": false,
+        "header": 61,
+        "preview": "戰鬥預覽\n對手尚未佈陣 · 假設對手不放技能\n\n新棋 C5槍兵 7 HP ｜ 舊棋 未見陣亡\n\n⚠ 有致命反制 · C5槍兵可能陣亡\n\n主要目標 D5槍兵 · 傷 10，預估剩 0 HP\n\n棋形預估 +0 · 不放技能",
+        "status": "\n    第 1/8 輪你行動\n    白 50黑 50\n  ",
+        "overflow": 0
+      },
+      "skill": {
+        "css": [
+          1366,
+          768
+        ],
+        "board": [
+          292,
+          747
+        ],
+        "dock": 411.265625,
+        "blocked": [],
+        "sticky": false,
+        "header": 61,
+        "preview": "戰鬥預覽\n對手尚未佈陣 · 假設對手不放技能\n\n新棋 C5槍兵 7 HP ｜ 舊棋 未見陣亡\n\n⚠ 有致命反制 · C5槍兵可能陣亡\n\n主要目標 D5槍兵 · 傷 10，預估剩 0 HP\n\n棋形預估 +0 · C3 破陣突刺 −5（無接敵不收）\n\n不放／施放：C3槍兵 10→10 HP。",
+        "status": "\n    第 1/8 輪你行動\n    白 50黑 50\n  ",
+        "overflow": 0
+      },
+      "defense": "戰鬥預覽\n對手尚未佈陣 · 假設對手不放技能\n\n新棋 D6盾兵 13 HP ｜ 舊棋 未見陣亡\n\n主要目標 D5槍兵 · 傷 7，預估剩 3 HP\n\n棋形預估 +0 · 不放技能"
+    }
+  ],
+  "engine": {
+    "gate": {
+      "16": {
+        "games": 40,
+        "rounds": 639,
+        "zero": 0,
+        "hundred": 1,
+        "limit": 39,
+        "wins": 19,
+        "draws": 0,
+        "links": 1474,
+        "encircle": 129,
+        "lateFlip": 0
+      },
+      "24": {
+        "games": 40,
+        "rounds": 928,
+        "zero": 3,
+        "hundred": 3,
+        "limit": 34,
+        "wins": 17,
+        "draws": 0,
+        "links": 2351,
+        "encircle": 206,
+        "lateFlip": 7
+      }
+    },
+    "novice": {
+      "A": {
+        "games": 40,
+        "rounds": 896,
+        "zero": 13,
+        "hundred": 1,
+        "limit": 26,
+        "wins": 14,
+        "draws": 0,
+        "links": 2217,
+        "encircle": 203,
+        "multi": 29,
+        "pursuit": 45,
+        "generalDeaths": 21,
+        "avoidable": 21,
+        "loss": 0,
+        "shape": 2818,
+        "kills": 2959
+      },
+      "B": {
+        "games": 40,
+        "rounds": 896,
+        "zero": 13,
+        "hundred": 1,
+        "limit": 26,
+        "wins": 13,
+        "draws": 0,
+        "links": 2212,
+        "encircle": 221,
+        "multi": 25,
+        "pursuit": 49,
+        "generalDeaths": 21,
+        "avoidable": 21,
+        "loss": 0,
+        "shape": 2838,
+        "kills": 2941
+      },
+      "C": {
+        "games": 40,
+        "rounds": 899,
+        "zero": 12,
+        "hundred": 1,
+        "limit": 27,
+        "wins": 14,
+        "draws": 0,
+        "links": 2220,
+        "encircle": 212,
+        "multi": 28,
+        "pursuit": 47,
+        "generalDeaths": 21,
+        "avoidable": 19,
+        "loss": 0,
+        "shape": 2833,
+        "kills": 2968
+      }
+    },
+    "formation": {
+      "two": {
+        "games": 80,
+        "rounds": 1803,
+        "zero": 25,
+        "hundred": 3,
+        "limit": 52,
+        "wins": 38,
+        "draws": 0,
+        "links": 4559,
+        "encircle": 394,
+        "multi": 56,
+        "pursuit": 135,
+        "generalDeaths": 26,
+        "avoidable": 0,
+        "loss": 0,
+        "shape": 5723,
+        "kills": 5471
+      },
+      "one": {
+        "games": 80,
+        "rounds": 1776,
+        "zero": 34,
+        "hundred": 1,
+        "limit": 45,
+        "wins": 40,
+        "draws": 0,
+        "links": 2157,
+        "encircle": 414,
+        "multi": 50,
+        "pursuit": 117,
+        "generalDeaths": 31,
+        "avoidable": 0,
+        "loss": 0,
+        "shape": 3446,
+        "kills": 5292
+      }
+    },
+    "noviceSame": {
+      "total": 856,
+      "A": {
+        "avoidable": 21,
+        "newLoss": 0,
+        "change": 0
+      },
+      "B": {
+        "avoidable": 20,
+        "newLoss": 0,
+        "change": 6
+      },
+      "C": {
+        "avoidable": 19,
+        "newLoss": 0,
+        "change": 3
+      }
+    },
+    "formationSame": {
+      "decisions": 3446,
+      "changes": 291,
+      "moved": 282,
+      "conflicts": 18,
+      "lead": 27,
+      "end": 1,
+      "link": 136,
+      "surround": 3,
+      "lateDecisions": 770,
+      "late": {
+        "changes": 71,
+        "moved": 69,
+        "conflicts": 3,
+        "lead": 3,
+        "end": 1,
+        "link": 31,
+        "surround": 2
+      },
+      "example": {
+        "id": "center-370005-1",
+        "round": 23,
+        "side": "black",
+        "actual": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "x": 4,
+            "y": 5
+          },
+          "skill": null
+        },
+        "scoreBefore": [
+          60,
+          1
+        ],
+        "alternative": {
+          "move": {
+            "kind": "deploy",
+            "unitType": "shield",
+            "x": 1,
+            "y": 5
+          },
+          "skill": null
+        },
+        "moved": true,
+        "originalIncome": {
+          "link": 2,
+          "rescue": 0,
+          "pressure": 0,
+          "surround": 0,
+          "kills": 0
+        },
+        "alternativeIncome": {
+          "link": 0,
+          "rescue": 0,
+          "pressure": 0,
+          "surround": 0,
+          "kills": 0
+        },
+        "score": [
+          60,
+          0
+        ],
+        "changedLead": false,
+        "changedEnd": true
+      }
+    }
+  },
+  "progression": [
+    {
+      "stage": 1,
+      "trials": [
+        {
+          "seed": 1,
+          "rounds": 6,
+          "winner": "white",
+          "morale": {
+            "white": 66,
+            "black": 53
+          },
+          "seal": 7
+        }
+      ]
+    },
+    {
+      "stage": 2,
+      "trials": [
+        {
+          "seed": 1,
+          "rounds": 8,
+          "winner": "white",
+          "morale": {
+            "white": 44,
+            "black": 38
+          },
+          "seal": 7
+        }
+      ]
+    },
+    {
+      "stage": 3,
+      "trials": [
+        {
+          "seed": 1,
+          "rounds": 16,
+          "winner": "black",
+          "morale": {
+            "white": 50,
+            "black": 54
+          },
+          "seal": 0
+        },
+        {
+          "seed": 2,
+          "rounds": 16,
+          "winner": "black",
+          "morale": {
+            "white": 49,
+            "black": 61
+          },
+          "seal": 0
+        },
+        {
+          "seed": 3,
+          "rounds": 16,
+          "winner": "black",
+          "morale": {
+            "white": 43,
+            "black": 63
+          },
+          "seal": 0
+        },
+        {
+          "seed": 4,
+          "rounds": 16,
+          "winner": "black",
+          "morale": {
+            "white": 28,
+            "black": 71
+          },
+          "seal": 0
+        },
+        {
+          "seed": 5,
+          "rounds": 16,
+          "winner": "black",
+          "morale": {
+            "white": 31,
+            "black": 50
+          },
+          "seal": 0
+        },
+        {
+          "seed": 6,
+          "rounds": 16,
+          "winner": "black",
+          "morale": {
+            "white": 30,
+            "black": 53
+          },
+          "seal": 0
+        },
+        {
+          "seed": 7,
+          "rounds": 16,
+          "winner": "black",
+          "morale": {
+            "white": 31,
+            "black": 45
+          },
+          "seal": 0
+        },
+        {
+          "seed": 8,
+          "rounds": 16,
+          "winner": "black",
+          "morale": {
+            "white": 22,
+            "black": 62
+          },
+          "seal": 0
+        },
+        {
+          "seed": 9,
+          "rounds": 16,
+          "winner": "black",
+          "morale": {
+            "white": 31,
+            "black": 49
+          },
+          "seal": 0
+        },
+        {
+          "seed": 10,
+          "rounds": 16,
+          "winner": "black",
+          "morale": {
+            "white": 31,
+            "black": 49
+          },
+          "seal": 0
+        },
+        {
+          "seed": 11,
+          "rounds": 16,
+          "winner": "black",
+          "morale": {
+            "white": 39,
+            "black": 61
+          },
+          "seal": 0
+        },
+        {
+          "seed": 12,
+          "rounds": 16,
+          "winner": "white",
+          "morale": {
+            "white": 52,
+            "black": 45
+          },
+          "seal": 7
+        }
+      ]
+    },
+    {
+      "stage": 4,
+      "trials": [
+        {
+          "seed": 1,
+          "rounds": 6,
+          "winner": "white",
+          "morale": {
+            "white": 45,
+            "black": 40
+          },
+          "seal": 7
+        }
+      ]
+    },
+    {
+      "stage": 5,
+      "trials": [
+        {
+          "seed": 1,
+          "rounds": 8,
+          "winner": "white",
+          "morale": {
+            "white": 71,
+            "black": 40
+          },
+          "seal": 7
+        }
+      ]
+    },
+    {
+      "stage": 6,
+      "trials": [
+        {
+          "seed": 1,
+          "rounds": 24,
+          "winner": "black",
+          "morale": {
+            "white": 36,
+            "black": 48
+          },
+          "seal": 0
+        },
+        {
+          "seed": 2,
+          "rounds": 24,
+          "winner": "white",
+          "morale": {
+            "white": 44,
+            "black": 44
+          },
+          "seal": 7
+        }
+      ]
+    },
+    {
+      "stage": 7,
+      "trials": [
+        {
+          "seed": 1,
+          "rounds": 6,
+          "winner": "black",
+          "morale": {
+            "white": 32,
+            "black": 49
+          },
+          "seal": 0
+        },
+        {
+          "seed": 2,
+          "rounds": 6,
+          "winner": "white",
+          "morale": {
+            "white": 45,
+            "black": 44
+          },
+          "seal": 1
+        }
+      ]
+    },
+    {
+      "stage": 8,
+      "trials": [
+        {
+          "seed": 1,
+          "rounds": 8,
+          "winner": "white",
+          "morale": {
+            "white": 44,
+            "black": 42
+          },
+          "seal": 7
+        }
+      ]
+    },
+    {
+      "stage": 9,
+      "trials": [
+        {
+          "seed": 1,
+          "rounds": 24,
+          "winner": "black",
+          "morale": {
+            "white": 32,
+            "black": 51
+          },
+          "seal": 0
+        },
+        {
+          "seed": 2,
+          "rounds": 19,
+          "winner": "white",
+          "morale": {
+            "white": 100,
+            "black": 5
+          },
+          "seal": 5
+        }
+      ]
+    }
+  ]
+}

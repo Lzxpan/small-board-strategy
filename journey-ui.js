@@ -38,16 +38,17 @@ function setGameProfile(profile){
   NETWORK_PROFILE=profile;
   MATCH_VERSION=RULES_VERSION+'/'+profile+'/room-'+ROOM_PROTOCOL;
 }
-function launchStage(id){
+function launchStage(id,trial=false){
   const stage=Jianghu.stages[id-1];
-  if(!stage||id>Jianghu.clears(book)+1)return;
+  if(!stage||(trial?id!==3:id>Jianghu.clears(book)+1))return;
   enterBattle();$('#result').close();setGameProfile(stage.profile);
-  startGame('vs-ai',null,stage.difficulty,id);
+  startGame('vs-ai',null,stage.difficulty,id,trial);
 }
 function homeExit(){
   if(G&&!G.done&&(hasGameProgress()||net)&&!confirm('返回主選單會結束本局，未完成的棋步將無法恢復。確定返回？'))return;
   if(net)cleanupOnline(true);
-  clearSavedSession();sessionStorage.removeItem('fangcun.local-game.v1');
+  if(!G?.campaign?.trial)clearSavedSession();
+  sessionStorage.removeItem(soloSaveKey(G?.campaign?.trial));
   // A full exit also discards delayed workers, connection callbacks and rolls.
   location.replace(location.pathname+'?home=1');
 }
@@ -105,8 +106,8 @@ function campaignBar(){
   $('.round-pill i').textContent='/ '+Rules.settingsFor(G).roundLimit;
   if(c){
     $('#aiDifficultyLabel').hidden=$('#nextAiDifficultyLabel').hidden=true;
-    $('#stageInfo').textContent=`${c.stage} · ${stage.name} · ${G.round}/${stage.limit}`;
-    $('#difficultyHelp').textContent=stage.hint+'　戰印 · '+Jianghu.goals[stage.objective]+(Jianghu.goalMet(G)?' ✓':'');
+    $('#stageInfo').textContent=`${c.stage} · ${stage.name} · ${G.round}/${c.limit}${c.trial?' · 對照試玩':''}`;
+    $('#difficultyHelp').textContent=stage.hint+(c.trial?'　對照局不計進度':'　戰印 · '+Jianghu.goals[stage.objective]+(Jianghu.goalMet(G)?' ✓':''));
   }
 }
 function campaignResult(presentation){
@@ -115,6 +116,12 @@ function campaignResult(presentation){
   $('#resultLobby').hidden=!isOnline();
   $('#result').classList.toggle('stage-result',!!c);
   if(!c||!presentation)return;
+  if(c.trial){
+    $('#resultRestart').textContent='再試 24 輪';
+    $('#stageRewards').hidden=false;
+    $('#stageRewards').textContent='對照試玩結束，不計戰印或通關進度。';
+    return;
+  }
   if(!G.reward){
     if(!bookError)readBook();
     const first=!book.seals[c.stage-1],earned=Jianghu.award(book,G);
@@ -158,7 +165,7 @@ document.addEventListener('click',e=>{
   if(b.id==='nextStage'&&G?.reward?.earned)launchStage(G.campaign.stage+1);
   if(b.id==='stageInfo'&&G.campaign){
     const c=G.campaign,s=Jianghu.stages[c.stage-1];
-    setSheet(s.name,`<p>${s.hint}</p><p>勝出即可通關。額外戰印　${Jianghu.goals[s.objective]} ／ 部署將軍並存活</p><p>${Jianghu.arts[c.art].name} · ${c.used?'已施放':'未使用'}　${Jianghu.arts[c.art].text}</p><p>修習　${c.trained.map(unitTypeName).join('、')||'無'}</p><button class="ink-action" data-close="journey">回到戰局</button>`);
+    setSheet(s.name,`<p>${s.hint}</p><p>${c.trial?'對照局不計戰印或通關進度。':'勝出即可通關。額外戰印　'+Jianghu.goals[s.objective]+' ／ 部署將軍並存活'}</p><p>${Jianghu.arts[c.art].name} · ${c.used?'已施放':'未使用'}　${Jianghu.arts[c.art].text}</p><p>修習　${c.trained.map(unitTypeName).join('、')||'無'}</p><button class="ink-action" data-close="journey">回到戰局</button>`);
   }
   if(d.train||d.art){
     if(d.train){if(book.trained.includes(d.train))book.trained=book.trained.filter(t=>t!==d.train);
