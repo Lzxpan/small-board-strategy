@@ -1,6 +1,6 @@
 {
   "name": "small-board-strategy",
-  "version": "0.1.25",
+  "version": "0.1.26",
   "private": true,
   "scripts": {
     "test": "node --test test/*.test.cjs test/*.test.mjs",
@@ -15,6 +15,7 @@
     "replay:clarity": "node scripts/report-clarity.cjs",
     "test:journey": "node scripts/check-journey-browser.cjs",
     "test:sound": "node scripts/check-sound.cjs",
+    "playtest:road": "node scripts/play-nine-gates-browser.cjs",
     "test:campaign": "node scripts/check-campaign.cjs",
     "compare:formations": "node scripts/compare-formations.cjs",
     "test:online-browser": "node scripts/check-online-browser.cjs",

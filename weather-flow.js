@@ -127,6 +127,9 @@ async function restoreLocalGame(trial=false){
   }else{
     for(const side of Rules.SIDES)if(shape.confirmations[side]&&saved.roundSecrets?.[side]?.actionId!==shape.confirmations[side].actionId)return false;
   }
+  // Saves predating explicit policy revisions must finish with their original AI.
+  saved.state.aiRevision??=Rules.LEGACY_AI_REVISION;
+  if(![Rules.LEGACY_AI_REVISION,Rules.AI_REVISION].includes(saved.state.aiRevision))return false;
   if(saved.state.campaign)setGameProfile(saved.profile);
   G=Rules.copyState(saved.state);net=null;roundSecrets=saved.roundSecrets||{white:null,black:null};draft=emptyDraft();busy=false;resolving=false;resultDismissed=false;
   const d=saved.draft,view=d?.move?Rules.projectMove(G,currentSide(),d.move):null;

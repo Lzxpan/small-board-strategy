@@ -2,6 +2,7 @@
 // Controlled Chromium only. No request to a public relay, no test hook in the app.
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const {choose}=require('./play-dice-comparison-browser.cjs');
+const {oldGate}=require('./fixtures/old-solo.cjs');
 const {startHarness}=require('./fixtures/browser-harness.cjs');
 const out=process.argv[2]||'/tmp/fangcun-journey';
 const shot=(p,label)=>p.screenshot({path:path.join(out,label+'.png')});
@@ -90,16 +91,12 @@ async function main(){
   results.push({viewport,scope:'first round via UI, restore, backup import/export, nine stage entries with imported book, untrained free game and network lobby',peak,before});
   console.log('PASS journey',viewport,peak);await c.close();
  }
- // Reproduce an offline winning line by fixing this solo game's identifier.
- // The ordinary worker still chooses each black move using that seed.
+ // Resume the original seeded opening and let the ordinary worker respond.
  const c=await h.context({width:375,height:844});p=await c.newPage();
- await p.goto(h.base+'/?home=1');
- await p.locator('[data-route=road]').click();
- await p.evaluate(()=>{
-   const native=crypto.randomUUID.bind(crypto);
-   crypto.randomUUID=()=>{crypto.randomUUID=native;return 'journey-1-1';};
- });
- await p.locator('[data-start-stage]').click();
+ await p.goto(h.base+'/?home=1');await p.waitForSelector('#homeScreen');
+ await p.evaluate(save=>sessionStorage.setItem('fangcun.local-game.v1',JSON.stringify(save)),
+   oldGate(require('../campaign').empty(),'1-1'));
+ await p.reload();await p.waitForFunction(()=>G?.aiRevision===25);
  assert.equal(await p.evaluate(()=>G.gameId),'journey-1-1');
  for(const spec of ['C1將','C2槍','B3盾','B1盾','B2盾','skip']){
   await p.waitForFunction(()=>canAct()&&!document.querySelector('.fc-battle-window'));
@@ -114,6 +111,7 @@ async function main(){
  await p.reload();await p.waitForSelector('#result[open]');assert.deepEqual(await earned(),end);
  await p.locator('#nextStage').click();
  assert.deepEqual(await p.evaluate(()=>[G.campaign.stage,G.round,G.units.length,G.morale.white,G.morale.black]),[2,1,4,50,50]);
+ assert.equal(await p.evaluate(()=>G.aiRevision),26);
  results.push({scope:'seeded first-gate UI clear, award, refresh, next stage',end});
  console.log('PASS seeded victory and next stage');await c.close();
  assert.deepEqual(h.errors,[]);assert.deepEqual(h.network,[]);

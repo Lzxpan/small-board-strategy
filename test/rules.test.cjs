@@ -584,14 +584,20 @@ test('the AI varies near-equal early opening positions without changing their va
   const state = Rules.createState({ first: 'black' });
   // Characterize equal-value opening variation at one round; deeper planning
   // may legitimately distinguish these positions instead of randomizing them.
-  const upperLeft = Rules.chooseAiTurn(state, 'black', () => 0, {roundDepth:1});
+  // The new standard also has a separate mistake draw. Exercise the near-tie
+  // branch here and the intentional second-choice branch independently.
+  const mistake = Rules.chooseAiTurn(state, 'black', () => 0, {roundDepth:1});
+  assert.equal(mistake.decision.mistake, true);
+  const upperLeft = Rules.chooseAiTurn(state, 'black', () => Rules.AI_LEVELS.standard.mistakeRate, {roundDepth:1});
+  assert.equal(upperLeft.decision.mistake, false);
   const lowerRight = Rules.chooseAiTurn(state, 'black', () => 0.999999, {roundDepth:1});
   assert.notDeepEqual(upperLeft.move, lowerRight.move);
   assert.equal(upperLeft.move.kind, 'deploy');
   assert.equal(lowerRight.move.kind, 'deploy');
   assert.ok(Math.abs(upperLeft.value - lowerRight.value) <= Rules.CONFIG.ai.openingNearTieMargin);
   const later = Rules.createState({ first: 'black', round: Rules.CONFIG.ai.openingVariationRounds + 1 });
-  assert.deepEqual(Rules.chooseAiTurn(later, 'black', () => 0).move, Rules.chooseAiTurn(later, 'black', () => 0.999999).move);
+  assert.deepEqual(Rules.chooseAiTurn(later, 'black', () => Rules.AI_LEVELS.standard.mistakeRate).move,
+    Rules.chooseAiTurn(later, 'black', () => 0.999999).move);
 });
 
 test('the AI considers safe redeployment of its reserved General beside an injured ally', () => {

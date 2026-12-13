@@ -71,7 +71,7 @@ function noviceEngines(){
     if(options.study)options.study(root.choices);
     const retained=root.exactFinal?`);
   const early=edit(edit(code,block+'else if(!next.done)',"if(difficulty!=='novice'&&!next.done)"),
-    '        choices.push(choice);','        const next=responses[0].state;'+block+'\n        choices.push(choice);');
+    '        choices.push(choice);','        const next=responses[0].state;'+block.replace("difficulty==='novice'","options.difficulty==='novice'")+'\n        choices.push(choice);');
   return {A:variant('A',code),B:variant('B',edit(code,penalty,penalty.replace('*18','*30'))),C:variant('C',early)};
 }
 const variants=name==='novice'?noviceEngines():null;
