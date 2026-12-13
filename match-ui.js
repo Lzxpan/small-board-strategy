@@ -240,7 +240,7 @@ function renderPublicRisk() {
   panel.hidden = false;
   const add=(parent,tag,text,className)=>{const node=document.createElement(tag);node.textContent=text;if(className)node.className=className;parent.append(node);return node;};
   const title=add(panel,'h3','本手條件預估');title.id='publicRiskTitle';
-  const summary=add(panel,'p',`條件估算：${sideName(row.owner)} ${row.coord}${unitTypeName(row.type)} HP ${row.hp}＋治療 ${row.healing}−傷害 ${row.damage}＝${row.expectedHp}${row.expectedHp===0?'（此假設下預估陣亡）':''}。`,'risk-summary');
+  const summary=add(panel,'p',`條件估算：${factionLabel(row.owner)} ${row.coord}${unitTypeName(row.type)} HP ${row.hp}＋治療 ${row.healing}−傷害 ${row.damage}＝${row.expectedHp}${row.expectedHp===0?'（此假設下預估陣亡）':''}。`,'risk-summary');
   summary.dataset.hint='damage';
   summary.setAttribute('role','status');
   if(row.damageBefore!==null&&row.damageBefore!==row.damage)add(panel,'p',`同一己方技能選擇：佈陣前來傷 ${row.damageBefore} → 本手預估 ${row.damage}。`,'risk-change').dataset.hint='damage';
@@ -253,7 +253,7 @@ function renderPublicRisk() {
   add(details,'summary','查看攻擊來源與包圍條件');
   const list=add(details,'ul','');list.dataset.hint='damage';
   if(!row.sources.length)add(list,'li','目前沒有相鄰敵棋來襲，預估傷害 0。');
-  for(const source of row.sources){add(list,'li',`${sideName(source.owner)} ${source.coord}${unitTypeName(source.type)}：分配 ${source.share} 攻擊份額（不是目標實扣HP）。`);if(source.attack){const a=source.attack;add(list,'li',`來源總攻：基攻 ${a.base}＋天時 ${a.weather}＋支援 ${a.support}＋氣 ${a.air}＋技能 ${a.skill}＋士氣 ${a.morale}，最低1後 ${a.total}，再分火。`);}}
+  for(const source of row.sources){add(list,'li',`${factionLabel(source.owner)} ${source.coord}${unitTypeName(source.type)}：分配 ${source.share} 攻擊份額（不是目標實扣HP）。`);if(source.attack){const a=source.attack;add(list,'li',`來源總攻：基攻 ${a.base}＋天時 ${a.weather}＋支援 ${a.support}＋氣 ${a.air}＋技能 ${a.skill}＋士氣 ${a.morale}，最低1後 ${a.total}，再分火。`);}}
   add(details,'p',`來襲份額 ${row.sources.reduce((sum,source)=>sum+source.share,0)}＋夾擊合計 ${row.flankBonus}＝${row.incoming}；防禦 ${row.defense}＋架盾 ${row.skillDefense}，只扣一次。正值來襲至少造成 1 傷害，零來襲不扣血。`).dataset.hint='damage';
   if(points.length)add(details,'p',`現有氣位：${points.join('、')}；可部署判定依目前棋面。`).dataset.hint='liberty';
   const rules=Rules.settingsFor(G),surround=row.surround,scorer=other(row.owner);
@@ -267,7 +267,7 @@ function renderPublicRisk() {
   const stats=rules.units[row.type];
   add(details,'p',`包圍每枚累計 +${rules.surroundMoralePerUnit}，已逼氣只補差額。棋形每方每輪最多 +${rules.surroundMoraleCap}。擊殺此棋：${sideName(scorer)} +${stats.moraleOnKill||8}、${sideName(row.owner)} −${stats.moraleOnDeath}。`).dataset.hint='liberty';
   for(const e of preview.formationEvents||[])if(e.award>0)
-    add(details,'p',sideName(e.side)+' '+e.coord+' '+Rules.formationNames[e.kind]+' +'+e.award);
+    add(details,'p',Chronicle.formationText(e,preview.units)+' +'+e.award);
   add(details,'p',`本分支預估包圍收入：白 +${preview.surroundIncome.white}／黑 +${preview.surroundIncome.black}；實得分以正式結算為準。`).dataset.hint='liberty';
   const assumption=add(panel,'small',`${draft.skillStage?'己方技能未選完，暫按不施放。':''}${preview.opponentConfirmed?'已納入對手公開佈陣；':'依目前公開佈陣；'}假設對手不放技能。${preview.opponentConfirmed?'對手暗招仍可能':'對手後續佈陣／暗招可能'}改變死活與得分。`);
   assumption.id='publicRiskAssumption';panel.setAttribute('aria-describedby',assumption.id);

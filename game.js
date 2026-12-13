@@ -37,7 +37,6 @@ let turnPreview = null;
 let skillNotice = '';
 let placementFeedback = null;
 let roundFlow = [];
-let recentAiPlacement = null;
 let lastSubmitted = null;
 let resultDismissed = false;
 let choicePanels = { move: false, skill: false };
@@ -78,6 +77,26 @@ function sideName(side) { return side === 'white' ? '白方' : '黑方'; }
 function sideGlyph(side) { return side === 'white' ? '白' : '黑'; }
 function currentSide(state = G) { return state?.order[state.turnIndex] || 'white'; }
 function isOnline() { return G?.matchMode === 'online'; }
+// A seat belongs to the viewer even during the opponent's turn.
+function viewerSide() { return isOnline() ? net?.color || null : 'white'; }
+function factionLabel(owner) {
+  const player = viewerSide();
+  return (player ? (owner === player ? '我方・' : '敵方・') : '') + sideName(owner);
+}
+
+// Identify the deployment from the public turn, including after a reload.
+// A replacement on the same square must never inherit the highlight.
+function lastOpponentPlacement() {
+  const viewer = viewerSide();
+  if (!viewer) return null;
+  const opponent = other(viewer);
+  const current = G.confirmations[opponent];
+  const move = current ? current.move : G.lastSettlement?.moves?.[opponent];
+  const round = current ? G.round : G.lastSettlement?.round;
+  if (move?.kind !== 'deploy') return null;
+  const u = Rules.boardUnitAt(G, move.x, move.y);
+  return u?.owner === opponent && u.enteredRound === round ? { unitId:u.id, round, coordinate:Rules.coord(u) } : null;
+}
 function isComputer(side) { return G?.matchMode === 'vs-ai' && side === 'black'; }
 function playerName(side) {
   if (isOnline()) return side === net?.color ? `你（${sideName(side)}）` : `對手（${sideName(side)}）`;
@@ -109,7 +128,6 @@ function startGame(mode = 'vs-ai', gameId = null, difficulty = null, stage = nul
   skillNotice = '';
   placementFeedback = null;
   roundFlow = [];
-  recentAiPlacement = null;
   resolving = false;
   lastSubmitted = null;
   resultDismissed = false;
@@ -320,10 +338,17 @@ function handleCellClick(x, y) {
   const selectableGeneral = draft.selection === 'withdraw' && unit?.owner === side && unit.type === 'general' && !unit.inReserve;
   if (!draft.skillStage && unit && !selectableGeneral) {
     inspectedUnitId = inspectedUnitId === unit.id ? null : unit.id;
+    placementFeedback = null;
     render();
+    fitDraftBoard();
     return;
   }
   if (!canAct()) return;
+  if (draft.skillStage && unit && unit.owner !== side) {
+    skillNotice = `${Rules.coord(unit)} 是${factionLabel(unit.owner)}${unitTypeName(unit.type)}，不能${draft.skillStage === 'actor' ? '替我方施法' : '作為救援目標'}。`;
+    render();
+    return;
+  }
   if (draft.skillStage === 'actor') {
     const choices = skillChoices().filter(choice => choice?.skill === draft.skillType);
     const selected = choices.find(choice => choice.actorId === unit?.id);
@@ -376,14 +401,30 @@ function eligibleSkillTargets(side = currentSide()) {
   return new Set(choices.filter(choice => choice?.skill === 'heal' && choice.actorId === draft.actorId).map(choice => choice.targetId));
 }
 
-function warriorToken(type, side, extraClass = '') {
+function warriorToken(type, side, extraClass, hp, maxHp) {
   const stone = document.createElement('span');
   stone.className = `stone ${side}${extraClass}`;
   stone.dataset.type = type;
   const rank = document.createElement('b');
   rank.className = 'unit-rank';
   rank.textContent = Rules.CONFIG.units[type].glyph;
+  if (side === 'black') {
+    const core = document.createElement('i');
+    core.className = 'plate-core';
+    stone.append(core);
+  }
   stone.append(rank);
+  if (Number.isFinite(hp) && maxHp > 0) {
+    const label = document.createElement('span');
+    label.className = 'hp-tag';
+    label.textContent = String(hp);
+    label.title = `HP ${hp}/${maxHp}`;
+    const bar = document.createElement('i');
+    bar.className = 'unit-hp-bar';
+    bar.setAttribute('aria-hidden','true');
+    bar.style.setProperty('--hp-percent', `${Math.max(0,Math.min(100,hp/maxHp*100))}%`);
+    stone.append(label, bar);
+  }
   return stone;
 }
 
@@ -391,13 +432,22 @@ function renderBoard() {
   if (placementFeedback && (placementFeedback.gameId !== G.gameId || placementFeedback.round !== G.round || placementFeedback.revision !== G.revision || !canAct() || draft.selection !== 'deploy' || draft.skillStage)) placementFeedback = null;
   $('#placementFeedback').hidden = !placementFeedback;
   $('#placementFeedback').textContent = placementFeedback?.text || '';
+  const previousHighlight = boardEl.dataset.arrival;
   boardEl.replaceChildren();
   const side = currentSide(), canSelect = canAct(side), highlighted = eligibleSkillTargets(side);
   const visibleMove = draft.move;
+  const latest = lastOpponentPlacement();
+  const arrival = latest ? [G.gameId,latest.round,latest.unitId].join('/') : '';
+  boardEl.dataset.arrival = arrival;
   const inspected = Rules.unitById(G, inspectedUnitId);
   const inspectedMembers = Rules.onBoard(inspected) ? Rules.group(G, inspected) : [];
   const inspectedIds = new Set(inspectedMembers.map(unit => unit.id));
   const inspectedAir = inspectedMembers.length ? Rules.libertyPoints(G, inspectedMembers) : new Set();
+  const info = $('#inspectionSummary');
+  info.hidden = !inspectedMembers.length || !!draft.skillStage || !!placementFeedback;
+  info.textContent = info.hidden ? '' :
+    `${inspected.owner === 'white' ? '○' : '◆'} ${factionLabel(inspected.owner)}${unitTypeName(inspected.type)}｜${Rules.coord(inspected)}｜HP ${inspected.hp}/${Rules.maxHp(inspected)}｜${inspectedAir.size} 氣`;
+  if (!info.hidden) info.dataset.side = inspected.owner;
   const preview = visibleMove ? Rules.analyzeMovePreview(G, side, visibleMove) : null;
   turnPreview = canSelect && visibleMove ? Rules.analyzeTurnPreview(G, side, visibleMove, draft.skillChosen ? draft.skill : null) : null;
   const riskFocus = previewFocus(turnPreview);
@@ -444,33 +494,24 @@ function renderBoard() {
         cell.classList.add('preview-affected');
         if (previewZeroIds.has(unit.id)) cell.classList.add('preview-zero-air');
       }
-      if (unit && recentAiPlacement?.unitId === unit.id) cell.classList.add('ai-last-move');
+      if (unit && latest?.unitId === unit.id) {
+        cell.classList.add('opponent-last-move');
+        if (arrival !== previousHighlight && latest.round === G.round) cell.classList.add('opponent-arrival');
+      }
       if (!unit && previewAffectedPoints.has(`${x},${y}`)) cell.classList.add('preview-affected-point');
       if (!unit && !previewHere && markedAir.has(`${x},${y}`)) cell.classList.add('inspected-liberty');
       if (riskFocus && (unit?.id===riskFocus.id || previewHere && turnPreview.deployedId===riskFocus.id)) cell.classList.add('damage-focus');
       if (riskFocus?.sources.some(source=>source.share>0&&source.id===unit?.id)) cell.classList.add('damage-source');
       if (unit) {
-        const stone = warriorToken(unit.type, unit.owner, withdrawHere ? ' withdrawing' : '');
-        const hp = document.createElement('span');
-        hp.className = 'hp-tag';
-        hp.textContent = String(unit.hp);
-        hp.title = `HP ${unit.hp}/${Rules.maxHp(unit)}`;
-        stone.append(hp);
-        const bar=document.createElement('i');bar.className='unit-hp-bar';bar.setAttribute('aria-hidden','true');bar.style.setProperty('--hp-percent',`${Math.max(0,Math.min(100,unit.hp/Rules.maxHp(unit)*100))}%`);stone.append(bar);
-        cell.append(stone);
+        cell.append(warriorToken(unit.type, unit.owner, withdrawHere ? ' withdrawing' : '', unit.hp, Rules.maxHp(unit)));
         const badge = document.createElement('span');
         badge.className = 'unit-state-tag';
         const healTarget = draft.skillStage === 'target' && highlighted.has(unit.id);
         badge.textContent = unit.enteredRound >= G.round ? '新' : healTarget ? '救' : highlighted.has(unit.id) || unit.id === draft.skill?.actorId || unit.id === draft.actorId ? '施' : unit.id === draft.skill?.targetId ? '目標' : '';
         if (badge.textContent) cell.append(badge);
-        if (recentAiPlacement?.unitId === unit.id) {
-          const aiTag = document.createElement('span');
-          aiTag.className = 'ai-move-tag';
-          aiTag.textContent = `電腦 R${recentAiPlacement.round}`;
-          cell.append(aiTag);
-        }
       } else if (previewHere) {
-        cell.append(warriorToken(visibleMove.unitType, side, ' ghost'));
+        const entering = turnPreview?.units.find(u => u.id === turnPreview.deployedId);
+        cell.append(warriorToken(visibleMove.unitType, side, ' ghost', entering?.hp, entering?.maxHp));
         const badge = document.createElement('span'); badge.className = 'unit-state-tag'; badge.textContent = '新'; cell.append(badge);
       } else if (canSelect && draft.selection === 'deploy' && !draft.skillStage && draft.unitType && Rules.isLegalPlacement(G, side, x, y)) {
         const legal = document.createElement('span');
@@ -478,7 +519,7 @@ function renderBoard() {
         cell.append(legal);
       }
       if (unit) cell.setAttribute('aria-label', `${coord}，${sideName(unit.owner)}${unitTypeName(unit.type)}，HP ${unit.hp}/${Rules.maxHp(unit)}，${unit.enteredRound >= G.round ? '本輪新棋' : '舊棋'}${highlighted.has(unit.id) ? draft.skillStage === 'target' ? `，可救援，實補 ${Rules.actualHealAmount(Rules.unitById(projectedState(), draft.actorId), unit)}` : '，可施放' : ''}`);
-      if (previewHere) cell.setAttribute('aria-label', `${coord}，預覽${unitTypeName(visibleMove.unitType)}，本輪新棋，尚未確認`);
+      if (previewHere) cell.setAttribute('aria-label', `${coord}，預覽${unitTypeName(visibleMove.unitType)}，${sideName(side)}本輪新棋，尚未確認`);
       cell.setAttribute('aria-selected', String(!!previewHere || !!unit && (unit.id === draft.skill?.actorId || unit.id === draft.skill?.targetId || inspectedIds.has(unit.id))));
       if (!unit && !previewHere && markedAir.has(`${x},${y}`)) {
         const airTag = document.createElement('span');
@@ -491,7 +532,7 @@ function renderBoard() {
       if(cell.classList.contains('damage-focus'))cell.setAttribute('aria-label',cell.getAttribute('aria-label')+`，本手預估來傷 ${riskFocus.damage}，HP ${riskFocus.expectedHp}，不含對手暗招`);
       const source=riskFocus?.sources.find(item=>item.id===unit?.id);
       if(source)cell.setAttribute('aria-label',cell.getAttribute('aria-label')+`，預估攻擊來源，分配 ${source.share}`);
-      if (unit && recentAiPlacement?.unitId === unit.id) cell.setAttribute('aria-label', cell.getAttribute('aria-label') + `，電腦第 ${recentAiPlacement.round} 輪新落子`);
+      if (unit && latest?.unitId === unit.id) cell.setAttribute('aria-label', cell.getAttribute('aria-label') + `，${isOnline() ? '對手' : '電腦'}第 ${latest.round} 輪新落子`);
       else if (unit && previewAffectedIds.has(unit.id)) cell.setAttribute('aria-label', cell.getAttribute('aria-label') + '，佈陣預覽受影響棋子');
       cell.disabled = false;
       cell.addEventListener('click', () => handleCellClick(x, y));
@@ -509,7 +550,7 @@ function renderBoardInsights(side, inspected, members, liberties, preview) {
       const [x, y] = value.split(',').map(Number);
       return `${String.fromCharCode(65 + x)}${y + 1}`;
     });
-    const ownerLabel = sideName(inspected.owner);
+    const ownerLabel = factionLabel(inspected.owner);
     sections.push(`<section class="insight-block"><div><b>棋群檢視${preview?'（佈陣前）':''}</b><button id="clearInspection" class="inline-button">關閉</button></div><p>${ownerLabel}${Rules.unitName(inspected)} ${Rules.coord(inspected)}：HP ${inspected.hp}/${Rules.maxHp(inspected)}，基礎攻 ${Rules.attack(inspected)}／防 ${Rules.defense(inspected)}；${inspected.enteredRound >= G.round ? '本輪新棋' : '舊棋'}。</p><p>${members.length} 枚正交相連棋，共用 ${liberties.size} 氣${liberties.size === 1 ? '（只剩 1 氣）' : ''}。</p><small>共用氣位置：${airNames.length ? airNames.join('、') : '無；棋群已無氣'}。對角不相連，棋盤外不計氣。</small></section>`);
   } else if (inspectedUnitId !== null && (!inspected || !Rules.onBoard(inspected))) {
     inspectedUnitId = null;
@@ -689,7 +730,7 @@ function matchWaitingPresentation() {
 }
 
 function renderTurnDock() {
-  const own = isOnline() ? net?.color : 'white';
+  const own = viewerSide();
   const active = canAct();
   const moveValid = !!draft.move && !!Rules.projectMove(G, currentSide(), draft.move);
   const view = moveValid ? projectedState() : G;
@@ -739,6 +780,7 @@ function renderTurnDock() {
     }).join('；');
   }
   $('#boardTask').textContent = waiting ? reason : skillNotice || task;
+  $('#boardTask').hidden = !$('#inspectionSummary').hidden && active && !skillNotice && !waiting;
   const rules = Rules.settingsFor(G), warning = $('#moraleWarning');
   const withdrawal = moveValid && draft.move.kind === 'withdraw' ? rules.withdrawalCost : 0;
   const fee = moveValid && draft.skill ? rules.skills[draft.skill.skill].cost : 0;
@@ -787,7 +829,7 @@ function renderRoundFlow() {
     const sign = n => n > 0 ? `+${n}` : String(n);
     const rows = [['撤回','withdrawal'],['技能','skill'],...Object.entries(Rules.formationNames).map(([key,label])=>[label,key]),['擊殺','kills'],['己方陣亡','losses'],['總淨額','net']];
     const deaths = settlement.deaths.map(u => `${sideName(u.owner)}${u.coord}${unitTypeName(u.type)}`).join('、') || '無';
-    panel.innerHTML += `<p>第 ${settlement.round} 輪陣亡：${escapeHtml(deaths)}。其餘棋子 HP 已更新。</p><table class="morale-ledger"><caption>本輪士氣帳</caption><thead><tr><th>項目</th><th>白方</th><th>黑方</th></tr></thead><tbody>${rows.map(([label,key])=>`<tr><th>${label}</th><td>${sign(settlement.morale.white[key])}</td><td>${sign(settlement.morale.black[key])}</td></tr>`).join('')}<tr><th>限制 0–100 後</th><td>${settlement.morale.white.start}→${settlement.morale.white.final}</td><td>${settlement.morale.black.start}→${settlement.morale.black.final}</td></tr></tbody></table><ul>${settlement.skills.map(s=>`<li>${sideName(s.side)} ${escapeHtml(s.actor || '')} ${escapeHtml(s.art?Jianghu.arts[s.skill].name:Rules.settingsFor(G).skills[s.skill]?.name || '技能')}：${s.status === 'activated' ? `已發動，實扣 ${s.cost}${s.target ? `；${s.target} ${s.before}→${s.after} HP，實補 ${s.amount}` : ''}` : escapeHtml(s.reason)}</li>`).join('')}${settlement.promotions.map(p=>`<li>${sideName(p.owner)}將軍 ${p.coord} Lv.${p.level}：${p.hp}/${p.oldMax}→${p.hp}/${p.maxHp}，當前 HP 不變；救援 ${p.oldHeal}→${p.heal}。</li>`).join('')}${settlement.surrounds.map(s=>`<li>${sideName(s.side)}${Rules.formationNames[s.kind]||'包圍'} ${s.coord}：${escapeHtml(s.reason)}，實收 ${sign(s.award)}。</li>`).join('')}</ul>`;
+    panel.innerHTML += `<p>第 ${settlement.round} 輪陣亡：${escapeHtml(deaths)}。其餘棋子 HP 已更新。</p><table class="morale-ledger"><caption>本輪士氣帳</caption><thead><tr><th>項目</th><th>白方</th><th>黑方</th></tr></thead><tbody>${rows.map(([label,key])=>`<tr><th>${label}</th><td>${sign(settlement.morale.white[key])}</td><td>${sign(settlement.morale.black[key])}</td></tr>`).join('')}<tr><th>限制 0–100 後</th><td>${settlement.morale.white.start}→${settlement.morale.white.final}</td><td>${settlement.morale.black.start}→${settlement.morale.black.final}</td></tr></tbody></table><ul>${settlement.skills.map(s=>`<li>${sideName(s.side)} ${escapeHtml(s.actor || '')} ${escapeHtml(s.art?Jianghu.arts[s.skill].name:Rules.settingsFor(G).skills[s.skill]?.name || '技能')}：${s.status === 'activated' ? `已發動，實扣 ${s.cost}${s.target ? `；${s.target} ${s.before}→${s.after} HP，實補 ${s.amount}` : ''}` : escapeHtml(s.reason)}</li>`).join('')}${settlement.promotions.map(p=>`<li>${sideName(p.owner)}將軍 ${p.coord} Lv.${p.level}：${p.hp}/${p.oldMax}→${p.hp}/${p.maxHp}，當前 HP 不變；救援 ${p.oldHeal}→${p.heal}。</li>`).join('')}${settlement.surrounds.map(s=>`<li>${escapeHtml(Chronicle.formationText(s, settlement.hp))}，${escapeHtml(s.reason)}，實收 ${sign(s.award)}。</li>`).join('')}</ul>`;
     $('#roundDetails').querySelector('summary').textContent = `第 ${settlement.round} 輪已結算：白 ${settlement.morale.white.start}→${settlement.morale.white.final}／黑 ${settlement.morale.black.start}→${settlement.morale.black.final}`;
   }
 }
@@ -970,9 +1012,8 @@ async function runAiTurn(expectedKey = aiTurnKey()) {
   if (selectedTurn.move.kind === 'deploy') {
     const unit = Rules.boardUnitAt(G, selectedTurn.move.x, selectedTurn.move.y);
     if (unit?.owner === side) {
-      recentAiPlacement = { unitId: unit.id, round: G.round, coordinate: Rules.coord(unit) };
       const cue = [...roundFlow].reverse().find(event => event.nextRound === G.round && event.nextSide === side);
-      if (cue) cue.aiMove = `落子 ${recentAiPlacement.coordinate}`;
+      if (cue) cue.aiMove = `落子 ${Rules.coord(unit)}`;
     }
   }
   roundSecrets[side] = { actionId, skill: selectedTurn.skill || null };

@@ -50,6 +50,14 @@
       after:r.hp.filter(u => u.after).map(u => unit(u,true)).concat((r.visual?.reserve || []).map(decode)),
       reserveKnown:Array.isArray(r.visual?.reserve)};
   }
+  function formationText(event, hp) {
+    const label = R.formationNames[event.kind] || '包圍';
+    if (event.kind === 'link' || event.kind === 'rescue') return side(event.side)+' '+event.coord+' '+label;
+    // This coordinate belongs to the affected enemy, even if it died.
+    const target = hp.find(u => u.id === event.id);
+    return side(event.side)+'對'+side(target?.owner || R.other(event.side))+' '+event.coord+
+      (target ? ' '+name(target.type) : '')+' '+label;
+  }
   function roundEntry(state, r) {
     const rules = R.settingsFor(state);
     const actions = opening(state, r.round, r.weather?.rolls, r.moves, r.visual?.before);
@@ -77,7 +85,7 @@
       '，' + p.hp + '/' + p.oldMax + ' → ' + p.hp + '/' + p.maxHp + ' HP，救援 ' + p.oldHeal + ' → ' + p.heal);
     for (const s of r.surrounds) {
       const label = R.formationNames[s.kind] || '包圍';
-      outcomes.push(side(s.side) + ' ' + s.coord + ' ' + label + ' ' + signed(s.award) +
+      outcomes.push(formationText(s, r.hp) + ' ' + signed(s.award) +
         (s.reason === label+'得分' ? '' : '（' + s.reason + '）'));
     }
     const {white:w, black:b} = r.morale;
@@ -117,5 +125,5 @@
     if (result) lines.push('', result.title+'　白 '+result.white+'／黑 '+result.black, result.reason);
     return lines.join('\n');
   }
-  return {build,plain,lead,roundEntry};
+  return {build,plain,lead,roundEntry,formationText};
 });

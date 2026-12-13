@@ -1,7 +1,7 @@
 """Build and pose original miniatures in Blender 4.3. No external assets.
 
-blender -b -t 4 -P scripts/sculpt-warriors.py -- /tmp/poses general
-See docs/RELEASE_QA_v0.1.23.md for packing. Units face local -Y.
+blender -b -t 4 -P scripts/sculpt-warriors.py -- /tmp/poses general white
+See docs/RELEASE_QA_v0.1.24.md for packing. Units face local -Y.
 """
 import math
 import os
@@ -10,7 +10,7 @@ from math import pi, sin, cos, radians as rad
 import bpy
 from mathutils import Vector
 
-out, role, *frames = sys.argv[sys.argv.index('--')+1:]
+out, role, side, *frames = sys.argv[sys.argv.index('--')+1:]
 os.makedirs(out, exist_ok=True)
 tiger, panda, fox = (role == r for r in ['general', 'shield', 'spear'])
 assert tiger or panda or fox
@@ -46,12 +46,17 @@ light((-3,-4,6),430,4,(1,.88,.71))
 light((4,-3,3),210,3,(.66,.84,1))
 light((1,3,4.5),790,2.8,(1,.48,.17))
 light((-2,1,1.8),120,1.5,(.57,.8,1))
-gold, brass, chrome, white = 'ffbf49', 'a95214', 'd4e7fc', 'fff5db'
-ink, lacquer, red, copper, nose = '21151a','172239','c51523','f06223','3b181a'
+# Fur never changes sides. Enamel, cloth and metalwork carry the faction.
+chrome, white, ink, nose = 'd4e7fc','fff5db','21151a','3b181a'
 fur = 'ff9923' if tiger else white if panda else 'ed5214'
-jade = '0e9c83'
-armor = '302838' if tiger else '05615b' if panda else '233a85'
-trim = red if tiger else jade if panda else '3264af'
+if side == 'white':
+    armor, lacquer, silk = 'fffdf3','edf6ff','f5fbff'
+    gold, brass, accent, trim = 'ffdb83','779bb9','1272ba','91ecff'
+elif side == 'black':
+    armor, lacquer, silk = '101522','0e101a','12101c'
+    gold, brass, accent, trim = 'c68246','543325','b60c24','ff4a2c'
+else:
+    raise ValueError(side)
 materials={}
 def mat(code):
     if code not in materials:
@@ -60,7 +65,7 @@ def mat(code):
         p=m.node_tree.nodes.get('Principled BSDF')
         p.inputs['Base Color'].default_value=tuple((v/255)**2.2 for v in bytes.fromhex(code))+(1,)
         shiny=code in (gold,brass,chrome)
-        p.inputs['Metallic'].default_value=.76 if shiny else .21 if code in (armor,jade) else 0
+        p.inputs['Metallic'].default_value=.76 if shiny else .21 if code in (armor,accent) else 0
         p.inputs['Roughness'].default_value=.24 if shiny or code in (nose,'05060c') else .45
         materials[code]=m
     return materials[code]
@@ -153,7 +158,7 @@ for i in range(12):
     plate(skirt,[(-.114,0,.021),(-.125,0,-.33),(0,0,-.41),(.125,0,-.33),(.114,0,.021)],brass)
     plate(skirt,[(-.099,-.027,.01),(-.101,-.027,-.30),(0,-.027,-.368),(.101,-.027,-.30),(.099,-.027,.01)],armor)
     oval(skirt,(0,-.04,-.227),(.033,.02,.043),gold)
-for z,col,d in ((.14,gold,.05),(.18,red,.132),(.30,gold,.035)):
+for z,col,d in ((.14,gold,.05),(.18,accent,.132),(.30,gold,.035)):
     rod(body,(0,0,z),(0,0,z+d),.46,col)
 for z in (.39,.51,.63):
     stroke(body,[(-.42,-.23,z+.084),(0,-.41,z),(.42,-.23,z+.084)],gold,.023)
@@ -204,35 +209,38 @@ if tiger:
     stroke(head,[(0,-.118,.646),(0,-.463,.44),(0,-.593,.218,.07)],ink,.066)
     for x,y,z in [(.196,-.452,.405),(.14,-.531,.314)]:
         stroke(head,[(-x,y+.032,z+.016,.02),(0,y-.015,z),(x,y+.032,z+.016,.02)],ink,.042)
+# Banded brow, broad enough to read at board scale.
+stroke(head,[(-w*.81,-.22,.31),(-w*.48,-.395,.388),(0,-.484,.411),
+        (w*.48,-.395,.388),(w*.81,-.22,.31)],accent,.057)
 # Circlet, jewel and crest
 oval(head,(0,0,.636),(.345,.304,.09),brass)
 oval(head,(0,-.01,.703),(.315,.29,.091),gold)
 if panda:
     oval(head,(0,0,.817),(.272,.25,.213),ink)
     for x in [-.12,0,.12]:
-        stroke(head,[(x,-.224,.794),(x,0,1.02),(x,.224,.794)],jade,.033)
+        stroke(head,[(x,-.224,.794),(x,0,1.02),(x,.224,.794)],accent,.033)
 else:
     for i in range(5):
         a=(i-2)*.68
         rod(head,(.241*sin(a),-.241*cos(a),.677),(.29*sin(a),-.29*cos(a),.884 if not i==2 else .94),.085,gold,.005,6)
 oval(head,(0,-.307,.694),(.122,.074,.126),gold)
-oval(head,(0,-.361,.696),(.076,.045,.086),jade if panda else red)
+oval(head,(0,-.361,.696),(.076,.045,.086),accent)
 if tiger:
     stroke(head,[(0,0,.785),(-.204,.193,1.127),(-.49,.434,1.084,1.2),
-                 (-.716,.634,.689,.61),(-.95,.757,.61,.02)],red,.146)
+                 (-.716,.634,.689,.61),(-.95,.757,.61,.02)],accent,.146)
     stroke(head,[(0,.001,.85),(-.204,.13,1.162),(-.52,.386,1.146),
-                 (-.789,.59,.764,.04)],copper,.053)
+                 (-.789,.59,.764,.04)],trim,.053)
 # Flowing cloth and fox tail
 cape=joint(body,(0,.31,.79),'Silk')
 for i in range(2 if fox else 5):
     a=(i-2)*.225
     stroke(cape,[(a*.35,0,0),(a*.85-.19,.347,-.263),
                 (a*1.22-.356,.755,-.69),(a*1.5-.58,1.06,-.92+.092*cos(i*3.1),.12)],
-                red if not panda else jade,.107 if fox else .183)
+                accent if i == 1 else silk,.107 if fox else .183)
 if fox:
     stroke(cape,[(0,.14,-.57,.28),(-.387,.547,-.734),(-.753,.81,-.338,.865)],fur,.27)
     stroke(cape,[(-.753,.81,-.338),(-.769,.874,-.164,.73),(-.691,.96,.062,.012)],white,.234)
-oval(body,(0,0,.862),(.513,.47,.163),jade if panda else red)
+oval(body,(0,0,.862),(.513,.47,.163),accent)
 
 arms=[]
 for s in (-1,1):
@@ -257,12 +265,12 @@ if fox:
     oval(weapon,(0,0,1.266),(.098,.087,.088),gold)
     for i in range(5):
         stroke(weapon,[(0,0,1.215),(-.05-.026*i,.01*i,1.06),(-.182-.034*i,.021*i,.965,.55),
-               (-.19-.042*i,.016*i,.821+.03*i,.01)],red,.051)
+               (-.19-.042*i,.016*i,.821+.03*i,.01)],accent,.051)
     mesh(weapon,[(0,0,1.316),(-.154,0,1.583),(.154,0,1.583),(0,0,1.984),(0,-.082,1.58),(0,.082,1.58)],
         [(0,4,1),(1,4,3),(3,4,2),(2,4,0),(1,5,0),(3,5,1),(2,5,3),(0,5,2)],chrome,.012)
     rod(weapon,(0,-.041,1.35),(0,-.073,1.71),.026,gold,0,5)
 if panda:
-    for y,r,c in [(0,.598,brass),(-.039,.581,gold),(-.075,.51,armor),(-.098,.466,jade),(-.122,.266,brass),(-.15,.238,gold)]:
+    for y,r,c in [(0,.598,brass),(-.039,.581,gold),(-.075,.51,accent),(-.098,.466,armor),(-.122,.266,brass),(-.15,.238,gold)]:
         rod(weapon,(0,y,0),(0,y-.05,0),r,c,facets=48)
     oval(weapon,(0,-.195,0),(.19,.103,.19),gold)
     for i in range(12):
@@ -282,7 +290,7 @@ else:
             rod(rib,(0,-.03,-.085),(0,-.03,.76),.021,gold,.011)
             oval(rib,(0,-.041,.565),(.041,.013,.084),gold)
         oval(weapon,(0,-.129,0),(.076,.055,.076),gold)
-        stroke(weapon,[(0,0,-.06),(.083,0,-.264),(.132,0,-.368,.036)],red,.04)
+        stroke(weapon,[(0,0,-.06),(.083,0,-.264),(.132,0,-.368,.036)],accent,.04)
 
 # Atlas cells 0..3 idle, 4..16 wind-up / strike / recovery, 17..20 recoil,
 # 21..24 fall, 25..29 cast or brace. Poses move articulated parts in 3D.

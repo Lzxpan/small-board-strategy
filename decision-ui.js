@@ -61,6 +61,12 @@ function generalFirst(a,b){
 }
 function unitLabel(u){return u.coord+unitTypeName(u.type);}
 function renderFieldStatus(waiting){
+  const seat=viewerSide();
+  for(const id of ['boardSeat','fieldSeat']){
+    const el=$('#'+id);
+    el.dataset.side=seat||'';
+    el.textContent=seat?'你執'+sideGlyph(seat):'等待選序';
+  }
   const action=G.done?'已結束':resolving?'結算中':waiting?.label||(
     busy?'送出中':!Rules.weatherReady(G)?'核對天時中':G.phase==='reveal'?'結算中':
     isComputer(currentSide())?'等電腦':canAct()?'你行動':'等對手');
@@ -92,7 +98,8 @@ function fitDraftBoard(){
 function renderBattleDecision(){
  const last=G.lastSettlement;
  for(const side of Rules.SIDES){const box=$('#'+side+'Ledger');if(last){const m=last.morale[side],parts=[['kills','擊殺'],['losses','陣亡'],['skill','技能'],...Object.entries(Rules.formationNames),['withdrawal','撤回']].filter(([k])=>m[k]).map(([k,label])=>`${m[k]>0?'+':''}${m[k]} ${label}`);box.textContent=parts.join('／');}else box.textContent='';}
- const transition=$('#roundTransition');transition.hidden=!last; if(last)transition.textContent=`第 ${last.round} 輪已結算${G.done?' → 本局結束':` → 第 ${G.round} 輪・${isComputer(G.first)?'電腦':sideName(G.first)}先下`}${recentAiPlacement?.round===G.round?`，最新落子 ${recentAiPlacement.coordinate}`:''}${last.weather?`；上輪天時 白${last.weather.rolls.white.total}／黑${last.weather.rolls.black.total}`:''}`;
+ const latest=lastOpponentPlacement();
+ const transition=$('#roundTransition');transition.hidden=!last; if(last)transition.textContent=`第 ${last.round} 輪已結算${G.done?' → 本局結束':` → 第 ${G.round} 輪・${isComputer(G.first)?'電腦':sideName(G.first)}先下`}${latest?.round===G.round?`，最新落子 ${latest.coordinate}`:''}${last.weather?`；上輪天時 白${last.weather.rolls.white.total}／黑${last.weather.rolls.black.total}`:''}`;
  const root=$('#battlePreview');root.replaceChildren();root.classList.toggle('preview-idle',!turnPreview&&!G.done);
  const add=(tag,text,cls)=>{const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;root.append(e);return e;};
  if(!canAct()||!turnPreview){
@@ -111,19 +118,19 @@ function renderBattleDecision(){
  const lost=p.units.filter(u=>u.owner===side&&u.expectedHp===0&&u.id!==p.deployedId).sort(generalFirst);
  const fresh=deployed?`新棋 ${unitLabel(deployed)} ${deployed.expectedHp} HP${deployed.expectedHp?'':' 陣亡'}`:draft.move.kind==='withdraw'?'撤回將軍':'略過佈陣';
  const old=lost.length?`${lost.slice(0,3).map(unitLabel).join('、')}${lost.length>3?'等 '+lost.length+' 枚':''}陣亡`:'未見陣亡';
- add('p',`${fresh} ｜ 舊棋 ${old}`,lost.length||deployed?.expectedHp===0?'decision-danger':'decision-hp');
+ add('p',`我方${fresh} ｜ 舊棋 ${old}`,lost.length||deployed?.expectedHp===0?'decision-danger':'decision-hp');
  const note=add('p','','counter-check');
  note.id='lethalNote';
  renderReplyRisk(note,p);
  const targets=p.units.filter(u=>u.owner!==side&&u.sources.some(s=>s.owner===side&&s.share>0)).sort((a,b)=>b.damage-a.damage||a.y-b.y||a.x-b.x);
  const target=targets[0];
- if(target)add('p',`主要目標 ${unitLabel(target)} · 傷 ${target.damage}，預估剩 ${target.expectedHp} HP`);
+ if(target)add('p',`敵方主要目標 ${unitLabel(target)} · 傷 ${target.damage}，預估剩 ${target.expectedHp} HP`);
  const fee=draft.skill?Rules.settingsFor(G).skills[draft.skill.skill].cost:0;
  const income=Object.entries(p.formation?.[side]||{}).filter(([,n])=>n>0).map(([k,n])=>Rules.formationNames[k]+' +'+n);
  const cost=draft.skill?`${coordForId(projectedState(),draft.skill.actorId)} ${draft.skill.art?Jianghu.arts[draft.skill.skill].name:Rules.settingsFor(G).skills[draft.skill.skill].name} −${fee}${draft.skill.skill==='heal'?'':'（無接敵不收）'}`:draft.skillStage?'選技能中':'不放技能';
  add('p',`${income.join('、')||'棋形預估 +0'} · ${cost}`);
  if(draft.skill){const base=Rules.analyzeTurnPreview(G,side,draft.move,null);const changed=p.units.filter(u=>u.expectedHp!==base?.units.find(v=>v.id===u.id)?.expectedHp);const chosen=p.units.find(u=>u.id===(draft.skill.targetId||draft.skill.actorId));const rows=changed.length?changed:chosen?[chosen]:[];
-  add('p',`不放／施放：${rows.slice(0,3).map(u=>`${u.coord}${unitTypeName(u.type)} ${base.units.find(v=>v.id===u.id)?.expectedHp??u.expectedHp}→${u.expectedHp} HP${u.expectedHp===0?'（仍會倒）':''}`).join('；')||'HP不變'}。`,'decision-skill');}
+  add('p',`不放／施放：${rows.slice(0,3).map(u=>`${u.owner===side?'我方':'敵方'}${u.coord}${unitTypeName(u.type)} ${base.units.find(v=>v.id===u.id)?.expectedHp??u.expectedHp}→${u.expectedHp} HP${u.expectedHp===0?'（仍會倒）':''}`).join('；')||'HP不變'}。`,'decision-skill');}
 
 }
 function renderDecisionTurningPoints(){
@@ -135,8 +142,24 @@ function renderDecisionTurningPoints(){
 function reviewGrid(title,rows,morale,reserveKnown=true){
  const wrap=document.createElement('section'),h=document.createElement('h3');h.textContent=title;wrap.append(h);
  const p=document.createElement('p');p.textContent=`白 ${morale.white}／黑 ${morale.black} 士氣`;wrap.append(p);
- const board=document.createElement('div');board.className='review-grid';board.setAttribute('role','img');board.setAttribute('aria-label',title+'，公開盤面');
- for(let y=0;y<7;y++)for(let x=0;x<7;x++){const cell=document.createElement('span'),u=rows.find(u=>u.x===x&&u.y===y&&!u.inReserve&&u.hp>0);cell.className='review-cell';cell.textContent=`${String.fromCharCode(65+x)}${y+1}`;if(u){const token=document.createElement('b');token.className='review-token '+u.owner;token.textContent=Rules.CONFIG.units[u.type].glyph;const hp=document.createElement('small');hp.textContent=String(u.hp);token.append(hp);cell.append(token);cell.title=`${u.owner==='white'?'白':'黑'}${unitTypeName(u.type)} ${u.hp}/${u.maxHp} HP`;}board.append(cell);}wrap.append(board);
+ const board=document.createElement('div');board.className='review-grid';board.setAttribute('role','group');board.setAttribute('aria-label',title+'，公開盤面');
+ for(let y=0;y<7;y++)for(let x=0;x<7;x++){
+   const cell=document.createElement('span'),u=rows.find(u=>u.x===x&&u.y===y&&!u.inReserve&&u.hp>0);
+   cell.className='review-cell';
+   if(u){
+     const token=document.createElement('b'),hp=document.createElement('small');
+     token.className='review-token '+u.owner;
+     token.textContent=Rules.CONFIG.units[u.type].glyph;
+     hp.textContent=String(u.hp);
+     token.append(hp);
+     cell.append(token);
+     cell.title=`${Rules.coord(u)} ${sideName(u.owner)}${unitTypeName(u.type)} ${u.hp}/${u.maxHp} HP`;
+     cell.setAttribute('role','img');
+     cell.setAttribute('aria-label',cell.title);
+   }else cell.textContent=Rules.coord({x,y});
+   board.append(cell);
+ }
+ wrap.append(board);
  const reserve=document.createElement('p');reserve.textContent='備戰：'+(!reserveKnown?'舊紀錄未保留':(rows.filter(u=>u.inReserve&&u.hp>0).map(u=>`${sideName(u.owner)}將 ${u.hp}/${u.maxHp}`).join('、')||'無'));wrap.append(reserve);return wrap;
 }
 function openRoundReview(round,opener,entry){

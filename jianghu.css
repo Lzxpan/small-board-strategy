@@ -199,6 +199,26 @@ body[data-skin="3"] .board{--wood:#87a8a3;border-color:#446261}
   #turnDock .battle-preview{line-height:1.22}
   #turnDock .battle-preview p{margin:1px 0}
   #turnDock:has(.battle-preview:not(.preview-idle)) #turnSummary{display:none}
-  .game-layout .board{width:min(314px,calc(100dvh - 48px))}
+  .game-layout .board{width:min(314px,calc(100dvh - 68px))}
   .board-panel{padding-bottom:40px}
+}
+
+/* Seat remains independent of the active player. */
+.seat-chip[data-side]{white-space:nowrap;font:700 14px/1.45 system-ui,sans-serif;padding:2px 7px;border-radius:4px;color:var(--ink,#fff);background:var(--camp,#2c4840);border:1px solid #a8ac9f}
+.seat-chip[data-side=white]{border-radius:18px}
+#inspectionSummary{font:700 clamp(13px,2.1vw,15px)/1.5 system-ui,sans-serif;text-align:center;margin:3px auto 5px;padding:2px 0;background:var(--camp);color:var(--ink);border:1px solid var(--ink);border-radius:5px}
+#inspectionSummary[hidden],#boardTask[hidden]{display:none}
+@media(max-width:540px),(max-height:500px){
+  .field-status{font-size:13px;gap:5px;white-space:nowrap}
+  #fieldWhite,#fieldBlack{padding:0 4px}
+  #fieldSeat{padding:1px 4px;font-size:12px}
+  #fieldAction{overflow:hidden;text-overflow:ellipsis}
+}
+@media(max-width:374px){
+  .field-status{font-size:12px;gap:4px}
+  .board-caption .seat-chip{font-size:12px;padding-inline:4px}
+  .board-caption #leaveMatch,.board-caption #battleMenu{font-size:12px}
+}
+@media(min-width:650px) and (max-height:500px){
+  #inspectionSummary{margin:0 auto 2px;padding:0;font-size:13px;line-height:1.25}
 }

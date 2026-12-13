@@ -2,6 +2,17 @@
 
 《方寸兵略》是支援桌面與手機瀏覽器的 7×7 回合制網頁棋戰遊戲。
 
+## v0.1.24 黑白軍陣
+
+[進入遊戲](https://lzxpan.github.io/small-board-strategy/?v=0.1.24)　·　[直接對戰電腦](https://lzxpan.github.io/small-board-strategy/?v=0.1.24&play=1)　·　[兩軍辨識快測](https://lzxpan.github.io/small-board-strategy/docs/teams-v0.1.24/index.html)　·　[重播與驗收](docs/RELEASE_QA_v0.1.24.md)
+
+![第 21 輪兩方佈陣完成，左圖為舊版，右圖為白甲圓牌和黑甲切角牌](docs/teams-v0.1.24/before-after.png)
+
+- 白方穿白甲，背後是白色圓牌。黑方穿黑甲，背後是黑色切角牌。左圖是舊版，右圖是新版。
+- 看「你執白／你執黑」確認自己的陣營。點棋或用 Enter、空白鍵查看敵我、座標、當前 HP 與共用氣，再點一次收起。金框標出對手最近一手仍在場的落子。
+- 兵種與 HP 繼續使用「盾 14」「槍 9」短標記。預覽裡的血條表示入場時的 HP，預計交戰後的 HP 看「戰鬥預覽」。
+- 逼氣和包圍列出得分方與對方棋子。規則、AI、骰表及連線協定維持原版。
+
 ## v0.1.23 虎將、熊貓盾兵與赤狐槍兵
 
 [進入方寸兵略](https://lzxpan.github.io/small-board-strategy/?v=0.1.23)　·　[直接對戰電腦](https://lzxpan.github.io/small-board-strategy/?v=0.1.23&play=1)　·　[第三關 24 輪對照](https://lzxpan.github.io/small-board-strategy/?v=0.1.23&trial=gate3-24)　·　[驗收、對照與截圖](docs/RELEASE_QA_v0.1.23.md)
@@ -11,7 +22,7 @@
 [看 10 秒有聲交鋒](https://lzxpan.github.io/small-board-strategy/docs/warriors-v0.1.23/clash.mp4)　·　[新配樂](https://lzxpan.github.io/small-board-strategy/docs/warriors-v0.1.23/new.mp3)　·　[上版對照](https://lzxpan.github.io/small-board-strategy/docs/warriors-v0.1.23/old.mp3)
 
 - 在主選單點喇叭開聲音。設定裡可以分別調整古風戰樂和戰場音效。新配樂增加阮、揚琴、笙、板、鈸，戰況越緊張，節拍越快。
-- 看黑白底座與字牌分辨陣營。交戰時，虎將揮扇救援、熊貓舉盾、赤狐突刺。雙方同時出手，格位看角色頭頂的座標。可略過、快轉或切換 2D 簡化。
+- 看黑白盔甲和底牌形狀分辨陣營。交戰時，虎將揮扇救援、熊貓舉盾、赤狐突刺。雙方同時出手，格位看角色頭頂的座標。可略過、快轉或切換 2D 簡化。
 
 ## 全局戰報
 
@@ -69,8 +80,8 @@ npm run replay:v0116
 
 ## 版本與遊戲
 
-- 現行版本為 **v0.1.23**，規則協定 `fc-rules-8`、房間協定2。新增預設的「天時骰子（試玩）」`TianShi-D5`；「規則 → 本局規則」可切回經典無骰 `A-fix-D5`。切換會重開，兩種規則不互相配對。
-- 本輪見 [v0.1.23 驗收](docs/RELEASE_QA_v0.1.23.md)。前版見 [v0.1.22 戰報與配樂](docs/RELEASE_QA_v0.1.22.md)、[v0.1.21 驗收](docs/RELEASE_QA_v0.1.21.md)。前版見 [v0.1.20 驗收](docs/RELEASE_QA_v0.1.20.md)。前版：[v0.1.19發布驗收](docs/RELEASE_QA_v0.1.19.md)。前版：[v0.1.18發布驗收](docs/RELEASE_QA_v0.1.18.md)。前版：[v0.1.17發布驗收](docs/RELEASE_QA_v0.1.17.md)、[v0.1.16骰子與3D動畫驗收](docs/RELEASE_QA_v0.1.16.md)、[下一批真人測試](docs/DICE_PLAYTEST_v0.1.16.md)。前版：[v0.1.15發布前驗收](docs/RELEASE_QA_v0.1.15.md)；[前版驗收](docs/RELEASE_QA_v0.1.14.md)、[下一批可讀性與再玩測試](docs/DECISION_PLAYTEST_v0.1.14.md)。本次隔離雙端已驗，公開跨裝置與真人續玩仍待實測；部署結果以對應合併提交的GitHub Pages工作流程為準。
+- 現行版本為 **v0.1.24**，規則協定 `fc-rules-8`、房間協定2。新增預設的「天時骰子（試玩）」`TianShi-D5`；「規則 → 本局規則」可切回經典無骰 `A-fix-D5`。切換會重開，兩種規則不互相配對。
+- 本輪見 [v0.1.24 陣營辨識](docs/RELEASE_QA_v0.1.24.md)。前版見 [v0.1.23 驗收](docs/RELEASE_QA_v0.1.23.md)。前版見 [v0.1.22 戰報與配樂](docs/RELEASE_QA_v0.1.22.md)、[v0.1.21 驗收](docs/RELEASE_QA_v0.1.21.md)。前版見 [v0.1.20 驗收](docs/RELEASE_QA_v0.1.20.md)。前版：[v0.1.19發布驗收](docs/RELEASE_QA_v0.1.19.md)。前版：[v0.1.18發布驗收](docs/RELEASE_QA_v0.1.18.md)。前版：[v0.1.17發布驗收](docs/RELEASE_QA_v0.1.17.md)、[v0.1.16骰子與3D動畫驗收](docs/RELEASE_QA_v0.1.16.md)、[下一批真人測試](docs/DICE_PLAYTEST_v0.1.16.md)。前版：[v0.1.15發布前驗收](docs/RELEASE_QA_v0.1.15.md)；[前版驗收](docs/RELEASE_QA_v0.1.14.md)、[下一批可讀性與再玩測試](docs/DECISION_PLAYTEST_v0.1.14.md)。本次隔離雙端已驗，公開跨裝置與真人續玩仍待實測；部署結果以對應合併提交的GitHub Pages工作流程為準。
 - 連線修正歷史：[v0.1.13取消校時門檻](docs/CLOCK_INDEPENDENT_QA_v0.1.13.md)、[v0.1.12失敗復盤](docs/NETWORK_POSTMORTEM_v0.1.12.md)。
 - 前一版的修正與重現紀錄：[v0.1.11邀請房握手驗收](docs/INVITE_HANDSHAKE_QA_v0.1.11.md)。該版公開雙端結果為NOT VERIFIED。
 - 公開測試網址：<https://lzxpan.github.io/small-board-strategy/>
