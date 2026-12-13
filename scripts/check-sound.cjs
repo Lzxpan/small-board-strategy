@@ -13,7 +13,7 @@ const out=process.argv[2]||'/tmp/fangcun-sound';
     constructor(){super({sampleRate:48000});window.audio=this;}
     createDynamicsCompressor(){
      const limiter=super.createDynamicsCompressor();
-     window.meter=this.createAnalyser();meter.fftSize=4096;limiter.connect(meter);
+     window.meter=this.createAnalyser();meter.fftSize=4096;meter.smoothingTimeConstant=0;limiter.connect(meter);
      return limiter;
     }
    };
@@ -25,6 +25,8 @@ const out=process.argv[2]||'/tmp/fangcun-sound';
   await p.waitForFunction(()=>window.audio?.state==='running');
   const data=await p.evaluate(async()=>{
    const results={},buffer=new Float32Array(meter.fftSize);
+   const spectrum=new Float32Array(meter.frequencyBinCount);
+   const band=(lo,hi)=>Math.max(...spectrum.slice(Math.ceil(lo*meter.fftSize/audio.sampleRate),Math.floor(hi*meter.fftSize/audio.sampleRate)));
    const delay=n=>new Promise(resolve=>setTimeout(resolve,n));
    await delay(300);
    const sample=()=>{meter.getFloatTimeDomainData(buffer);return Math.max(...buffer.map(Math.abs));};
@@ -33,6 +35,11 @@ const out=process.argv[2]||'/tmp/fangcun-sound';
     WarSound.effect(name);let peak=0;
     for(let i=0;i<15;i++){await delay(18);peak=Math.max(peak,sample());}
     results[name]=peak;
+    if(name==='impact'){
+      // Metallic partials still ring after the transient has faded.
+      meter.getFloatFrequencyData(spectrum);
+      results.ringDb=[band(700,1200),band(1250,1950),band(1960,3500)];
+    }
     WarSound.stop();await delay(190);
    }
    results.stopped=sample();
@@ -46,7 +53,8 @@ const out=process.argv[2]||'/tmp/fangcun-sound';
   fs.writeFileSync(path.join(out,'levels.json'),JSON.stringify({...data,muted},null,2));
   assert.ok(muted<0.0001);
   for(const [key,value] of Object.entries(data)){
-   if(['silence','stopped'].includes(key))assert.ok(value<0.0001,key);
+   if(key==='ringDb')assert.ok(value.every(db=>db>-70),JSON.stringify(value));
+   else if(['silence','stopped'].includes(key))assert.ok(value<0.0001,key);
    else assert.ok(value>0.001&&value<1,key);
   }
   await p.locator('#audioEnabled').uncheck();await p.waitForFunction(()=>audio.state==='suspended');

@@ -376,6 +376,17 @@ function eligibleSkillTargets(side = currentSide()) {
   return new Set(choices.filter(choice => choice?.skill === 'heal' && choice.actorId === draft.actorId).map(choice => choice.targetId));
 }
 
+function warriorToken(type, side, extraClass = '') {
+  const stone = document.createElement('span');
+  stone.className = `stone ${side}${extraClass}`;
+  stone.dataset.type = type;
+  const rank = document.createElement('b');
+  rank.className = 'unit-rank';
+  rank.textContent = Rules.CONFIG.units[type].glyph;
+  stone.append(rank);
+  return stone;
+}
+
 function renderBoard() {
   if (placementFeedback && (placementFeedback.gameId !== G.gameId || placementFeedback.round !== G.round || placementFeedback.revision !== G.revision || !canAct() || draft.selection !== 'deploy' || draft.skillStage)) placementFeedback = null;
   $('#placementFeedback').hidden = !placementFeedback;
@@ -439,9 +450,7 @@ function renderBoard() {
       if (riskFocus && (unit?.id===riskFocus.id || previewHere && turnPreview.deployedId===riskFocus.id)) cell.classList.add('damage-focus');
       if (riskFocus?.sources.some(source=>source.share>0&&source.id===unit?.id)) cell.classList.add('damage-source');
       if (unit) {
-        const stone = document.createElement('span');
-        stone.className = `stone ${unit.owner}${withdrawHere ? ' withdrawing' : ''}`;
-        stone.textContent = Rules.CONFIG.units[unit.type].glyph;
+        const stone = warriorToken(unit.type, unit.owner, withdrawHere ? ' withdrawing' : '');
         const hp = document.createElement('span');
         hp.className = 'hp-tag';
         hp.textContent = String(unit.hp);
@@ -461,10 +470,7 @@ function renderBoard() {
           cell.append(aiTag);
         }
       } else if (previewHere) {
-        const stone = document.createElement('span');
-        stone.className = `stone ${side} ghost`;
-        stone.textContent = Rules.CONFIG.units[visibleMove.unitType].glyph;
-        cell.append(stone);
+        cell.append(warriorToken(visibleMove.unitType, side, ' ghost'));
         const badge = document.createElement('span'); badge.className = 'unit-state-tag'; badge.textContent = '新'; cell.append(badge);
       } else if (canSelect && draft.selection === 'deploy' && !draft.skillStage && draft.unitType && Rules.isLegalPlacement(G, side, x, y)) {
         const legal = document.createElement('span');

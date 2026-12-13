@@ -24,21 +24,22 @@ test('Reversal only on a change of leader from at least five behind',()=>{
   assert.ok(!flip(34,39,39,39));
   assert.ok(!flip(40,39,39,36));
 });
-test('4 original 32-bar scores, contrasting strains, no game RNG',()=>{
+test('4 original 64-bar scores, contrasting strains, no game RNG',()=>{
   const all=new Set();
   const random=Math.random;
   Math.random=()=>{throw Error('Music consumed game random stream');};
   try {
     for(const [m,bars] of Object.entries(M.bars)){
-      assert.equal(bars.length,32);
+      assert.equal(bars.length,64);
+      assert.ok(M.bpm[m] > {calm:84,contact:96,combat:108,danger:128}[m]);
       assert.ok(bars.every(b=>b.length===8));
-      assert.notDeepEqual(bars.slice(0,16),bars.slice(16));
+      assert.equal(new Set([0,16,32,48].map(i=>bars.slice(i,i+16).join(' '))).size,4);
       const lead=new Set();
-      for(let i=0;i<256;i++)M.notes(m,i,(kind,...params)=>{
+      for(let i=0;i<bars.length*8;i++)M.notes(m,i,(kind,...params)=>{
         lead.add(kind);all.add(kind);assert.ok(params.every(Number.isFinite));
       });
       assert.equal(lead.has('drum'),m!=='calm');
     }
   } finally {Math.random=random;}
-  assert.deepEqual([...all].sort(),['dizi','drum','erhu','gong','pipa','xiao','zheng']);
+  assert.deepEqual([...all].sort(),['ban','bo','dizi','drum','erhu','gong','pipa','ruan','sheng','xiao','yangqin','zheng']);
 });

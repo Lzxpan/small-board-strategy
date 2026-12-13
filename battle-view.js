@@ -24,6 +24,17 @@
   }
   function remember(key){if(shown.includes(key))return;shown.push(key);shown=shown.slice(-128);try{global.sessionStorage.setItem(storageKey,JSON.stringify(shown));}catch{}}
   function threeD(){return!!global.CSS?.supports?.('transform-style','preserve-3d')&&!!global.CSS?.supports?.('perspective','500px');}
+  // Start fetching each atlas just once on entry. While decoding or if
+  // that request fails the smaller on-board model is also the battle pose.
+  const atlases=new Map();
+  function warmUp(){
+    if(atlases.size || !global.Image)return;
+    for(const type of Object.keys(glyphs)){
+      const img=new Image();
+      img.src='assets/warriors/'+type+'.webp';
+      atlases.set(type,img);
+    }
+  }
   function modeFor(data){return data.flat||preference==='static'||motion?.matches||!threeD()||global.navigator?.deviceMemory<=2?'2d':'3d';}
   function finish(s,reason='finished'){
     const owned=s.overlay?.contains(s.doc.activeElement)||s.doc.activeElement===s.skip;
@@ -56,8 +67,8 @@
       if(skills.has('heal'))fire('heal');
       if(skills.has('guard'))fire('guard');
     }
+    if(phase==='windup')fire('charge');
     if(phase==='attack'){
-      if(skills.has('charge'))fire('charge');
       if(s.attacks.length||s.rows.some(u=>u.healed>u.after))fire(s.attacks.some(x=>x.flank)?'flank':'impact');
     }
     if(phase==='casualties'&&r.deaths?.length)fire('death');
@@ -89,27 +100,114 @@
     for(const side of ['white','black'])if(r.morale?.[side])parts.push(`${names[side]}士氣${r.morale[side].start}→${r.morale[side].final}`);
     s.status.textContent=`第${r.round}輪已結算。${parts.length?parts.join('；'):'無交戰或技能效果。'}`;
   }
-  function piece(doc,row,cls='fc-battle-piece'){return el(doc,'span',`${cls} ${row.owner}`,glyphs[row.type]);}
+  // For small engagements, stage a face-off. Keep the real coordinates
+  // above the fighters. Larger fronts retain their board adjacency.
+  function formation(units,attacks){
+    const spots=new Map(),teams=['white','black'].map(side=>units.filter(u=>u.owner===side)
+      .sort((a,b)=>xy(a.coord).y-xy(b.coord).y||xy(a.coord).x-xy(b.coord).x));
+    const size=Math.max(...teams.map(t=>t.length));
+    if(size<=3&&teams.every(t=>t.length)){
+      // Keep opposing attack pairs on the same row where possible.
+      const [white,black]=teams;
+      white.forEach((u,i)=>spots.set(u.id,{x:0,y:i+(size-white.length)/2}));
+      const lanes=black.map((_,i)=>i+(size-black.length)/2);
+      for(const u of black){
+        const target=attacks.find(a=>a.sourceId===u.id)?.targetId ??
+          attacks.find(a=>a.targetId===u.id)?.sourceId;
+        if(target==null)continue;
+        const y=spots.get(target).y;
+        const best=lanes.reduce((a,b)=>Math.abs(a-y)<=Math.abs(b-y)?a:b);
+        spots.set(u.id,{x:1,y:best});
+        lanes.splice(lanes.indexOf(best),1);
+      }
+      for(const u of black)if(!spots.has(u.id))spots.set(u.id,{x:1,y:lanes.shift()});
+      return {cols:2,rows:size,spots};
+    }
+    const axis=k=>[...new Set(units.map(u=>xy(u.coord)[k]))].sort((a,b)=>a-b);
+    const xs=axis('x'),ys=axis('y');
+    for(const u of units){
+      const {x,y}=xy(u.coord);
+      spots.set(u.id,{x:xs.indexOf(x),y:ys.indexOf(y)});
+    }
+    return {cols:xs.length,rows:ys.length,spots};
+  }
+
+  // Mirrors the atlas layout in scripts/sculpt-warriors.py. Sample the
+  // existing settlement clock, so skipping and speed changes cannot drift.
+  const contact=.37;
+  const ramp=(t,start,end)=>Math.max(0,Math.min(1,(t-start)/(end-start)));
+  function pose(s,t){
+    if(s.mode==='2d')return;
+    if(t>=.24 && t<contact && !s.heard.has('windup') && s.attacks.some(e=>s.cards.get(e.sourceId).row.type==='spear'))
+      playCue(s,'windup');
+    const travel=ramp(t,.295,contact)*(1-ramp(t,.432,.56));
+    const recoil=Math.sin(Math.PI*ramp(t,.48,.645));
+    const cast=1-Math.abs(2*ramp(t,.055,.24)-1);
+    for(const unit of s.cards.values()){
+      const {row,stone,model,strike,skill}=unit;
+      if(!unit.ready && atlases.get(row.type)?.naturalWidth){
+        unit.ready=true;
+        model.classList.add('has-poses');
+      }
+      const hit=row.after<row.healed;
+      let frame=Math.floor(t*11)%4;
+      if(!row.after && t>=.65)frame=21+Math.round(3*ramp(t,.65,.78));
+      else if(hit && t>=.48 && t<.645)frame=17+Math.floor(4*ramp(t,.48,.645));
+      else if(strike && t>=.205 && t<.54)
+        frame=t<contact?4+Math.floor(6*ramp(t,.205,contact)):10+Math.round(6*ramp(t,.401,.54));
+      else if(skill && skill.skill!=='charge' && cast>0)frame=25+Math.round(cast*4);
+      if(unit.frame!==frame){
+        model.style.backgroundPosition=(frame%5*25)+'% '+(Math.floor(frame/5)*20)+'%';
+        unit.frame=frame;
+      }
+      const push=hit?unit.facing*recoil*.07:0;
+      const x=unit.dx*travel-push, y=unit.dy*travel-.035*(hit?recoil:0);
+      if(x||y||unit.moving){
+        stone.style.transform='translate('+x*100+'%,'+y*100+'%) scale('+(1+travel*(strike ? .08 : 0))+')';
+        unit.moving=!!(x||y);
+      }
+    }
+  }
   function build(s){
     const {doc,rows,data}=s,r=data.settlement;
     const ids=new Set(s.attacks.flatMap(e=>[e.sourceId,e.targetId]));
     for(const u of rows)if(u.before!==u.healed||u.healed!==u.after||(r.promotions||[]).some(p=>p.coord===u.coord)||(r.skills||[]).some(k=>k.status==='activated'&&(k.actor===u.coord||k.target===u.coord)))ids.add(u.id);
     s.participants=rows.filter(u=>ids.has(u.id));
-    const points=s.participants.map(u=>xy(u.coord));let minX=Math.min(...points.map(p=>p.x)),minY=Math.min(...points.map(p=>p.y)),maxX=Math.max(...points.map(p=>p.x)),maxY=Math.max(...points.map(p=>p.y));
-    if(maxX===minX){if(maxX<6)maxX++;else minX--;}if(maxY===minY){if(maxY<6)maxY++;else minY--;}
-    s.bounds={minX,minY,cols:maxX-minX+1,rows:maxY-minY+1};
+    const {spots,cols,rows:height}=s.bounds=formation(s.participants,s.attacks);
     const win=el(doc,'section','fc-battle-overlay fc-battle-window');win.setAttribute('role','dialog');win.setAttribute('aria-modal','false');
     const head=el(doc,'header','fc-battle-window-head'),title=el(doc,'h2','',`第 ${r.round} 輪交戰`);title.id=`fc-battle-title-${s.sequence}`;win.setAttribute('aria-labelledby',title.id);
     const skip=el(doc,'button','fc-battle-window-skip','略過動畫');skip.type='button';skip.addEventListener('click',()=>finish(s,'skipped'));head.append(title,skip);
     const info=el(doc,'p','fc-battle-window-info','交鋒位移僅為演出；雙方同時出手，正式棋子不移格。');s.info=info;
     const field=el(doc,'div','fc-battle-field');field.setAttribute('aria-label','交戰區域與參戰棋子');field.style.setProperty('--cols',s.bounds.cols);field.style.setProperty('--rows',s.bounds.rows);
-    for(let y=minY;y<=maxY;y++)for(let x=minX;x<=maxX;x++){const cell=el(doc,'span','fc-battle-field-cell');cell.style.gridArea=`${y-minY+1} / ${x-minX+1}`;cell.setAttribute('aria-hidden','true');field.append(cell);}
+    field.dataset.dense=String(Math.max(cols,height)>4);
+    field.dataset.duel=String(height===1 && cols<=2);
+    field.dataset.contact=String(s.attacks.length>0);
     s.cards=new Map();
     for(const row of s.participants){
-      const p=xy(row.coord),card=el(doc,'div',`fc-battle-unit fc-battle-${row.owner}`);card.dataset.unitId=row.id;card.dataset.coord=row.coord;card.dataset.type=row.type;card.style.gridArea=`${p.y-minY+1} / ${p.x-minX+1}`;
-      const heading=el(doc,'div','fc-battle-unit-heading'),loc=el(doc,'b','fc-battle-location',row.coord),hp=el(doc,'span','fc-battle-hp');heading.append(loc,hp);
+      const p=spots.get(row.id),card=el(doc,'div',`fc-battle-unit fc-battle-${row.owner}`);card.dataset.unitId=row.id;card.dataset.coord=row.coord;card.dataset.type=row.type;
+      card.style.left=p.x*100/cols+'%';
+      card.style.top=p.y*100/height+'%';
+      const heading=el(doc,'div','fc-battle-unit-heading'),loc=el(doc,'b','fc-battle-location',row.coord),hp=el(doc,'span','fc-battle-hp');heading.append(loc,el(doc,'span','fc-battle-role',names[row.owner][0]+glyphs[row.type]),hp);
       const meter=el(doc,'span','fc-battle-meter');meter.setAttribute('aria-hidden','true');meter.append(el(doc,'i',''));
-      const stone=piece(doc,row),effects=el(doc,'span','fc-battle-effects');
+      const stone=el(doc,'span','fc-battle-piece '+row.owner),model=el(doc,'span','fc-warrior');
+      const effects=el(doc,'span','fc-battle-effects');
+      stone.setAttribute('aria-hidden','true');
+      stone.append(model);
+      // Each character advances once, even when its attack is split. All
+      // other positive directions still receive a trail. Never infer a source.
+      const strike=s.attacks.find(e=>e.sourceId===row.id);
+      const dest=strike?spots.get(strike.targetId):null;
+      const dx=dest?dest.x-p.x:0,dy=dest?dest.y-p.y:0;
+      const facing=Math.sign(dx)||(row.owner==='white'?1:-1);
+      model.style.transform='scaleX('+facing+')';
+      if(strike)card.dataset.strikes=strike.to;
+      if(row.healed>row.after){
+        const spark=el(doc,'i','fc-impact');
+        const mutual=strike&&s.attacks.some(e=>e.sourceId===strike.targetId&&e.targetId===row.id);
+        if(mutual&&dy===0)spark.style.left=(facing===1?'100%':'0%');
+        else if(strike)spark.style.left=(50+facing*24)+'%';
+        effects.append(spark);
+      }
       if(row.healed>row.before)effects.append(el(doc,'span','fc-battle-heal-ring'));
       const skill=(r.skills||[]).find(k=>k.actor===row.coord&&k.status==='activated');
       if(skill)card.dataset.skill=skill.skill;
@@ -120,35 +218,67 @@
       if(row.after===0)effects.append(el(doc,'span','fc-battle-death',row.type==='general'?'將軍陣亡':'陣亡'));
       const promotion=(r.promotions||[]).find(p=>p.coord===row.coord);if(promotion)effects.append(el(doc,'span','fc-battle-promotion',`Lv.${promotion.level} · HP不回復`));
       if(s.attacks.some(e=>e.targetId===row.id&&e.flank>0))effects.append(el(doc,'span','fc-battle-flank','有夾擊'));
-      card.append(heading,meter,stone,effects);field.append(card);s.cards.set(row.id,{card,hp,meter,stone,promotion});
+      card.append(heading,meter,stone,effects);field.append(card);s.cards.set(row.id,{card,hp,meter,stone,model,promotion,row,strike,skill,facing,
+        dx,dy:Math.sign(dy)*Math.min(.24,Math.abs(dy)*.34)});
     }
     const traces=svg(doc,'svg',{class:'fc-battle-traces',viewBox:`0 0 ${s.bounds.cols*100} ${s.bounds.rows*100}`,preserveAspectRatio:'none','aria-hidden':'true'});
-    s.strikers=[];
     for(const e of s.attacks){
-      const from=xy(e.from),to=xy(e.to),source=rows.find(u=>u.id===e.sourceId);
-      const trace=svg(doc,'line',{class:`fc-battle-trace fc-battle-trace-${source.type}`,x1:(from.x-minX+.5)*100,y1:(from.y-minY+.65)*100,x2:(to.x-minX+.5)*100,y2:(to.y-minY+.65)*100});
+      const from=spots.get(e.sourceId),to=spots.get(e.targetId),source=rows.find(u=>u.id===e.sourceId);
+      // Opposing strokes bow to opposite sides of the contact line.
+      const x=(from.x+.5)*100,y=(from.y+.63)*100;
+      const dx=(to.x-from.x)*100,dy=(to.y-from.y)*100;
+      const path=`M ${x} ${y} q ${dx*.5+dy*.14} ${dy*.5-dx*.14} ${dx} ${dy}`;
+      const trace=svg(doc,'path',{class:`fc-battle-trace fc-battle-trace-${source.type}`,d:path,fill:'none',pathLength:1});
       if(r.skills?.some(k=>k.status==='activated'&&k.skill==='charge'&&k.actor===e.from))trace.classList.add('charge-stroke');
       trace.dataset.sourceId=e.sourceId;trace.dataset.targetId=e.targetId;trace.dataset.share=e.share;
       const title=svg(doc,'title',{});title.textContent=`${e.from}→${e.to} 攻擊份額${e.share}；不是實扣HP`;trace.append(title);traces.append(trace);
-      const striker=piece(doc,source,`fc-battle-striker fc-battle-striker-${source.type}`);striker.setAttribute('aria-hidden','true');striker.dataset.sourceId=e.sourceId;striker.dataset.targetId=e.targetId;field.append(striker);s.strikers.push({node:striker,from,to});
     }
     field.append(traces);s.field=field;
-    const accounts=el(doc,'div','fc-battle-accounts');for(const side of ['white','black'])if(r.morale?.[side]){const m=r.morale[side];accounts.append(el(doc,'span','',`${names[side]}士氣 ${m.start}→${m.final}`));}
-    const skills=el(doc,'p','fc-battle-skill-report',(r.skills||[]).map(k=>{const target=k.skill==='heal'?rows.find(u=>u.coord===k.target):null;return `${k.actor||''}${{guard:'架盾',charge:'突刺',heal:'救援'}[k.skill]||'不放技能'}：${k.status==='activated'?'發動':'未發動'}，費 ${k.cost||0}${target?`；${target.coord} HP ${target.before}→${target.healed}→${target.after}`:''}`;}).join('；'));
+    const accounts=el(doc,'div','fc-battle-accounts');
+    s.totals=[];
+    for(const side of ['white','black'])if(r.morale?.[side]){
+      const {start,final}=r.morale[side],node=el(doc,'span','');
+      accounts.append(node);
+      s.totals.push({node,label:names[side]+'士氣 '+start,final});
+    }
+    const skills=el(doc,'p','fc-battle-skill-report');
+    s.skillText=skills;
+    s.skillLines=(r.skills||[]).map(k=>{
+      const target=k.skill==='heal'?rows.find(u=>u.coord===k.target):null;
+      const name={guard:'架盾',charge:'突刺',heal:'救援'}[k.skill]||'不放技能';
+      const active=k.status==='activated';
+      const start=`${k.actor||''}${name}${target?' → '+target.coord:''}`;
+      const final=`${start}　${active?'發動':'未發動'}，費 ${k.cost||0}`;
+      return {start,final:active&&target?final+`　HP ${target.before}→${target.healed}→${target.after}`:final};
+    });
     const controls=el(doc,'div','fc-battle-window-controls');for(const[value,text]of[['fast','快速演出'],['static','2D簡化']]){const b=el(doc,'button','',text);b.type='button';b.dataset.mode=value;b.addEventListener('click',()=>setPreference(s,value));controls.append(b);}
     win.append(head,info,field,accounts,skills,controls);s.overlay=win;doc.body.append(win);
     s.resize=typeof global.ResizeObserver==='function'?new global.ResizeObserver(()=>position(s)):null;s.resize?.observe(field);position(s);update(s);
   }
   function position(s){
     if(!s.field)return;const box=s.field.getBoundingClientRect(),b=s.bounds,w=box.width/b.cols,h=box.height/b.rows;
-    s.field.style.setProperty('--piece-size',`${Math.max(22,Math.min(58,Math.min(w,h)*.55))}px`);
-    for(const {node,from,to}of s.strikers){node.style.left=`${(from.x-b.minX+.5)*w}px`;node.style.top=`${(from.y-b.minY+.65)*h}px`;node.style.setProperty('--attack-angle',`${Math.atan2((to.y-from.y)*h,(to.x-from.x)*w)*180/Math.PI}deg`);node.style.setProperty('--strike-x',`${(to.x-from.x)*w*.31}px`);node.style.setProperty('--strike-y',`${(to.y-from.y)*h*.31}px`);}
+    const height=Math.max(17,Math.min(h-(w<85?22:37),w*.92));
+    for(const u of s.cards.values()){
+      if(!u.strike)continue;
+      // On shallow rows close the extra space between opposing ranks.
+      const inset=(.9-height/w)*.44;
+      u.dx=Math.sign(u.dx)*Math.min(.41,(u.row.type==='spear' ? .14 : .245)+inset);
+    }
+    s.field.style.setProperty('--piece-size',height+'px');
+    s.field.dataset.tight=String(w<90 || h<85);
   }
   function update(s){
     if(!s.overlay)return;const {phase,mode}=s;s.overlay.dataset.phase=phase;s.overlay.dataset.mode=mode;s.board.dataset.battleMode=mode;
     playCue(s,phase);
+    s.skillText.textContent=s.skillLines.map(k=>phase==='prepare'||phase==='heal'?k.start:k.final).join('　·　');
+    for(const {node,label,final} of s.totals)
+      node.textContent=label+(phase==='accounts'?' → '+final:'');
+    if(mode==='3d')warmUp();
+    if(mode==='2d')for(const u of s.cards.values()){
+      u.stone.style.transform='';u.model.style.backgroundPosition='';u.frame=null;
+    }
     s.overlay.style.setProperty('--attack-ms',Math.round(s.duration*.35)+'ms');
-    s.info.textContent=mode==='2d'?'2D結算：先救援、再同時交鋒；詳細分火保留於戰報。':({prepare:'列陣　雙方招式揭曉',heal:'運氣　先救援，再交鋒',attack:'交鋒　雙方同時出手',casualties:'戰果　檢視存亡',accounts:'收勢　士氣結算'})[phase];
+    s.info.textContent=mode==='2d'?'2D結算：先救援、再同時交鋒；詳細分火保留於戰報。':({prepare:'列陣　雙方招式揭曉',heal:s.data.settlement.skills?.some(k=>k.skill==='heal'&&k.status==='activated')?'救援　回復後交鋒':'蓄勢　準備交鋒',attack:'交鋒　雙方同時出手',casualties:'戰果　檢視存亡',accounts:'收勢　士氣結算'})[phase];
     for(const b of s.overlay.querySelectorAll('.fc-battle-window-controls button'))b.setAttribute('aria-pressed',String(b.dataset.mode==='static'?mode==='2d':preference==='fast'&&mode!=='2d'));
     for(const row of s.participants){const {card,hp,meter,promotion}=s.cards.get(row.id),final=mode==='2d'||['attack','casualties','accounts'].includes(phase),healed=phase==='heal';const value=final?row.after:healed?row.healed:row.before;
       const max=promotion&&phase!=='accounts'&&mode!=='2d'?promotion.oldMax:row.maxHp;
@@ -158,11 +288,12 @@
       card.dataset.hit=row.healed>row.after?'true':'false';card.dataset.dead=row.after===0?'true':'false';card.setAttribute('aria-label',`${names[row.owner]}${row.coord}${glyphs[row.type]}，HP ${row.before}→${row.healed}→${row.after}，上限${max||'未知'}${row.after===0?'，陣亡':''}`);
     }
   }
-  function phaseAt(elapsed,duration){const t=elapsed/duration;return t<.1?'prepare':t<.3?'heal':t<.65?'attack':t<.78?'casualties':'accounts';}
+  function phaseAt(elapsed,duration){const t=elapsed/duration;return t<.1?'prepare':t<contact?'heal':t<.65?'attack':t<.78?'casualties':'accounts';}
   function frame(s,now){if(!s.playing)return;if(s.lastFrame!=null){const gap=now-s.lastFrame;s.timing.frameGapTotalMs+=gap;s.timing.maxFrameGapMs=Math.max(s.timing.maxFrameGapMs,gap);s.timing.frames++;}s.lastFrame=now;
-    const elapsed=now-s.clockStart,next=s.mode==='2d'?'accounts':phaseAt(elapsed,s.duration);if(next!==s.phase){s.phase=next;update(s);}if(elapsed>=s.duration){finish(s);return;}s.raf=global.requestAnimationFrame(t=>frame(s,t));}
+    const elapsed=now-s.clockStart,next=s.mode==='2d'?'accounts':phaseAt(elapsed,s.duration);if(next!==s.phase){s.phase=next;update(s);}if(elapsed>=s.duration){finish(s);return;}pose(s,elapsed/s.duration);s.raf=global.requestAnimationFrame(t=>frame(s,t));}
   function render(board,data={}){
     if(!board?.ownerDocument)return{played:false};const s=states.get(board)||create(board),r=data.settlement;
+    if(data.gameId&&!r && modeFor(data)==='3d')warmUp();
     if(!r||!Number.isInteger(r.round)||!Array.isArray(r.hp)){if(s.playing)finish(s,'no-settlement');return{played:false};}
     const key=JSON.stringify([data.gameId||null,data.profile||null,r.round]);
     if(s.key===key){if(data.animate===false&&s.playing)finish(s,'restored');return{played:false,key};}
