@@ -6,8 +6,8 @@
   if (root) root.FangcunRules = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   const CONFIG = freeze({
-    gameVersion: 'v0.1.26',
-    networkVersion: 'fc-rules-8',
+    gameVersion: 'v0.1.27',
+    networkVersion: 'fc-rules-9',
     profileId: 'A-fix-D5',
     onlineProfiles: ['A-fix-D5', 'TianShi-D5'],
     weatherEnabled: false,
@@ -24,7 +24,7 @@
     attackMoraleBonus: 1,
     surroundBeforeCombat: false,
     surroundMoralePerUnit: 6,
-    shape: {pressure:3,link:2,rescue:5},
+    shape: {pressure:3,link:2,rescue:5,repeat:1},
     surroundMoraleCap: 10,
     withdrawalCost: 5,
     ai: {
@@ -88,7 +88,7 @@
     conserveSkills: { pressure: 1, rescue: 1.1, combat: 1, spear: 0, shield: 0, skills: 1.1 },
   });
   // Search settings only. Every level uses the same units, costs and dice.
-  const AI_REVISION=26, LEGACY_AI_REVISION=25;
+  const AI_REVISION=27, CAMPAIGN_AI_REVISION=26, LEGACY_AI_REVISION=25;
   // Keep the previous policies intact for saves and for the internal forecast
   // nodes of deeper searches. Display names are not search strategies.
   const PREVIOUS_LEVELS=freeze({
@@ -97,7 +97,7 @@
     standard:{name:'標準',roundDepth:3,mistakeRate:0,mistakeMaxLoss:0,planningCandidates:5,responseSamples:2,moveLimit:7,replyLimit:4,skillLimit:4,replySkillLimit:3,style:{},description:'預演3輪反制，不刻意失誤。'},
     hard:{name:'困難',roundDepth:4,mistakeRate:0,mistakeMaxLoss:0,planningCandidates:6,responseSamples:2,moveLimit:10,replyLimit:6,skillLimit:6,replySkillLimit:4,criticalMoves:4,style:{},description:'預演4輪，保留更多戰術候選，不刻意失誤。'},
   });
-  const AI_LEVELS=freeze({
+  const LEVELS_26=freeze({
     novice:{...PREVIOUS_LEVELS.novice,practice:true,mistakeRate:.60,mistakeMaxLoss:45,
       description:'陪練只看當前1輪的公開佈陣，適合練接氣和守線。有合適次佳手時，60% 會選用。'},
     advanced:{...PREVIOUS_LEVELS.novice,name:'進階',strategy:'novice',
@@ -106,10 +106,28 @@
       description:'預演2輪，會接續反擊。有合適次佳手時，15% 會選用。'},
     hard:PREVIOUS_LEVELS.hard,
   });
-  const aiLevelsFor=state=>state?.aiRevision===LEGACY_AI_REVISION?PREVIOUS_LEVELS:AI_LEVELS;
+  // Free-play admission and sampling policies. Campaigns and resumed games
+  // keep their own revision, including inside a background worker.
+  function freeLevel(key,mistakeRate,mistakeMaxLoss,extra,formationWeight,wallPenalty){
+    const base=LEVELS_26[key];
+    const intro=base.practice?'陪練只看當前1輪的公開佈陣':'預演'+base.roundDepth+'輪攻防';
+    return {...base,mistakeRate,mistakeMaxLoss,extra,formationWeight,wallPenalty,
+      description:intro+'。有合適次佳部署時，'+Math.round(mistakeRate*100)+'% 會選用。'};
+  }
+  const AI_LEVELS=freeze({
+    novice:freeLevel('novice',.75,60,4,.5,6),
+    advanced:freeLevel('advanced',.5,40,3,.7,4),
+    standard:LEVELS_26.standard,
+    hard:LEVELS_26.hard,
+  });
+  const aiLevelsFor=state=>state?.aiRevision===LEGACY_AI_REVISION ? PREVIOUS_LEVELS
+    : state?.aiRevision===CAMPAIGN_AI_REVISION||state?.campaign ? LEVELS_26 : AI_LEVELS;
   const campaignOf = state => state?.matchMode==='vs-ai' ? state.campaign : null;
+  const previousSolo = state => state?.rulesVersion==='fc-rules-8' && state.matchMode==='vs-ai';
   const settingsFor = state => {
-    const base = PROFILES[state?.profile] || CONFIG;
+    let base = PROFILES[state?.profile] || CONFIG;
+    if (previousSolo(state)) base={...base,networkVersion:state.rulesVersion,
+      shape:base.shape && {...base.shape,repeat:null}};
     const limit = campaignOf(state)?.limit;
     return ([6,8].includes(limit) || (limit===16 && state.campaign.stage===3)) ? {...base,roundLimit:limit} : base;
   };
@@ -149,6 +167,7 @@
       rulesVersion: CONFIG.networkVersion,
       ...(matchMode==='vs-ai'?{aiRevision:AI_REVISION}:{}),
       gameId,
+      linkAnchor:{white:null,black:null},
       actionIds: [],
       matchMode,
       profile: matchMode === 'online' ? (CONFIG.onlineProfiles.includes(profile) ? profile : CONFIG.profileId) : (PROFILES[profile]?.profileId || CONFIG.profileId),
@@ -457,7 +476,7 @@
   function validateMove(state, side, move) {
     const rules = settingsFor(state);
     const normalized = normalizeMove(move);
-    if (state.rulesVersion !== CONFIG.networkVersion) return { ok: false, reason: '舊版對局不可套用本版規則，請另開新局。' };
+    if (state.rulesVersion !== CONFIG.networkVersion && !previousSolo(state)) return { ok: false, reason: '舊版對局不可套用本版規則，請另開新局。' };
     if (!PROFILES[state.profile] || state.matchMode === 'online' && !CONFIG.onlineProfiles.includes(state.profile)) return { ok: false, reason: '此規則變體不適用目前對局。' };
     if (!weatherReady(state)) return {ok:false,reason:'本輪天時尚未核對完成，請稍候。'};
     if (!normalized) return { ok: false, reason: '無效的佈陣動作。' };
@@ -865,7 +884,13 @@
           const allies = adjacent(placed).filter(u => u.owner === side && u.enteredRound < state.round && survives(u));
           const rescue = allies.some(u => fighting(u) && liberties(prior,group(prior,u))===1);
           if (rescue) add('rescue',placed,rules.shape.rescue);
-          else if (allies.some(u=>fighting(u)||fighting(placed))) add('link',placed,rules.shape.link);
+          else if (allies.some(u=>fighting(u)||fighting(placed))) {
+            // Only the last paid deployment counts, even if two groups merged.
+            const anchor=state.linkAnchor?.[side];
+            const repeat=rules.shape.repeat!=null && anchor!=null && group(state,placed,index).some(u=>u.id===anchor);
+            add('link',placed,repeat?rules.shape.repeat:rules.shape.link);
+            if(repeat)candidates.at(-1).repeat=true;
+          }
         }
       }
       for (const u of state.units) {
@@ -890,7 +915,10 @@
   }
 
   function applyFormation(state, plan, settlement, delta) {
+    const track=settingsFor(state).shape.repeat!=null;
+    if(track)state.linkAnchor={white:null,black:null};
     for (const row of plan.rows) {
+      if(track&&row.kind==='link'&&row.award>0)state.linkAnchor[row.side]=row.id;
       const {side,id,kind,award} = row, u = unitById(state,id);
       const label = formationNames[kind];
       let reason;
@@ -900,7 +928,7 @@
         if (kind==='surround') u.scoredBy[side]=true;
         else if (kind==='pressure') u.pressureScored=true;
         else u.linkScored=true;
-        reason = label+'得分'+(row.award<row.value?'（達每輪上限，已記錄）':'');
+        reason = label+'得分'+(row.repeat?'（接續上輪同串）':'')+(row.award<row.value?'（達每輪上限，已記錄）':'');
       }
       delta[side]+=award;
       settlement.surrounds.push({...row,reason});
@@ -961,7 +989,7 @@
   }
 
   function resolveRound(state, intents = {}) {
-    if (state.rulesVersion !== CONFIG.networkVersion) return { ok: false, reason: '舊版對局不可套用本版規則。' };
+    if (state.rulesVersion !== CONFIG.networkVersion && !previousSolo(state)) return { ok: false, reason: '舊版對局不可套用本版規則。' };
     if (!PROFILES[state.profile] || state.matchMode === 'online' && !CONFIG.onlineProfiles.includes(state.profile)) return { ok: false, reason: '此規則變體不適用目前對局。' };
     if (!weatherReady(state)) return {ok:false,reason:'本輪天時尚未核對完成。'};
     if (state.done || state.phase !== 'reveal' || !state.confirmations.white || !state.confirmations.black) return { ok: false, reason: '雙方尚未確認本手。' };
@@ -1155,6 +1183,7 @@
   function publicSnapshot(state) {
     const unitFields = ['id', 'owner', 'type', 'x', 'y', 'level', 'hp', 'alive', 'inReserve', 'enteredRound', 'experience', 'killIds', 'scoredBy'];
     return {
+      ...(!previousSolo(state)&&state.linkAnchor?{linkAnchor:{...state.linkAnchor}}:{}),
       rulesVersion: state.rulesVersion, profile: state.profile, gameId: state.gameId, matchMode: 'online',
       weather: state.weather ? copyState(state.weather) : null,
       lastSettlement: state.lastSettlement ? copyState(state.lastSettlement) : null,
@@ -1211,7 +1240,7 @@
     return value;
   }
 
-  function moveTactics(state, side, projected, preview) {
+  function moveTactics(state, side, projected, preview, formationWeight=1) {
     let pressure = 0, rescue = 0;
     for (const chain of preview.changedChains) {
       const after = chain.afterAir;
@@ -1235,8 +1264,8 @@
       if(settingsFor(state).shape) {
         const plan=formationPlan(projected,u=>u.hp>(combat.damage.get(u.id)||0),combat.airById);
         const income = plan.totals[side];
-        pressure += (income.surround + income.pressure)*1.4;
-        rescue += (income.link + income.rescue)*1.4;
+        pressure += (income.surround + income.pressure)*1.4*formationWeight;
+        rescue += (income.link + income.rescue)*1.4*formationWeight;
       }
       for (const unit of projected.units.filter(onBoard)) {
         const damage = combat.damage.get(unit.id) || 0;
@@ -1263,17 +1292,23 @@
 
   function sameMove(left, right) { return JSON.stringify(left) === JSON.stringify(right); }
 
-  function rankedMoves(state, side, limit, style = AI_STYLES.balanced) {
+  function rankedMoves(state, side, limit, style = AI_STYLES.balanced, level = {}) {
     const scored = listLegalMoves(state, side).map(move => {
       const projected = projectMove(state, side, move);
       if (!projected) return { move, score: -Infinity, tactics: { pressure: 0, rescue: 0, combat: 0 } };
       const preview = analyzeProjectedMove(state, side, move, projected);
-      const tactics = moveTactics(state, side, projected, preview);
+      const tactics = moveTactics(state, side, projected, preview, level.formationWeight);
+      let wallPenalty=0;
+      if(level.wallPenalty && move.kind==='deploy' && move.unitType==='shield'){
+        const shield=boardUnitAt(projected,move.x,move.y);
+        if(group(projected,shield).some(u=>u.type==='shield'&&u.enteredRound===state.round-1))
+          wallPenalty=level.wallPenalty;
+      }
       const typeBias = move.kind === 'deploy'
         ? (move.unitType === 'spear' ? style.spear : move.unitType === 'shield' ? style.shield : 0)
         : 0;
       const score = scorePosition(projected, side) + tactics.pressure * style.pressure
-        + tactics.rescue * style.rescue + tactics.combat * style.combat + typeBias;
+        + tactics.rescue * style.rescue + tactics.combat * style.combat + typeBias - wallPenalty;
       return { move, score, tactics };
     }).sort((a, b) => b.score - a.score);
     let selected;
@@ -1326,6 +1361,21 @@
       const alternative = scored.find(item => item.move.kind === 'deploy' && item.move.unitId === undefined
         && item.move.x === move.x && item.move.y === move.y && item.move.unitType === (move.unitType === 'shield' ? 'spear' : 'shield'))?.move;
       if (alternative && !selected.some(item => sameMove(item, alternative))) selected.push(alternative);
+    }
+    // Keep distinct alternatives through the second pruning step, not
+    // several skill permutations on the same high-scoring square.
+    if(level.extra){
+      const top=selected.find(m=>m.kind==='deploy');
+      const flank=m=>top && Math.abs(m.x-top.x)+Math.abs(m.y-top.y)>=3;
+      const general=generalOf(state,side);
+      const protect=m=>onBoard(general)&&Math.abs(m.x-general.x)+Math.abs(m.y-general.y)===1;
+      const start=selected.length;
+      const pool=scored.map(c=>c.move).filter(m=>m.kind==='deploy'&&!selected.some(x=>sameMove(x,m)));
+      for(const test of [protect,flank,m=>m.unitType==='spear',m=>m.unitType==='shield',...Array(level.extra).fill(()=>true)]){
+        if(selected.length>=start+level.extra)break;
+        const index=pool.findIndex(test);
+        if(index>=0)selected.push(pool.splice(index,1)[0]);
+      }
     }
     return selected;
   }
@@ -1470,7 +1520,7 @@
     const replySkillLimit = Math.max(1, Number(options.replySkillLimit) || level.replySkillLimit);
     const exactFinal = state.round === settingsFor(state).roundLimit && (state.turnIndex === 1 || options.exhaustive);
     const practice=level.practice && !exactFinal && !options.exhaustive;
-    const enemy = other(side), ownMoves = exactFinal || options.exhaustive ? listLegalMoves(state,side) : options.forecast?forecastMoves(state,side):rankedMoves(state, side, moveLimit, style);
+    const enemy = other(side), ownMoves = exactFinal || options.exhaustive ? listLegalMoves(state,side) : options.forecast?forecastMoves(state,side):rankedMoves(state, side, moveLimit, style, level);
     if(level.criticalMoves&&!exactFinal&&!options.exhaustive){
       const probes=listLegalMoves(state,side).map(move=>{const view=projectMove(state,side,move),c=combatSnapshot(view);let priority=0;
         for(const u of view.units.filter(onBoard)){const damage=c.damage.get(u.id)||0;if(u.type==='general')priority+=(u.owner===side?-1:1)*(damage>=u.hp?40:damage*2);}
@@ -1520,12 +1570,12 @@
           _responses:responses,_cyclePenalty:cyclePenalty,
           coverage:practice?'current-board':options.exhaustive?'all-legal-responses':exactFinal?'all-own-actions-and-enemy-skills':'bounded-public-responses',
           rationale: practice ? '依當前公開佈陣估算，對手不追加佈陣或技能。' : cyclePenalty ? '評估重派後接敵風險、下輪救援與再次撤回的成本。' : '以公開棋面比較候選佈陣、技能與對手合理回應。' };
-        if(practice){
-          const outcome=responses[0].state;
+        if(practice||level.extra){
           const general=generalOf(afterOwn,side);
           const placed=move.kind==='deploy'&&boardUnitAt(afterOwn,move.x,move.y);
           // Don't use the random draw to feed a piece or abandon our general.
-          choice._sacrifice=!!((general?.alive&&!unitById(outcome,general.id).alive)||
+          choice._sacrifice=responses.some(({state:outcome})=>
+            (general?.alive&&!unitById(outcome,general.id).alive)||
             (placed&&!unitById(outcome,placed.id).alive));
         }
         choices.push(choice);
@@ -1556,13 +1606,20 @@
     const {_responses,_cyclePenalty,_sacrifice,...publicChoice}=chosen;
     return {...publicChoice,decision:{mistake,eligible,mistakeRate:level.mistakeRate,scoreGap:best.value-chosen.value,alternativeCount:mistakes.length}};
   }
-  function diverseAiChoices(choices,limit){
+  function diverseAiChoices(choices,limit,extra=0){
     const ranked=[...choices].sort(compareAiChoices),kept=ranked.slice(0,limit),add=c=>{if(c&&!kept.includes(c))kept.push(c);};
     if(ranked.length)add(ranked.find(c=>differentPoint(c.move,ranked[0].move)));
     for(const kind of ['general','shield','spear','reserve','skip','withdraw'])add(ranked.find(c=>c.move.kind==='deploy'?(c.move.unitId!=null?'reserve':c.move.unitType)===kind:c.move.kind===kind));
-    for(const skill of [null,'heal','guard','charge'])add(ranked.find(c=>(c.skill?.skill||null)===skill));return kept;
+    for(const skill of [null,'heal','guard','charge'])add(ranked.find(c=>(c.skill?.skill||null)===skill));
+    if(extra){
+      const alternatives=choices.filter(c=>c.move.kind==='deploy');
+      for(const move of [...new Set(alternatives.map(c=>c.move))].slice(-extra)){
+        add(ranked.find(c=>c.move===move&&!c._sacrifice));
+      }
+    }
+    return kept;
   }
-  function aiPositionKey(s){return JSON.stringify([s.profile,s.campaign,s.round,s.first,s.turnIndex,s.morale,s.units,s.reserve,s.generalUsed,s.nextId,
+  function aiPositionKey(s){return JSON.stringify([s.profile,s.campaign,s.linkAnchor,s.round,s.first,s.turnIndex,s.morale,s.units,s.reserve,s.generalUsed,s.nextId,
     s.weather?.rolls,s.log.filter(line=>line.includes('撤回將軍')||line.includes('重派將軍'))]);}
   function chooseAiTurn(state, side, random = aiRandom(state,side), options = {}) {
     if(state.done||!weatherReady(state)||state.phase!=='turn'||state.order[state.turnIndex]!==side)return null;
@@ -1571,7 +1628,7 @@
     const depth=level.practice?1:Math.max(1,Math.min(4,Number(options.roundDepth)||level.roundDepth));
     const root=rankAiRound(state,side,options,level);
     if(!root.choices.length)return {move:{kind:'skip'},skill:null,value:-Infinity,outcomeRank:-1,immediateRank:-1,difficulty:selected};
-    const retained=root.exactFinal?root.choices:diverseAiChoices(root.choices,level.planningCandidates),cache=new Map();
+    const retained=root.exactFinal?root.choices:diverseAiChoices(root.choices,level.planningCandidates,level.extra),cache=new Map();
     let simulations=root.simulations,forecastNodes=0,cacheHits=0,maxDepthReached=1,cutoffs=0;
     const compare=(a,b)=>a.rank-b.rank||a.value-b.value;
     const evaluate=s=>({rank:s.done&&s.result?s.result.winner===side?1:s.result.winner===other(side)?-1:0:0,value:scorePosition(s,side),reached:0,exact:true});
@@ -1629,7 +1686,7 @@
   }
 
   return {
-    CONFIG, PROFILES, AI_STYLES, AI_LEVELS, AI_REVISION, LEGACY_AI_REVISION, aiLevelsFor, SIDES, other, inside, coord, unitName, normalizeMode, settingsFor,
+    CONFIG, PROFILES, AI_STYLES, AI_LEVELS, previousSolo, AI_REVISION, CAMPAIGN_AI_REVISION, LEGACY_AI_REVISION, aiLevelsFor, SIDES, other, inside, coord, unitName, normalizeMode, settingsFor,
     createState, copyState, addUnit, unitById, unitByOwnerType, generalOf, reservedGeneral,
     diceModifier, weatherEnabled, weatherReady, weatherModifier, attackWithWeather, setRoundWeather, validateWeather,
     maxHp, attack, defense, configuredHeal, actualHealAmount, skillValue, levelStats,

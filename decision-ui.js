@@ -102,7 +102,7 @@ function fitDraftBoard(){
 
 function renderBattleDecision(){
  const last=G.lastSettlement;
- for(const side of Rules.SIDES){const box=$('#'+side+'Ledger');if(last){const m=last.morale[side],parts=[['kills','擊殺'],['losses','陣亡'],['skill','技能'],...Object.entries(Rules.formationNames),['withdrawal','撤回']].filter(([k])=>m[k]).map(([k,label])=>`${m[k]>0?'+':''}${m[k]} ${label}`);box.textContent=parts.join('／');}else box.textContent='';}
+ for(const side of Rules.SIDES){const box=$('#'+side+'Ledger');if(last){const m=last.morale[side],parts=[['kills','擊殺'],['losses','陣亡'],['skill',Chronicle.skillName(last.skills?.find(k=>k.side===side),Rules.settingsFor(G))],...Object.entries(Rules.formationNames),['withdrawal','撤回']].filter(([k])=>m[k]).map(([k,label])=>`${m[k]>0?'+':''}${m[k]} ${label}`);box.textContent=parts.join('／');}else box.textContent='';}
  const latest=lastOpponentPlacement();
  const transition=$('#roundTransition');transition.hidden=!last; if(last)transition.textContent=`第 ${last.round} 輪已結算${G.done?' → 本局結束':` → 第 ${G.round} 輪・${isComputer(G.first)?'電腦':sideName(G.first)}先下`}${latest?.round===G.round?`，最新落子 ${latest.coordinate}`:''}${last.weather?`；上輪天時 白${last.weather.rolls.white.total}／黑${last.weather.rolls.black.total}`:''}`;
  const root=$('#battlePreview');root.replaceChildren();root.classList.toggle('preview-idle',!turnPreview&&!G.done);
@@ -131,7 +131,10 @@ function renderBattleDecision(){
  const target=targets[0];
  if(target)add('p',`敵方主要目標 ${unitLabel(target)} · 傷 ${target.damage}，預估剩 ${target.expectedHp} HP`);
  const fee=draft.skill?Rules.settingsFor(G).skills[draft.skill.skill].cost:0;
- const income=Object.entries(p.formation?.[side]||{}).filter(([,n])=>n>0).map(([k,n])=>Rules.formationNames[k]+' +'+n);
+ const income=Object.entries(p.formation?.[side]||{}).filter(([,n])=>n>0).map(([k,n])=>{
+   const event=p.formationEvents?.find(e=>e.side===side&&e.kind===k&&e.award>0);
+   return (event?.repeat?'同串續接':Rules.formationNames[k])+' +'+n+(event&&['link','rescue'].includes(k)?'（'+event.coord+'）':'');
+ });
  const cost=draft.skill?`${coordForId(projectedState(),draft.skill.actorId)} ${draft.skill.art?Jianghu.arts[draft.skill.skill].name:Rules.settingsFor(G).skills[draft.skill.skill].name} −${fee}${draft.skill.skill==='heal'?'':'（無接敵不收）'}`:draft.skillStage?'選技能中':'不放技能';
  const lesson=G.campaign?.stage===1&&G.round===1&&deployed?.coord==='A2'&&!p.opponentConfirmed;
  if(lesson){

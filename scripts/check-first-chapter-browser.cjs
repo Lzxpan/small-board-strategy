@@ -104,6 +104,8 @@ async function main(){
    // the offline corpus. Verify no rewards or next-round UI before the last blow.
    const finish=await p.evaluate(f=>{
      book.seals.fill(1,0,2);book.trained=f.trained;writeBook();launchStage(3);
+     // This is the v25 archived defense, not a new ladder sample.
+     G.rulesVersion='fc-rules-8';G.aiRevision=25;delete G.linkAnchor;
      for(const row of f.rows){
        for(const side of G.order)if(!Rules.applyTurn(G,side,row[side].move,{actionId:G.round+side}).ok)throw Error('illegal history');
        if(!Rules.resolveRound(G,{white:row.white.skill,black:row.black.skill}).ok)throw Error('invalid resolution');

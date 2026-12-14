@@ -1,6 +1,6 @@
 {
   "name": "small-board-strategy",
-  "version": "0.1.26",
+  "version": "0.1.27",
   "private": true,
   "scripts": {
     "test": "node --test test/*.test.cjs test/*.test.mjs",
@@ -63,6 +63,10 @@
     "test:factions": "node scripts/check-factions-browser.cjs",
     "test:warriors": "node scripts/check-warriors-browser.cjs",
     "study:chapter": "node scripts/study-first-chapter.cjs",
+    "test:tempo": "node scripts/check-tempo-browser.cjs",
+    "test:tempo-network": "node scripts/check-tempo-network.cjs",
+    "study:tempo": "node scripts/study-tempo.cjs",
+    "replay:tempo": "node scripts/replay-tempo.cjs",
     "test:chapter": "node scripts/check-first-chapter-browser.cjs"
   },
   "devDependencies": {

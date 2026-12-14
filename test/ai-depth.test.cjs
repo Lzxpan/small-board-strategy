@@ -2,7 +2,7 @@
 const test=require('node:test'),assert=require('node:assert/strict'),R=require('../rules.js');
 test('difficulty contract separates practice from the three competitive search budgets',()=>{
  assert.deepEqual(Object.values(R.AI_LEVELS).map(x=>x.roundDepth),[1,1,2,4]);
- assert.deepEqual(Object.values(R.AI_LEVELS).map(x=>x.mistakeRate),[.60,.35,.15,0]);
+ assert.deepEqual(Object.values(R.AI_LEVELS).map(x=>x.mistakeRate),[.75,.50,.15,0]);
 });
 test('every opening level retains general, shield and spear before deep search',()=>{
  const s=R.createState({mode:'online',gameId:'opening-coverage'});R.applyTurn(s,'white',{kind:'deploy',unitType:'shield',x:3,y:3},{actionId:'white',commitment:'sealed'});
@@ -28,8 +28,8 @@ test('depth changes real continuations, and deeper counterplay still protects th
 });
 test('lower-level nominal mistake rates are reproducible on eligible decisions',()=>{
  const choices=[{move:{kind:'deploy',unitType:'shield',x:0,y:0},skill:null,value:20,immediateRank:0,outcomeRank:0},{move:{kind:'deploy',unitType:'spear',x:1,y:0},skill:null,value:10,immediateRank:0,outcomeRank:0}];
- for(const[difficulty,p]of[['novice',.60],['advanced',.35],['standard',.15],['hard',0]]){const rng=R.aiRandom({gameId:'frequency',round:1,revision:0},'black');let n=0;for(let i=0;i<10000;i++)n+=R.pickAiChoice(choices,rng,{difficulty}).decision.mistake?1:0;assert.ok(Math.abs(n/10000-p)<.02,`${difficulty}: ${n}/10000`);}
- for(const[difficulty,p]of[['novice',.60],['advanced',.35],['standard',.15]]){
+ for(const[difficulty,p]of[['novice',.75],['advanced',.50],['standard',.15],['hard',0]]){const rng=R.aiRandom({gameId:'frequency',round:1,revision:0},'black');let n=0;for(let i=0;i<10000;i++)n+=R.pickAiChoice(choices,rng,{difficulty}).decision.mistake?1:0;assert.ok(Math.abs(n/10000-p)<.02,`${difficulty}: ${n}/10000`);}
+ for(const[difficulty,p]of[['novice',.75],['advanced',.50],['standard',.15]]){
   let n=0;for(let i=0;i<10000;i++){
    const rng=R.aiRandom({gameId:'decision-'+i,rulesVersion:R.CONFIG.networkVersion,profile:'TianShi-D5',round:i%24+1,revision:i%48},'black');
    n+=+R.pickAiChoice(choices,rng,{difficulty}).decision.mistake;
@@ -73,25 +73,25 @@ test('practice sees only current placements, including the opponent move when ac
 test('solo policy persists only in the decision copy, and old and new names map to the same search',()=>{
  const s=R.createState({gameId:'switch-policy',round:3,first:'black'});
  R.addUnit(s,'white','general',2,3);R.addUnit(s,'black','shield',3,3);
- assert.equal(s.aiRevision,26);
- assert.equal(R.decisionSnapshot(s).aiRevision,26);
+ assert.equal(s.aiRevision,27);
+ assert.equal(R.decisionSnapshot(s).aiRevision,27);
  assert.ok(!('aiRevision' in R.publicSnapshot(s)));
  assert.ok(!('aiRevision' in R.createState({mode:'online'})));
  for(const [level,old] of [['advanced','novice'],['standard','advanced'],['hard','hard']]){
    for(const roll of [0,.99]){
-     const a=R.chooseAiTurn(R.decisionSnapshot(s),'black',()=>roll,{difficulty:level});
+     const a=R.chooseAiTurn(R.decisionSnapshot({...s,aiRevision:26}),'black',()=>roll,{difficulty:level});
      const b=R.chooseAiTurn(R.decisionSnapshot({...s,aiRevision:25}),'black',()=>roll,{difficulty:old});
      assert.deepEqual({...a,difficulty:old},b);
    }
  }
 });
 test('practice mistake range is inclusive and rejects a known sacrifice or lower outcome class',()=>{
- const candidates=[0,1,2,45,46].map(gap=>({move:{kind:'deploy',unitType:'shield',x:0,y:0},value:60-gap,outcomeRank:0}));
+ const candidates=[0,1,2,60,61].map(gap=>({move:{kind:'deploy',unitType:'shield',x:0,y:0},value:60-gap,outcomeRank:0}));
  candidates.push({...candidates[2],outcomeRank:-1},{...candidates[2],_sacrifice:true});
- for(const roll of [0,.59,.6]){
+ for(const roll of [0,.74,.75]){
    const choice=R.pickAiChoice(candidates,()=>roll,{difficulty:'novice'});
    assert.equal(choice.decision.alternativeCount,2);
-   assert.equal(choice.decision.scoreGap,roll===0?2:roll===.59?45:0);
+   assert.equal(choice.decision.scoreGap,roll===0?2:roll===.74?60:0);
    assert.ok(!('_sacrifice' in choice));
  }
 });

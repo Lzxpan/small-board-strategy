@@ -51,6 +51,7 @@ test('Settled heal and untriggered skills have explicit costs',()=>{
   const log=C.plain(C.build(s));
   assert.match(log,/實補 1 HP，實扣 5/);
   assert.match(log,/架盾未發動，費 0/);
+  assert.match(log,/技能　整隊救援 −5／0/);
 });
 test('A withdrawn general keeps the last public location even on a compact snapshot',()=>{
   const s=R.createState({gameId:'withdrawal'});

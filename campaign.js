@@ -63,6 +63,7 @@
     if(!stage||(trial?id!==3:id>clears(p)+1)||s.matchMode!=='vs-ai'||s.profile!==stage.profile||s.units.length||s.round!==1)throw Error('無法開始此關');
     s.campaign={stage:id,trained:[...p.trained],art:p.art,used:false,limit:trial?24:stage.limit,style:stage.style,...(trial?{trial:true}:{})};
     if(!trial&&missions[id])s.campaign.mission=1;
+    s.aiRevision=R.CAMPAIGN_AI_REVISION;
     s.aiDifficulty=stage.difficulty;
     for(const side of R.SIDES)for(const token of stage[side].split(' ').filter(Boolean)){
       const [pos,hp]=token.split(':');
@@ -131,6 +132,7 @@
   function retryTip(s){
     if(!hasMission(s)||s.campaign.stage!==3||!s.done||s.result?.winner==='white')return null;
     const replay=R.createState({profile:s.profile});
+    replay.rulesVersion=s.rulesVersion;
     replay.campaign={...s.campaign,used:false};
     let linkTip=null;
     const deploy=(view,moves)=>view.order.every(side=>

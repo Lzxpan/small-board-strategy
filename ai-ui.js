@@ -1,6 +1,6 @@
 'use strict';
 let aiWorker=null,aiRequestId=0,aiDifficultyGameId=null,aiDifficultyForGame=null;
-const normalizeAiDifficulty=value=>Object.hasOwn(Rules.AI_LEVELS,value)?value:'standard';
+const normalizeAiDifficulty=value=>Object.hasOwn(Rules.AI_LEVELS,value)?value:'novice';
 const aiRequests=new Map();
 function cancelAiSearch(){if(aiWorker)aiWorker.terminate();aiWorker=null;for(const request of aiRequests.values())request.resolve(null);aiRequests.clear();}
 function requestAiTurn(state,side,difficulty){
@@ -20,7 +20,7 @@ function renderDifficulty(){
  const online=isOnline(),current=normalizeAiDifficulty(G.aiDifficulty);
  if(aiDifficultyGameId!==G.gameId||aiDifficultyForGame!==current){aiDifficultyGameId=G.gameId;aiDifficultyForGame=current;$('#nextAiDifficulty').value=current;}$('#aiDifficultyLabel').hidden=online;$('#aiDifficulty').value=current;$('#aiDifficulty').disabled=!!hasGameProgress();$('#difficultyHelp').hidden=online;
  const level=Rules.aiLevelsFor(G)[current];
- const legacy=G.aiRevision===Rules.LEGACY_AI_REVISION?'（舊局）':'';
+ const legacy=!G.campaign&&G.aiRevision!==Rules.AI_REVISION?'（舊局）':'';
  const forecast=current==='hard'?'關鍵局面另按骰率評估風險。':level.roundDepth>1?'未來天時以中性預估。':'';
  $('#difficultyHelp').textContent=`${level.name}${legacy}　${level.description}${forecast}`;
  $('#nextAiDifficultyLabel').hidden=online;

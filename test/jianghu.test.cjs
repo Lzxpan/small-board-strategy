@@ -107,7 +107,8 @@ test('charge art is free and unspent on multiple targets, active on one. Heal re
 });
 test('replay from empty board reaches 100:8 with positive opposing morale',()=>{
  const f=require('./fixtures/formation-100-v0.1.20.json'),s=R.createState(f);
- assert.equal(f.version,R.CONFIG.networkVersion);assert.equal(f.profile,s.profile);
+ s.rulesVersion=f.version;delete s.linkAnchor;
+ assert.equal(f.version,R.settingsFor(s).networkVersion);assert.equal(f.profile,s.profile);
  for(const {dice,moves,morale} of f.rounds){
    assert.ok(R.setRoundWeather(s,dice).ok);
    play(s,moves.white.move,moves.black.move,{white:moves.white.skill,black:moves.black.skill});

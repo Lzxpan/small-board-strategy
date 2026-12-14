@@ -571,7 +571,8 @@ test('the AI avoids a charge that would spend its last safe morale before its sp
     { owner: 'black', type: 'general', x: 6, y: 6 },
   ] });
   confirm(state, 'white', skip);
-  const turn = Rules.chooseAiTurn(state, 'black');
+  // Hold the draw constant. Bumping the protocol also changes the default AI seed.
+  const turn = Rules.chooseAiTurn(state, 'black', () => .99);
   assert.ok(turn);
   assert.equal(turn.skill, null);
   assert.notEqual(turn.move.kind, 'withdraw');
