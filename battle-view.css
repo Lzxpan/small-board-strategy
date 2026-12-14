@@ -42,7 +42,7 @@
   background:linear-gradient(140deg,#17212f,#02050c 68%);box-shadow:inset 0 0 0 1px #07101c,inset 0 0 0 2px #475465
 }
 .fc-battle-board .stone[data-type]:after{
-  content:"";position:absolute;inset:1% -3% 7%;background:var(--idle) center bottom / contain no-repeat;
+  content:"";position:absolute;inset:-5% -8% 2%;background:var(--idle) center bottom / contain no-repeat;
   filter:drop-shadow(0 1px 1px #24150999);pointer-events:none
 }
 .fc-battle-board .stone.black:after{transform:scaleX(-1);filter:drop-shadow(0 0 1px #b3bfc9)}

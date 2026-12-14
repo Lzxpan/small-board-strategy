@@ -26,6 +26,8 @@ function gate(key) {
   if(id>1)book.trained=['shield'];
   // Archived lines omit black choices, so replay them under the original policy.
   J.setup(s,book,id,key==='3-24');
+  // Archived score sheet predates the same-chain rule.
+  s.rulesVersion='fc-rules-8';delete s.linkAnchor;
   s.aiRevision=R.LEGACY_AI_REVISION;
   for(const row of f.steps){
     const intents={};

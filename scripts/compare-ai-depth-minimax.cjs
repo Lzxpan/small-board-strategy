@@ -63,7 +63,7 @@ function summarizePairs(comparison,pairs,groupSize=2){
 }
 function prepare(out){
  fs.mkdirSync(out,{recursive:true});if(fs.existsSync(path.join(out,'report.json'))||fs.existsSync(path.join(out,'pairs')))throw Error('Do not overwrite a started batch; choose a new output directory');
- const rulesSource=fs.readFileSync(path.join(root,'rules.js'),'utf8'),snapshot=path.join(out,'rules.snapshot.cjs');fs.writeFileSync(snapshot,rulesSource);const R=engine(snapshot);
+ const rulesSource=require('./fixtures/tempo-engines.cjs').original(),snapshot=path.join(out,'rules.snapshot.cjs');fs.writeFileSync(snapshot,rulesSource);const R=engine(snapshot);
  for(const name of ['novice','advanced','standard','hard'])assert.ok(R.AI_LEVELS?.[name],`Rules.AI_LEVELS.${name} is not ready`);
  assert.deepEqual(['moveLimit','skillLimit','replyLimit','replySkillLimit'].map(key=>R.AI_LEVELS.standard[key]),[5,3,2,2],'standard must use the v25 advanced budget');
  // Check every prescribed opening before consuming any statistical sample.
@@ -72,7 +72,7 @@ function prepare(out){
  fs.writeFileSync(path.join(out,'plan.json'),JSON.stringify(plan,null,2)+'\n');console.log(JSON.stringify({prepared:out,jobs:plan.jobs.length,games:plan.jobs.length*2,sourceSha256:plan.sourceSha256,AI_LEVELS:plan.AI_LEVELS},null,2));
 }
 async function run(out,smoke){
- const plan=JSON.parse(fs.readFileSync(path.join(out,'plan.json'),'utf8'));assert.equal(plan.sourceSha256,sha(fs.readFileSync(path.join(root,'rules.js'))),'Rules changed after prepare; register a new batch before any results');assert.equal(plan.scriptSha256,sha(fs.readFileSync(__filename)),'Script changed after prepare');assert.equal(plan.preregistrationSha256,sha(fs.readFileSync(path.join(root,'docs/AI_CALIBRATION_v0.1.26.md'))),'Preregistration changed after prepare');assert.equal(plan.sourceSha256,sha(fs.readFileSync(plan.snapshotPath)),'Frozen rules snapshot changed');
+ const plan=JSON.parse(fs.readFileSync(path.join(out,'plan.json'),'utf8'));assert.equal(plan.sourceSha256,sha(require('./fixtures/tempo-engines.cjs').original()),'Rules changed after prepare; register a new batch before any results');assert.equal(plan.scriptSha256,sha(fs.readFileSync(__filename)),'Script changed after prepare');assert.equal(plan.preregistrationSha256,sha(fs.readFileSync(path.join(root,'docs/AI_CALIBRATION_v0.1.26.md'))),'Preregistration changed after prepare');assert.equal(plan.sourceSha256,sha(fs.readFileSync(plan.snapshotPath)),'Frozen rules snapshot changed');
  if(fs.existsSync(path.join(out,'report.json'))||fs.existsSync(path.join(out,'pairs')))throw Error('A batch already started; do not overwrite or cherry-pick retries');
  fs.mkdirSync(path.join(out,'games'));fs.mkdirSync(path.join(out,'pairs'));const jobs=smoke?plan.jobs.slice(0,1):plan.jobs,pairs=[],workers=[],started=performance.now();let next=0,completed=0;
  await new Promise((resolve,reject)=>{

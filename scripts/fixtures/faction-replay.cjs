@@ -26,6 +26,8 @@ const rounds = `66 D3盾 15 A1將 50/50
 
 function replay(R) {
   const g = R.createState({profile:'TianShi-D5', gameId:'replay23'});
+  // Archived score sheet predates the same-chain rule.
+  g.rulesVersion='fc-rules-8';delete g.linkAnchor;
   const move = x => ({
     kind:'deploy', unitType:{盾:'shield', 將:'general', 槍:'spear'}[x[2]],
     x:x.charCodeAt(0)-65, y:Number(x[1])-1

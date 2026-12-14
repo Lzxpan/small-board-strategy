@@ -3,7 +3,7 @@
 // commitment transcript; dice-view only renders already established results.
 let weatherModulePromise=null, localWeatherTask=null;
 const weatherModule=()=>weatherModulePromise ||= import(new URL(`./dice-round.mjs?v=${GAME_VERSION}`,location.href).href);
-const weatherContext=(state=G)=>({protocol:RULES_VERSION,profile:state.profile,gameId:state.gameId,round:state.round});
+const weatherContext=(state=G)=>({protocol:state.rulesVersion,profile:state.profile,gameId:state.gameId,round:state.round});
 const publicStateConfig=()=>({...Rules.settingsFor({profile:NETWORK_PROFILE}),networkVersion:RULES_VERSION});
 const rulesProfileName=p=>p===Rules.CONFIG.dice.profileId?'天時骰子（試玩）':'經典無骰';
 function weatherCurrent(ctx,round,gameId){return net===ctx&&!ctx.failed&&ctx.ready&&playingMatch(ctx)&&G?.round===round&&G.gameId===gameId&&!G.done;}
@@ -64,7 +64,7 @@ async function verifyWeatherSnapshot(state,ctx=net){
   for(const record of G.roundHistory||[]){if(record.weather&&JSON.stringify(record.weather)!==JSON.stringify(state.roundHistory?.find(r=>r.round===record.round)?.weather))return false;}
   if(state.round>G.round&&G.weather?.status==='ready'&&JSON.stringify(G.weather)!==JSON.stringify(state.roundHistory?.find(r=>r.round===G.round)?.weather))return false;
  }
- const D=await weatherModule(),c={protocol:RULES_VERSION,profile:state.profile,gameId:state.gameId};
+ const D=await weatherModule(),c={protocol:state.rulesVersion,profile:state.profile,gameId:state.gameId};
  const records=[...(state.roundHistory||[]).map(r=>r.weather),state.weather].filter(w=>w?.status==='ready');
  for(const w of records){
   if(!w.proof)return false;
@@ -100,15 +100,15 @@ function soloSaveKey(trial) {
 }
 function saveLocalGame(){
  if(!G||isOnline()||!G.gameId)return;
- try{sessionStorage.setItem(soloSaveKey(G.campaign?.trial),JSON.stringify({rulesVersion:RULES_VERSION,profile:G.profile,state:Rules.copyState(G),draft,roundSecrets}));}catch{/* Do not substitute a new roll if storage is unavailable. */}
+ try{sessionStorage.setItem(soloSaveKey(G.campaign?.trial),JSON.stringify({rulesVersion:G.rulesVersion,profile:G.profile,state:Rules.copyState(G),draft,roundSecrets}));}catch{/* Do not substitute a new roll if storage is unavailable. */}
 }
 async function restoreLocalGame(trial=false){
  let saved;try{saved=JSON.parse(sessionStorage.getItem(soloSaveKey(trial))||'null');}catch{return false;}
- if(!saved||!!saved.state?.campaign?.trial!==trial||saved.rulesVersion!==RULES_VERSION||(!saved.state?.campaign&&saved.profile!==NETWORK_PROFILE)||saved.state?.matchMode!=='vs-ai')return false;
+ if(!saved||!!saved.state?.campaign?.trial!==trial||saved.rulesVersion!==saved.state?.rulesVersion||(saved.rulesVersion!==RULES_VERSION&&!Rules.previousSolo(saved.state))||(!saved.state?.campaign&&saved.profile!==NETWORK_PROFILE)||saved.state?.matchMode!=='vs-ai')return false;
  try{
   const helpers=await import(new URL(`./online.mjs?v=${GAME_VERSION}`,location.href).href);
   if(!Jianghu.validLoadout(saved.state)||saved.profile!==saved.state.profile)return false;
-  if(G)return true;const shape=Rules.publicSnapshot(saved.state),config={...Rules.settingsFor(saved.state),networkVersion:RULES_VERSION};
+  if(G)return true;const shape=Rules.publicSnapshot(saved.state),config={...Rules.settingsFor(saved.state)};
   if(saved.state.campaign)config.soloTraining=saved.state.campaign.trained;
   // Solo actions keep null commitments; adapt only this validation copy to
   // the network shape. The saved game and its private local skill stay intact.
@@ -129,7 +129,7 @@ async function restoreLocalGame(trial=false){
   }
   // Saves predating explicit policy revisions must finish with their original AI.
   saved.state.aiRevision??=Rules.LEGACY_AI_REVISION;
-  if(![Rules.LEGACY_AI_REVISION,Rules.AI_REVISION].includes(saved.state.aiRevision))return false;
+  if(![Rules.LEGACY_AI_REVISION,Rules.CAMPAIGN_AI_REVISION,Rules.AI_REVISION].includes(saved.state.aiRevision))return false;
   if(saved.state.campaign)setGameProfile(saved.profile);
   G=Rules.copyState(saved.state);net=null;roundSecrets=saved.roundSecrets||{white:null,black:null};draft=emptyDraft();busy=false;resolving=false;resultDismissed=false;
   const d=saved.draft,view=d?.move?Rules.projectMove(G,currentSide(),d.move):null;

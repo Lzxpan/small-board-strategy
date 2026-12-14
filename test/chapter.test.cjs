@@ -50,6 +50,8 @@ function gate(){
  const {book}=start(3);
  book.trained=fixture.trained;
  const s=R.createState({gameId:fixture.gameId});
+  // Archived score sheet predates the same-chain rule.
+  s.rulesVersion='fc-rules-8';delete s.linkAnchor;
  J.setup(s,book,3);
  for(const row of fixture.rows){
    for(const side of s.order)assert.ok(R.applyTurn(s,side,row[side].move,{actionId:s.round+side}).ok);

@@ -69,7 +69,7 @@ async function main(){
        const {history,workers,...summary}=end;
        games.push({...summary,attempt,extra:!!clearedAt&&attempt>clearedAt,seconds:+((performance.now()-start)/1000).toFixed(1)});
        console.log('PASS',key,end.level,'R'+end.round,end.score.join(':'),'seal mask',end.earned);
-       if(clearedAt&&attempt===clearedAt+([5,7].includes(stage)?3:0)){
+       if(clearedAt&&attempt===clearedAt+(stage===5?3:stage===7?4:0)){
          await p.screenshot({path:path.join(out,key+'.png')});
          await toMenu();break;
        }

@@ -1,0 +1,97 @@
+diff --git a/rules.js b/rules.js
+index dcf7579..386905e 100644
+--- a/rules.js
++++ b/rules.js
+@@ -91 +91 @@
+-  const AI_REVISION=26, LEGACY_AI_REVISION=25;
++  const AI_REVISION=27, CAMPAIGN_AI_REVISION=26, LEGACY_AI_REVISION=25;
+@@ -100 +100 @@
+-  const AI_LEVELS=freeze({
++  const LEVELS_26=freeze({
+@@ -109 +109,16 @@
+-  const aiLevelsFor=state=>state?.aiRevision===LEGACY_AI_REVISION?PREVIOUS_LEVELS:AI_LEVELS;
++  // Free-play admission and sampling policies. Campaigns and resumed games
++  // keep their own revision, including inside a background worker.
++  function freeLevel(key,mistakeRate,mistakeMaxLoss,extra,formationWeight,wallPenalty){
++    const base=LEVELS_26[key];
++    const intro=base.practice?'陪練只看當前 1 輪的公開佈陣':'預演 '+base.roundDepth+' 輪攻防';
++    return {...base,mistakeRate,mistakeMaxLoss,extra,formationWeight,wallPenalty,
++      description:intro+'。有合適次佳部署時，'+Math.round(mistakeRate*100)+'% 會選用。'};
++  }
++  const AI_LEVELS=freeze({
++    novice:freeLevel('novice',.75,60,4,.5,6),
++    advanced:freeLevel('advanced',.5,40,3,.7,4),
++    standard:freeLevel('standard',.25,25,2,.85,2),
++    hard:LEVELS_26.hard,
++  });
++  const aiLevelsFor=state=>state?.aiRevision===LEGACY_AI_REVISION ? PREVIOUS_LEVELS
++    : state?.aiRevision===CAMPAIGN_AI_REVISION||state?.campaign ? LEVELS_26 : AI_LEVELS;
+@@ -1214 +1229 @@
+-  function moveTactics(state, side, projected, preview) {
++  function moveTactics(state, side, projected, preview, formationWeight=1) {
+@@ -1238,2 +1253,2 @@
+-        pressure += (income.surround + income.pressure)*1.4;
+-        rescue += (income.link + income.rescue)*1.4;
++        pressure += (income.surround + income.pressure)*1.4*formationWeight;
++        rescue += (income.link + income.rescue)*1.4*formationWeight;
+@@ -1266 +1281 @@
+-  function rankedMoves(state, side, limit, style = AI_STYLES.balanced) {
++  function rankedMoves(state, side, limit, style = AI_STYLES.balanced, level = {}) {
+@@ -1271 +1286,7 @@
+-      const tactics = moveTactics(state, side, projected, preview);
++      const tactics = moveTactics(state, side, projected, preview, level.formationWeight);
++      let wallPenalty=0;
++      if(level.wallPenalty && move.kind==='deploy' && move.unitType==='shield'){
++        const shield=boardUnitAt(projected,move.x,move.y);
++        if(group(projected,shield).some(u=>u.type==='shield'&&u.enteredRound===state.round-1))
++          wallPenalty=level.wallPenalty;
++      }
+@@ -1276 +1297 @@
+-        + tactics.rescue * style.rescue + tactics.combat * style.combat + typeBias;
++        + tactics.rescue * style.rescue + tactics.combat * style.combat + typeBias - wallPenalty;
+@@ -1329,0 +1351,15 @@
++    // Keep distinct alternatives through the second pruning step, not
++    // several skill permutations on the same high-scoring square.
++    if(level.extra){
++      const top=selected.find(m=>m.kind==='deploy');
++      const flank=m=>top && Math.abs(m.x-top.x)+Math.abs(m.y-top.y)>=3;
++      const general=generalOf(state,side);
++      const protect=m=>onBoard(general)&&Math.abs(m.x-general.x)+Math.abs(m.y-general.y)===1;
++      const start=selected.length;
++      const pool=scored.map(c=>c.move).filter(m=>m.kind==='deploy'&&!selected.some(x=>sameMove(x,m)));
++      for(const test of [protect,flank,m=>m.unitType==='spear',m=>m.unitType==='shield',...Array(level.extra).fill(()=>true)]){
++        if(selected.length>=start+level.extra)break;
++        const index=pool.findIndex(test);
++        if(index>=0)selected.push(pool.splice(index,1)[0]);
++      }
++    }
+@@ -1473 +1509 @@
+-    const enemy = other(side), ownMoves = exactFinal || options.exhaustive ? listLegalMoves(state,side) : options.forecast?forecastMoves(state,side):rankedMoves(state, side, moveLimit, style);
++    const enemy = other(side), ownMoves = exactFinal || options.exhaustive ? listLegalMoves(state,side) : options.forecast?forecastMoves(state,side):rankedMoves(state, side, moveLimit, style, level);
+@@ -1523,2 +1559 @@
+-        if(practice){
+-          const outcome=responses[0].state;
++        if(practice||level.extra){
+@@ -1528 +1563,2 @@
+-          choice._sacrifice=!!((general?.alive&&!unitById(outcome,general.id).alive)||
++          choice._sacrifice=responses.some(({state:outcome})=>
++            (general?.alive&&!unitById(outcome,general.id).alive)||
+@@ -1559 +1595 @@
+-  function diverseAiChoices(choices,limit){
++  function diverseAiChoices(choices,limit,extra=0){
+@@ -1563 +1599,8 @@
+-    for(const skill of [null,'heal','guard','charge'])add(ranked.find(c=>(c.skill?.skill||null)===skill));return kept;
++    for(const skill of [null,'heal','guard','charge'])add(ranked.find(c=>(c.skill?.skill||null)===skill));
++    if(extra){
++      const alternatives=choices.filter(c=>c.move.kind==='deploy');
++      for(const move of [...new Set(alternatives.map(c=>c.move))].slice(-extra)){
++        add(ranked.find(c=>c.move===move&&!c._sacrifice));
++      }
++    }
++    return kept;
+@@ -1574 +1617 @@
+-    const retained=root.exactFinal?root.choices:diverseAiChoices(root.choices,level.planningCandidates),cache=new Map();
++    const retained=root.exactFinal?root.choices:diverseAiChoices(root.choices,level.planningCandidates,level.extra),cache=new Map();
+@@ -1632 +1675 @@
+-    CONFIG, PROFILES, AI_STYLES, AI_LEVELS, AI_REVISION, LEGACY_AI_REVISION, aiLevelsFor, SIDES, other, inside, coord, unitName, normalizeMode, settingsFor,
++    CONFIG, PROFILES, AI_STYLES, AI_LEVELS, AI_REVISION, CAMPAIGN_AI_REVISION, LEGACY_AI_REVISION, aiLevelsFor, SIDES, other, inside, coord, unitName, normalizeMode, settingsFor,

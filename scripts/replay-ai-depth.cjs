@@ -7,13 +7,22 @@ const out=path.resolve(process.argv[2]||'/tmp/ai-depth-pairs');
 // A portable replay contains only data. Never execute code from the archive.
 const portable=out.endsWith('.json.gz');
 if(portable){
- const bundle=JSON.parse(gunzipSync(fs.readFileSync(out))),R=require('../rules');
+ const bundle=JSON.parse(gunzipSync(fs.readFileSync(out)));
+ let R=require('../rules');
+ if(bundle.rulesVersion==='fc-rules-8'){
+   // Keep public log wording and the snapshot hash exactly as recorded.
+   // This source is pinned by Git object and SHA256, never supplied by a replay.
+   const scope={};
+   require('node:vm').runInNewContext(require('./fixtures/tempo-engines.cjs').original(),scope);
+   R=scope.FangcunRules;
+ }
  assert.equal(bundle.rulesVersion,R.CONFIG.networkVersion);
  assert.equal(bundle.games.length,bundle.count);
  assert.equal(new Set(bundle.games.map(g=>g.initial.gameId)).size,bundle.count);
  let rounds=0;
  for(const game of bundle.games){
    const s=game.initial;
+   assert.equal(s.rulesVersion,bundle.rulesVersion);
    let steps=0;
    for(const row of game.turns){
      if(row.dice)assert.ok(R.setRoundWeather(s,row.dice).ok);

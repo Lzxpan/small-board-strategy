@@ -252,9 +252,27 @@ function renderPublicRisk() {
   const details=add(panel,'details','');details.open=expanded;
   add(details,'summary','查看攻擊來源與包圍條件');
   const list=add(details,'ul','');list.dataset.hint='damage';
-  if(!row.sources.length)add(list,'li','目前沒有相鄰敵棋來襲，預估傷害 0。');
-  for(const source of row.sources){add(list,'li',`${factionLabel(source.owner)} ${source.coord}${unitTypeName(source.type)}：分配 ${source.share} 攻擊份額（不是目標實扣HP）。`);if(source.attack){const a=source.attack;add(list,'li',`來源總攻：基攻 ${a.base}＋天時 ${a.weather}＋支援 ${a.support}＋氣 ${a.air}＋技能 ${a.skill}＋士氣 ${a.morale}，最低1後 ${a.total}，再分火。`);}}
+  const incoming=row.sources.filter(s=>s.share>0);
+  if(!incoming.length)add(list,'li','沒有正值攻擊份額，預估傷害 '+row.damage+'。');
+  for(const source of incoming){add(list,'li',`${factionLabel(source.owner)} ${source.coord}${unitTypeName(source.type)}：分配 ${source.share} 攻擊份額（不是目標實扣HP）。`);if(source.attack){const a=source.attack;add(list,'li',`來源總攻：基攻 ${a.base}＋天時 ${a.weather}＋支援 ${a.support}＋氣 ${a.air}＋技能 ${a.skill}＋士氣 ${a.morale}，最低1後 ${a.total}，再分火。`);}}
   add(details,'p',`來襲份額 ${row.sources.reduce((sum,source)=>sum+source.share,0)}＋夾擊合計 ${row.flankBonus}＝${row.incoming}；防禦 ${row.defense}＋架盾 ${row.skillDefense}，只扣一次。正值來襲至少造成 1 傷害，零來襲不扣血。`).dataset.hint='damage';
+  const outgoing=[];
+  for(const target of preview.units){
+    const source=target.sources.find(s=>s.id===row.id&&s.share>0);
+    if(source)outgoing.push(`${row.coord} → ${target.coord}${unitTypeName(target.type)}　分配 ${source.share}，目標來襲合計 ${target.incoming}，實扣 ${target.hp+target.healing-target.expectedHp} HP`);
+  }
+  add(details,'h4',row.coord+' 攻擊去向');
+  const paths=add(details,'ul','');paths.dataset.hint='outgoing';
+  for(const text of outgoing.length?outgoing:['這枚棋未分配正值攻擊份額。'])add(paths,'li',text);
+  const events=(preview.formationEvents||[]).filter(e=>e.side===preview.side);
+  if(events.length){
+    add(details,'h4','我方棋形預估');
+    for(const event of events){
+      const reason=event.reason==='predicted-death'?'同輪陣亡，只計擊殺':event.reason==='already-scored'?'已計分':
+        event.award<event.value?'達每輪上限':Chronicle.formationCause(event);
+      add(details,'p',`${event.coord} ${Rules.formationNames[event.kind]} +${event.award} · ${reason}`);
+    }
+  }
   if(points.length)add(details,'p',`現有氣位：${points.join('、')}；可部署判定依目前棋面。`).dataset.hint='liberty';
   const rules=Rules.settingsFor(G),surround=row.surround,scorer=other(row.owner);
   let scoreText='';

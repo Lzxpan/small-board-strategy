@@ -1,0 +1,4131 @@
+{
+  "version": "v0.1.27",
+  "protocol": "fc-rules-9",
+  "study": {
+    "formation": {
+      "batch": "formation",
+      "engines": {
+        "A": "8b8c55ab92cb0c3bf777429143589c53c5e5e27a4443ca7bfbf1586b93650baa",
+        "B": "e57ce70d67906b6fdaa7379a10df1e85e24e27a641664d528e00271be33e97e5",
+        "C": "d9931569eb40a8b78e194be44c4d775d818eaf40bd05e0ffc52b8a75aa6d85fe"
+      },
+      "stats": {
+        "advanced-A": {
+          "pooled": {
+            "games": 80,
+            "score": 0.4875,
+            "ci": [
+              0.3625,
+              0.6125
+            ],
+            "orderVerified": false,
+            "rounds": 1510,
+            "mean": 18.875,
+            "limit": 0.7375,
+            "hands": 2860,
+            "eligible": 2569,
+            "mistakes": 915,
+            "waits": 69,
+            "withdrawals": 81,
+            "exposed": 4,
+            "shield": 1953,
+            "link": 3546,
+            "repeat": 2183,
+            "pressure": 524,
+            "surround": 442,
+            "rescue": 335,
+            "available": 1830,
+            "extension": 813,
+            "wallRate": 0.44426229508196724,
+            "passRate": 0.024125874125874126,
+            "exposureRate": 0.05
+          },
+          "A-fix-D5": {
+            "games": 40,
+            "score": 0.55,
+            "ci": [
+              0.375,
+              0.725
+            ],
+            "orderVerified": false,
+            "rounds": 751,
+            "mean": 18.775,
+            "limit": 0.725,
+            "hands": 1422,
+            "eligible": 1282,
+            "mistakes": 460,
+            "waits": 34,
+            "withdrawals": 39,
+            "exposed": 2,
+            "shield": 978,
+            "link": 1793,
+            "repeat": 1106,
+            "pressure": 278,
+            "surround": 242,
+            "rescue": 170,
+            "available": 919,
+            "extension": 410,
+            "wallRate": 0.44613710554951036,
+            "passRate": 0.02390998593530239,
+            "exposureRate": 0.05
+          },
+          "TianShi-D5": {
+            "games": 40,
+            "score": 0.425,
+            "ci": [
+              0.25,
+              0.6
+            ],
+            "orderVerified": false,
+            "rounds": 759,
+            "mean": 18.975,
+            "limit": 0.75,
+            "hands": 1438,
+            "eligible": 1287,
+            "mistakes": 455,
+            "waits": 35,
+            "withdrawals": 42,
+            "exposed": 2,
+            "shield": 975,
+            "link": 1753,
+            "repeat": 1077,
+            "pressure": 246,
+            "surround": 200,
+            "rescue": 165,
+            "available": 911,
+            "extension": 403,
+            "wallRate": 0.442371020856202,
+            "passRate": 0.024339360222531293,
+            "exposureRate": 0.05
+          }
+        },
+        "advanced-B": {
+          "pooled": {
+            "games": 80,
+            "score": 0.55,
+            "ci": [
+              0.425,
+              0.675
+            ],
+            "orderVerified": false,
+            "rounds": 1477,
+            "mean": 18.4625,
+            "limit": 0.6,
+            "hands": 2794,
+            "eligible": 2518,
+            "mistakes": 909,
+            "waits": 52,
+            "withdrawals": 81,
+            "exposed": 2,
+            "shield": 1930,
+            "link": 2557,
+            "repeat": 957,
+            "pressure": 521,
+            "surround": 399,
+            "rescue": 210,
+            "available": 1802,
+            "extension": 717,
+            "wallRate": 0.3978912319644839,
+            "passRate": 0.018611309949892626,
+            "exposureRate": 0.025
+          },
+          "A-fix-D5": {
+            "games": 40,
+            "score": 0.65,
+            "ci": [
+              0.475,
+              0.8
+            ],
+            "orderVerified": false,
+            "rounds": 748,
+            "mean": 18.7,
+            "limit": 0.625,
+            "hands": 1416,
+            "eligible": 1279,
+            "mistakes": 462,
+            "waits": 25,
+            "withdrawals": 38,
+            "exposed": 1,
+            "shield": 991,
+            "link": 1296,
+            "repeat": 480,
+            "pressure": 304,
+            "surround": 236,
+            "rescue": 135,
+            "available": 925,
+            "extension": 358,
+            "wallRate": 0.387027027027027,
+            "passRate": 0.01765536723163842,
+            "exposureRate": 0.025
+          },
+          "TianShi-D5": {
+            "games": 40,
+            "score": 0.45,
+            "ci": [
+              0.275,
+              0.625
+            ],
+            "orderVerified": false,
+            "rounds": 729,
+            "mean": 18.225,
+            "limit": 0.575,
+            "hands": 1378,
+            "eligible": 1239,
+            "mistakes": 447,
+            "waits": 27,
+            "withdrawals": 43,
+            "exposed": 1,
+            "shield": 939,
+            "link": 1261,
+            "repeat": 477,
+            "pressure": 217,
+            "surround": 163,
+            "rescue": 75,
+            "available": 877,
+            "extension": 359,
+            "wallRate": 0.40935005701254273,
+            "passRate": 0.019593613933236574,
+            "exposureRate": 0.025
+          }
+        },
+        "advanced-C": {
+          "pooled": {
+            "games": 80,
+            "score": 0.5,
+            "ci": [
+              0.375,
+              0.625
+            ],
+            "orderVerified": false,
+            "rounds": 1495,
+            "mean": 18.6875,
+            "limit": 0.7,
+            "hands": 2830,
+            "eligible": 2545,
+            "mistakes": 907,
+            "waits": 63,
+            "withdrawals": 85,
+            "exposed": 2,
+            "shield": 1952,
+            "link": 3545,
+            "repeat": 2229,
+            "pressure": 465,
+            "surround": 473,
+            "rescue": 310,
+            "available": 1827,
+            "extension": 844,
+            "wallRate": 0.46195949644225504,
+            "passRate": 0.02226148409893993,
+            "exposureRate": 0.025
+          },
+          "A-fix-D5": {
+            "games": 40,
+            "score": 0.55,
+            "ci": [
+              0.375,
+              0.725
+            ],
+            "orderVerified": false,
+            "rounds": 744,
+            "mean": 18.6,
+            "limit": 0.7,
+            "hands": 1408,
+            "eligible": 1270,
+            "mistakes": 453,
+            "waits": 30,
+            "withdrawals": 42,
+            "exposed": 0,
+            "shield": 982,
+            "link": 1809,
+            "repeat": 1130,
+            "pressure": 213,
+            "surround": 242,
+            "rescue": 150,
+            "available": 922,
+            "extension": 434,
+            "wallRate": 0.47071583514099785,
+            "passRate": 0.02130681818181818,
+            "exposureRate": 0
+          },
+          "TianShi-D5": {
+            "games": 40,
+            "score": 0.45,
+            "ci": [
+              0.275,
+              0.625
+            ],
+            "orderVerified": false,
+            "rounds": 751,
+            "mean": 18.775,
+            "limit": 0.7,
+            "hands": 1422,
+            "eligible": 1275,
+            "mistakes": 454,
+            "waits": 33,
+            "withdrawals": 43,
+            "exposed": 2,
+            "shield": 970,
+            "link": 1736,
+            "repeat": 1099,
+            "pressure": 252,
+            "surround": 231,
+            "rescue": 160,
+            "available": 905,
+            "extension": 410,
+            "wallRate": 0.4530386740331492,
+            "passRate": 0.023206751054852322,
+            "exposureRate": 0.05
+          }
+        }
+      }
+    },
+    "calibrate": {
+      "batch": "calibrate",
+      "engines": {
+        "A": "8b8c55ab92cb0c3bf777429143589c53c5e5e27a4443ca7bfbf1586b93650baa",
+        "rate": "4a12123dfb9c504e3a502111c442479a0032811bec2de17bcf717b8b8def684c",
+        "full": "9861728f58ae147d6a87eb54dc9253ecde0ebdb4e2037752ca7fa8d395e70014"
+      },
+      "stats": {
+        "advanced-A": {
+          "pooled": {
+            "games": 80,
+            "score": 0.7,
+            "ci": [
+              0.5875,
+              0.8
+            ],
+            "orderVerified": true,
+            "rounds": 1461,
+            "mean": 18.2625,
+            "limit": 0.675,
+            "hands": 1381,
+            "eligible": 1252,
+            "mistakes": 497,
+            "waits": 26,
+            "withdrawals": 30,
+            "exposed": 2,
+            "shield": 924,
+            "link": 1813,
+            "repeat": 1139,
+            "pressure": 258,
+            "surround": 169,
+            "rescue": 145,
+            "available": 858,
+            "extension": 380,
+            "wallRate": 0.4428904428904429,
+            "passRate": 0.01882693700217234,
+            "exposureRate": 0.025
+          },
+          "A-fix-D5": {
+            "games": 40,
+            "score": 0.75,
+            "ci": [
+              0.65,
+              0.85
+            ],
+            "orderVerified": true,
+            "rounds": 721,
+            "mean": 18.025,
+            "limit": 0.65,
+            "hands": 681,
+            "eligible": 627,
+            "mistakes": 246,
+            "waits": 11,
+            "withdrawals": 10,
+            "exposed": 2,
+            "shield": 469,
+            "link": 915,
+            "repeat": 559,
+            "pressure": 126,
+            "surround": 108,
+            "rescue": 80,
+            "available": 440,
+            "extension": 199,
+            "wallRate": 0.45227272727272727,
+            "passRate": 0.016152716593245228,
+            "exposureRate": 0.05
+          },
+          "TianShi-D5": {
+            "games": 40,
+            "score": 0.65,
+            "ci": [
+              0.5,
+              0.8
+            ],
+            "orderVerified": false,
+            "rounds": 740,
+            "mean": 18.5,
+            "limit": 0.7,
+            "hands": 700,
+            "eligible": 625,
+            "mistakes": 251,
+            "waits": 15,
+            "withdrawals": 20,
+            "exposed": 0,
+            "shield": 455,
+            "link": 898,
+            "repeat": 580,
+            "pressure": 132,
+            "surround": 61,
+            "rescue": 65,
+            "available": 418,
+            "extension": 181,
+            "wallRate": 0.43301435406698563,
+            "passRate": 0.02142857142857143,
+            "exposureRate": 0
+          }
+        },
+        "advanced-full": {
+          "pooled": {
+            "games": 80,
+            "score": 0.625,
+            "ci": [
+              0.5125,
+              0.725
+            ],
+            "orderVerified": true,
+            "rounds": 1519,
+            "mean": 18.9875,
+            "limit": 0.7375,
+            "hands": 1439,
+            "eligible": 1292,
+            "mistakes": 662,
+            "waits": 21,
+            "withdrawals": 39,
+            "exposed": 4,
+            "shield": 897,
+            "link": 1763,
+            "repeat": 978,
+            "pressure": 195,
+            "surround": 141,
+            "rescue": 80,
+            "available": 848,
+            "extension": 255,
+            "wallRate": 0.3007075471698113,
+            "passRate": 0.014593467685892982,
+            "exposureRate": 0.05
+          },
+          "A-fix-D5": {
+            "games": 40,
+            "score": 0.575,
+            "ci": [
+              0.425,
+              0.725
+            ],
+            "orderVerified": false,
+            "rounds": 745,
+            "mean": 18.625,
+            "limit": 0.65,
+            "hands": 705,
+            "eligible": 628,
+            "mistakes": 319,
+            "waits": 10,
+            "withdrawals": 25,
+            "exposed": 2,
+            "shield": 439,
+            "link": 836,
+            "repeat": 458,
+            "pressure": 102,
+            "surround": 102,
+            "rescue": 45,
+            "available": 414,
+            "extension": 120,
+            "wallRate": 0.2898550724637681,
+            "passRate": 0.014184397163120567,
+            "exposureRate": 0.05
+          },
+          "TianShi-D5": {
+            "games": 40,
+            "score": 0.675,
+            "ci": [
+              0.55,
+              0.8
+            ],
+            "orderVerified": true,
+            "rounds": 774,
+            "mean": 19.35,
+            "limit": 0.825,
+            "hands": 734,
+            "eligible": 664,
+            "mistakes": 343,
+            "waits": 11,
+            "withdrawals": 14,
+            "exposed": 2,
+            "shield": 458,
+            "link": 927,
+            "repeat": 520,
+            "pressure": 93,
+            "surround": 39,
+            "rescue": 35,
+            "available": 434,
+            "extension": 135,
+            "wallRate": 0.31105990783410137,
+            "passRate": 0.014986376021798364,
+            "exposureRate": 0.05
+          }
+        },
+        "advanced-rate": {
+          "pooled": {
+            "games": 80,
+            "score": 0.7375,
+            "ci": [
+              0.625,
+              0.85
+            ],
+            "orderVerified": true,
+            "rounds": 1418,
+            "mean": 17.725,
+            "limit": 0.6,
+            "hands": 1338,
+            "eligible": 1206,
+            "mistakes": 625,
+            "waits": 25,
+            "withdrawals": 26,
+            "exposed": 2,
+            "shield": 856,
+            "link": 1760,
+            "repeat": 1100,
+            "pressure": 190,
+            "surround": 204,
+            "rescue": 130,
+            "available": 798,
+            "extension": 345,
+            "wallRate": 0.4323308270676692,
+            "passRate": 0.01868460388639761,
+            "exposureRate": 0.025
+          },
+          "A-fix-D5": {
+            "games": 40,
+            "score": 0.825,
+            "ci": [
+              0.7,
+              0.95
+            ],
+            "orderVerified": true,
+            "rounds": 720,
+            "mean": 18,
+            "limit": 0.575,
+            "hands": 680,
+            "eligible": 617,
+            "mistakes": 318,
+            "waits": 11,
+            "withdrawals": 14,
+            "exposed": 1,
+            "shield": 434,
+            "link": 922,
+            "repeat": 568,
+            "pressure": 106,
+            "surround": 101,
+            "rescue": 60,
+            "available": 405,
+            "extension": 168,
+            "wallRate": 0.4148148148148148,
+            "passRate": 0.016176470588235296,
+            "exposureRate": 0.025
+          },
+          "TianShi-D5": {
+            "games": 40,
+            "score": 0.65,
+            "ci": [
+              0.5,
+              0.8
+            ],
+            "orderVerified": false,
+            "rounds": 698,
+            "mean": 17.45,
+            "limit": 0.625,
+            "hands": 658,
+            "eligible": 589,
+            "mistakes": 307,
+            "waits": 14,
+            "withdrawals": 12,
+            "exposed": 1,
+            "shield": 422,
+            "link": 838,
+            "repeat": 532,
+            "pressure": 84,
+            "surround": 103,
+            "rescue": 70,
+            "available": 393,
+            "extension": 177,
+            "wallRate": 0.45038167938931295,
+            "passRate": 0.02127659574468085,
+            "exposureRate": 0.025
+          }
+        },
+        "novice-A": {
+          "pooled": {
+            "games": 80,
+            "score": 0.475,
+            "ci": [
+              0.3375,
+              0.6125
+            ],
+            "orderVerified": false,
+            "rounds": 1476,
+            "mean": 18.45,
+            "limit": 0.6625,
+            "hands": 1396,
+            "eligible": 1248,
+            "mistakes": 751,
+            "waits": 23,
+            "withdrawals": 15,
+            "exposed": 9,
+            "shield": 843,
+            "link": 1662,
+            "repeat": 930,
+            "pressure": 219,
+            "surround": 185,
+            "rescue": 90,
+            "available": 769,
+            "extension": 283,
+            "wallRate": 0.3680104031209363,
+            "passRate": 0.0164756446991404,
+            "exposureRate": 0.1125
+          },
+          "A-fix-D5": {
+            "games": 40,
+            "score": 0.45,
+            "ci": [
+              0.3,
+              0.6
+            ],
+            "orderVerified": false,
+            "rounds": 761,
+            "mean": 19.025,
+            "limit": 0.75,
+            "hands": 721,
+            "eligible": 653,
+            "mistakes": 390,
+            "waits": 14,
+            "withdrawals": 7,
+            "exposed": 6,
+            "shield": 437,
+            "link": 862,
+            "repeat": 486,
+            "pressure": 111,
+            "surround": 83,
+            "rescue": 65,
+            "available": 401,
+            "extension": 149,
+            "wallRate": 0.371571072319202,
+            "passRate": 0.019417475728155338,
+            "exposureRate": 0.15
+          },
+          "TianShi-D5": {
+            "games": 40,
+            "score": 0.5,
+            "ci": [
+              0.325,
+              0.675
+            ],
+            "orderVerified": false,
+            "rounds": 715,
+            "mean": 17.875,
+            "limit": 0.575,
+            "hands": 675,
+            "eligible": 595,
+            "mistakes": 361,
+            "waits": 9,
+            "withdrawals": 8,
+            "exposed": 3,
+            "shield": 406,
+            "link": 800,
+            "repeat": 444,
+            "pressure": 108,
+            "surround": 102,
+            "rescue": 25,
+            "available": 368,
+            "extension": 134,
+            "wallRate": 0.3641304347826087,
+            "passRate": 0.013333333333333334,
+            "exposureRate": 0.075
+          }
+        },
+        "novice-full": {
+          "pooled": {
+            "games": 80,
+            "score": 0.175,
+            "ci": [
+              0.0875,
+              0.2625
+            ],
+            "orderVerified": false,
+            "rounds": 1428,
+            "mean": 17.85,
+            "limit": 0.6125,
+            "hands": 1348,
+            "eligible": 1243,
+            "mistakes": 969,
+            "waits": 20,
+            "withdrawals": 25,
+            "exposed": 7,
+            "shield": 821,
+            "link": 1298,
+            "repeat": 480,
+            "pressure": 132,
+            "surround": 106,
+            "rescue": 65,
+            "available": 768,
+            "extension": 114,
+            "wallRate": 0.1484375,
+            "passRate": 0.01483679525222552,
+            "exposureRate": 0.0875
+          },
+          "A-fix-D5": {
+            "games": 40,
+            "score": 0.175,
+            "ci": [
+              0.075,
+              0.275
+            ],
+            "orderVerified": false,
+            "rounds": 721,
+            "mean": 18.025,
+            "limit": 0.625,
+            "hands": 681,
+            "eligible": 634,
+            "mistakes": 497,
+            "waits": 10,
+            "withdrawals": 8,
+            "exposed": 1,
+            "shield": 425,
+            "link": 690,
+            "repeat": 258,
+            "pressure": 69,
+            "surround": 39,
+            "rescue": 30,
+            "available": 399,
+            "extension": 62,
+            "wallRate": 0.15538847117794485,
+            "passRate": 0.014684287812041116,
+            "exposureRate": 0.025
+          },
+          "TianShi-D5": {
+            "games": 40,
+            "score": 0.175,
+            "ci": [
+              0.075,
+              0.275
+            ],
+            "orderVerified": false,
+            "rounds": 707,
+            "mean": 17.675,
+            "limit": 0.6,
+            "hands": 667,
+            "eligible": 609,
+            "mistakes": 472,
+            "waits": 10,
+            "withdrawals": 17,
+            "exposed": 6,
+            "shield": 396,
+            "link": 608,
+            "repeat": 222,
+            "pressure": 63,
+            "surround": 67,
+            "rescue": 35,
+            "available": 369,
+            "extension": 52,
+            "wallRate": 0.14092140921409213,
+            "passRate": 0.014992503748125937,
+            "exposureRate": 0.15
+          }
+        },
+        "novice-rate": {
+          "pooled": {
+            "games": 80,
+            "score": 0.4875,
+            "ci": [
+              0.375,
+              0.6
+            ],
+            "orderVerified": false,
+            "rounds": 1461,
+            "mean": 18.2625,
+            "limit": 0.6375,
+            "hands": 1381,
+            "eligible": 1233,
+            "mistakes": 948,
+            "waits": 18,
+            "withdrawals": 20,
+            "exposed": 10,
+            "shield": 788,
+            "link": 1619,
+            "repeat": 864,
+            "pressure": 206,
+            "surround": 164,
+            "rescue": 90,
+            "available": 716,
+            "extension": 248,
+            "wallRate": 0.3463687150837989,
+            "passRate": 0.013034033309196235,
+            "exposureRate": 0.125
+          },
+          "A-fix-D5": {
+            "games": 40,
+            "score": 0.5,
+            "ci": [
+              0.35,
+              0.65
+            ],
+            "orderVerified": false,
+            "rounds": 747,
+            "mean": 18.675,
+            "limit": 0.7,
+            "hands": 707,
+            "eligible": 630,
+            "mistakes": 480,
+            "waits": 10,
+            "withdrawals": 8,
+            "exposed": 4,
+            "shield": 402,
+            "link": 860,
+            "repeat": 476,
+            "pressure": 110,
+            "surround": 78,
+            "rescue": 40,
+            "available": 369,
+            "extension": 130,
+            "wallRate": 0.3523035230352303,
+            "passRate": 0.014144271570014143,
+            "exposureRate": 0.1
+          },
+          "TianShi-D5": {
+            "games": 40,
+            "score": 0.475,
+            "ci": [
+              0.325,
+              0.65
+            ],
+            "orderVerified": false,
+            "rounds": 714,
+            "mean": 17.85,
+            "limit": 0.575,
+            "hands": 674,
+            "eligible": 603,
+            "mistakes": 468,
+            "waits": 8,
+            "withdrawals": 12,
+            "exposed": 6,
+            "shield": 386,
+            "link": 759,
+            "repeat": 388,
+            "pressure": 96,
+            "surround": 86,
+            "rescue": 50,
+            "available": 347,
+            "extension": 118,
+            "wallRate": 0.3400576368876081,
+            "passRate": 0.011869436201780416,
+            "exposureRate": 0.15
+          }
+        },
+        "standard-A": {
+          "pooled": {
+            "games": 80,
+            "score": 0.925,
+            "ci": [
+              0.875,
+              0.975
+            ],
+            "orderVerified": true,
+            "rounds": 1428,
+            "mean": 17.85,
+            "limit": 0.5625,
+            "hands": 1348,
+            "eligible": 940,
+            "mistakes": 174,
+            "waits": 24,
+            "withdrawals": 15,
+            "exposed": 0,
+            "shield": 866,
+            "link": 1769,
+            "repeat": 1103,
+            "pressure": 320,
+            "surround": 152,
+            "rescue": 140,
+            "available": 806,
+            "extension": 330,
+            "wallRate": 0.4094292803970223,
+            "passRate": 0.017804154302670624,
+            "exposureRate": 0
+          },
+          "A-fix-D5": {
+            "games": 40,
+            "score": 0.975,
+            "ci": [
+              0.925,
+              1
+            ],
+            "orderVerified": true,
+            "rounds": 697,
+            "mean": 17.425,
+            "limit": 0.6,
+            "hands": 657,
+            "eligible": 446,
+            "mistakes": 80,
+            "waits": 14,
+            "withdrawals": 9,
+            "exposed": 0,
+            "shield": 422,
+            "link": 845,
+            "repeat": 513,
+            "pressure": 156,
+            "surround": 89,
+            "rescue": 70,
+            "available": 396,
+            "extension": 162,
+            "wallRate": 0.4090909090909091,
+            "passRate": 0.0213089802130898,
+            "exposureRate": 0
+          },
+          "TianShi-D5": {
+            "games": 40,
+            "score": 0.875,
+            "ci": [
+              0.775,
+              0.95
+            ],
+            "orderVerified": true,
+            "rounds": 731,
+            "mean": 18.275,
+            "limit": 0.525,
+            "hands": 691,
+            "eligible": 494,
+            "mistakes": 94,
+            "waits": 10,
+            "withdrawals": 6,
+            "exposed": 0,
+            "shield": 444,
+            "link": 924,
+            "repeat": 590,
+            "pressure": 164,
+            "surround": 63,
+            "rescue": 70,
+            "available": 410,
+            "extension": 168,
+            "wallRate": 0.4097560975609756,
+            "passRate": 0.01447178002894356,
+            "exposureRate": 0
+          }
+        },
+        "standard-full": {
+          "pooled": {
+            "games": 80,
+            "score": 0.89375,
+            "ci": [
+              0.825,
+              0.95
+            ],
+            "orderVerified": true,
+            "rounds": 1408,
+            "mean": 17.6,
+            "limit": 0.575,
+            "hands": 1328,
+            "eligible": 1038,
+            "mistakes": 298,
+            "waits": 22,
+            "withdrawals": 12,
+            "exposed": 0,
+            "shield": 829,
+            "link": 1706,
+            "repeat": 1036,
+            "pressure": 270,
+            "surround": 127,
+            "rescue": 100,
+            "available": 784,
+            "extension": 267,
+            "wallRate": 0.3405612244897959,
+            "passRate": 0.016566265060240965,
+            "exposureRate": 0
+          },
+          "A-fix-D5": {
+            "games": 40,
+            "score": 0.9,
+            "ci": [
+              0.8,
+              0.975
+            ],
+            "orderVerified": true,
+            "rounds": 689,
+            "mean": 17.225,
+            "limit": 0.575,
+            "hands": 649,
+            "eligible": 516,
+            "mistakes": 149,
+            "waits": 8,
+            "withdrawals": 3,
+            "exposed": 0,
+            "shield": 415,
+            "link": 854,
+            "repeat": 526,
+            "pressure": 147,
+            "surround": 61,
+            "rescue": 35,
+            "available": 392,
+            "extension": 135,
+            "wallRate": 0.34438775510204084,
+            "passRate": 0.012326656394453005,
+            "exposureRate": 0
+          },
+          "TianShi-D5": {
+            "games": 40,
+            "score": 0.8875,
+            "ci": [
+              0.7875,
+              0.975
+            ],
+            "orderVerified": true,
+            "rounds": 719,
+            "mean": 17.975,
+            "limit": 0.575,
+            "hands": 679,
+            "eligible": 522,
+            "mistakes": 149,
+            "waits": 14,
+            "withdrawals": 9,
+            "exposed": 0,
+            "shield": 414,
+            "link": 852,
+            "repeat": 510,
+            "pressure": 123,
+            "surround": 66,
+            "rescue": 65,
+            "available": 392,
+            "extension": 132,
+            "wallRate": 0.336734693877551,
+            "passRate": 0.020618556701030927,
+            "exposureRate": 0
+          }
+        },
+        "standard-rate": {
+          "pooled": {
+            "games": 80,
+            "score": 0.95,
+            "ci": [
+              0.9,
+              0.9875
+            ],
+            "orderVerified": true,
+            "rounds": 1382,
+            "mean": 17.275,
+            "limit": 0.4875,
+            "hands": 1302,
+            "eligible": 871,
+            "mistakes": 242,
+            "waits": 26,
+            "withdrawals": 16,
+            "exposed": 0,
+            "shield": 802,
+            "link": 1746,
+            "repeat": 1042,
+            "pressure": 237,
+            "surround": 122,
+            "rescue": 95,
+            "available": 749,
+            "extension": 276,
+            "wallRate": 0.3684913217623498,
+            "passRate": 0.019969278033794162,
+            "exposureRate": 0
+          },
+          "A-fix-D5": {
+            "games": 40,
+            "score": 0.975,
+            "ci": [
+              0.925,
+              1
+            ],
+            "orderVerified": true,
+            "rounds": 669,
+            "mean": 16.725,
+            "limit": 0.45,
+            "hands": 629,
+            "eligible": 416,
+            "mistakes": 114,
+            "waits": 13,
+            "withdrawals": 9,
+            "exposed": 0,
+            "shield": 388,
+            "link": 818,
+            "repeat": 472,
+            "pressure": 126,
+            "surround": 74,
+            "rescue": 55,
+            "available": 364,
+            "extension": 124,
+            "wallRate": 0.34065934065934067,
+            "passRate": 0.02066772655007949,
+            "exposureRate": 0
+          },
+          "TianShi-D5": {
+            "games": 40,
+            "score": 0.925,
+            "ci": [
+              0.85,
+              1
+            ],
+            "orderVerified": true,
+            "rounds": 713,
+            "mean": 17.825,
+            "limit": 0.525,
+            "hands": 673,
+            "eligible": 455,
+            "mistakes": 128,
+            "waits": 13,
+            "withdrawals": 7,
+            "exposed": 0,
+            "shield": 414,
+            "link": 928,
+            "repeat": 570,
+            "pressure": 111,
+            "surround": 48,
+            "rescue": 40,
+            "available": 385,
+            "extension": 152,
+            "wallRate": 0.3948051948051948,
+            "passRate": 0.019316493313521546,
+            "exposureRate": 0
+          }
+        }
+      },
+      "selection": {
+        "novice": "full",
+        "advanced": "full",
+        "standard": "A"
+      }
+    },
+    "ladder": {
+      "batch": "ladder",
+      "engines": {
+        "release": "35d019e5fb87aea1e721f72974dee6640d9ec97fcc6cecb48be105e6b56566c4"
+      },
+      "stats": {
+        "advanced-release": {
+          "pooled": {
+            "games": 80,
+            "score": 0.7375,
+            "ci": [
+              0.6375,
+              0.8375
+            ],
+            "orderVerified": true,
+            "rounds": 1422,
+            "mean": 17.775,
+            "limit": 0.575,
+            "hands": 1342,
+            "eligible": 1219,
+            "mistakes": 624,
+            "waits": 17,
+            "withdrawals": 17,
+            "exposed": 2,
+            "shield": 830,
+            "link": 1268,
+            "repeat": 388,
+            "pressure": 321,
+            "surround": 145,
+            "rescue": 95,
+            "available": 781,
+            "extension": 169,
+            "wallRate": 0.21638924455825864,
+            "passRate": 0.012667660208643815,
+            "exposureRate": 0.025
+          },
+          "A-fix-D5": {
+            "games": 40,
+            "score": 0.8,
+            "ci": [
+              0.7,
+              0.9
+            ],
+            "orderVerified": true,
+            "rounds": 681,
+            "mean": 17.025,
+            "limit": 0.525,
+            "hands": 641,
+            "eligible": 582,
+            "mistakes": 297,
+            "waits": 6,
+            "withdrawals": 6,
+            "exposed": 0,
+            "shield": 394,
+            "link": 617,
+            "repeat": 173,
+            "pressure": 159,
+            "surround": 94,
+            "rescue": 55,
+            "available": 370,
+            "extension": 79,
+            "wallRate": 0.21351351351351353,
+            "passRate": 0.0093603744149766,
+            "exposureRate": 0
+          },
+          "TianShi-D5": {
+            "games": 40,
+            "score": 0.675,
+            "ci": [
+              0.5,
+              0.825
+            ],
+            "orderVerified": false,
+            "rounds": 741,
+            "mean": 18.525,
+            "limit": 0.625,
+            "hands": 701,
+            "eligible": 637,
+            "mistakes": 327,
+            "waits": 11,
+            "withdrawals": 11,
+            "exposed": 2,
+            "shield": 436,
+            "link": 651,
+            "repeat": 215,
+            "pressure": 162,
+            "surround": 51,
+            "rescue": 40,
+            "available": 411,
+            "extension": 90,
+            "wallRate": 0.21897810218978103,
+            "passRate": 0.015691868758915834,
+            "exposureRate": 0.05
+          }
+        },
+        "hard-release": {
+          "pooled": {
+            "games": 80,
+            "score": 0.575,
+            "ci": [
+              0.4875,
+              0.6625
+            ],
+            "orderVerified": false,
+            "rounds": 1570,
+            "mean": 19.625,
+            "limit": 0.85,
+            "hands": 1490,
+            "eligible": 0,
+            "mistakes": 0,
+            "waits": 36,
+            "withdrawals": 20,
+            "exposed": 0,
+            "shield": 985,
+            "link": 1415,
+            "repeat": 525,
+            "pressure": 220,
+            "surround": 145,
+            "rescue": 140,
+            "available": 928,
+            "extension": 376,
+            "wallRate": 0.4051724137931034,
+            "passRate": 0.024161073825503355,
+            "exposureRate": 0
+          },
+          "A-fix-D5": {
+            "games": 40,
+            "score": 0.475,
+            "ci": [
+              0.35,
+              0.6
+            ],
+            "orderVerified": false,
+            "rounds": 785,
+            "mean": 19.625,
+            "limit": 0.85,
+            "hands": 745,
+            "eligible": 0,
+            "mistakes": 0,
+            "waits": 24,
+            "withdrawals": 13,
+            "exposed": 0,
+            "shield": 482,
+            "link": 700,
+            "repeat": 278,
+            "pressure": 107,
+            "surround": 52,
+            "rescue": 90,
+            "available": 459,
+            "extension": 197,
+            "wallRate": 0.42919389978213507,
+            "passRate": 0.032214765100671144,
+            "exposureRate": 0
+          },
+          "TianShi-D5": {
+            "games": 40,
+            "score": 0.675,
+            "ci": [
+              0.525,
+              0.825
+            ],
+            "orderVerified": true,
+            "rounds": 785,
+            "mean": 19.625,
+            "limit": 0.85,
+            "hands": 745,
+            "eligible": 0,
+            "mistakes": 0,
+            "waits": 12,
+            "withdrawals": 7,
+            "exposed": 0,
+            "shield": 503,
+            "link": 715,
+            "repeat": 247,
+            "pressure": 113,
+            "surround": 93,
+            "rescue": 50,
+            "available": 469,
+            "extension": 179,
+            "wallRate": 0.3816631130063966,
+            "passRate": 0.016107382550335572,
+            "exposureRate": 0
+          }
+        },
+        "standard-release": {
+          "pooled": {
+            "games": 80,
+            "score": 0.8,
+            "ci": [
+              0.6875,
+              0.9
+            ],
+            "orderVerified": true,
+            "rounds": 1471,
+            "mean": 18.3875,
+            "limit": 0.575,
+            "hands": 1391,
+            "eligible": 943,
+            "mistakes": 173,
+            "waits": 33,
+            "withdrawals": 21,
+            "exposed": 0,
+            "shield": 890,
+            "link": 1337,
+            "repeat": 473,
+            "pressure": 316,
+            "surround": 112,
+            "rescue": 95,
+            "available": 838,
+            "extension": 323,
+            "wallRate": 0.3854415274463007,
+            "passRate": 0.02372393961179008,
+            "exposureRate": 0
+          },
+          "A-fix-D5": {
+            "games": 40,
+            "score": 0.85,
+            "ci": [
+              0.75,
+              0.95
+            ],
+            "orderVerified": true,
+            "rounds": 727,
+            "mean": 18.175,
+            "limit": 0.525,
+            "hands": 687,
+            "eligible": 463,
+            "mistakes": 83,
+            "waits": 14,
+            "withdrawals": 10,
+            "exposed": 0,
+            "shield": 438,
+            "link": 665,
+            "repeat": 239,
+            "pressure": 151,
+            "surround": 60,
+            "rescue": 40,
+            "available": 408,
+            "extension": 162,
+            "wallRate": 0.39705882352941174,
+            "passRate": 0.020378457059679767,
+            "exposureRate": 0
+          },
+          "TianShi-D5": {
+            "games": 40,
+            "score": 0.75,
+            "ci": [
+              0.575,
+              0.9
+            ],
+            "orderVerified": true,
+            "rounds": 744,
+            "mean": 18.6,
+            "limit": 0.625,
+            "hands": 704,
+            "eligible": 480,
+            "mistakes": 90,
+            "waits": 19,
+            "withdrawals": 11,
+            "exposed": 0,
+            "shield": 452,
+            "link": 672,
+            "repeat": 234,
+            "pressure": 165,
+            "surround": 52,
+            "rescue": 55,
+            "available": 430,
+            "extension": 161,
+            "wallRate": 0.3744186046511628,
+            "passRate": 0.026988636363636364,
+            "exposureRate": 0
+          }
+        }
+      }
+    }
+  },
+  "browser": {
+    "free": [
+      {
+        "difficulty": "advanced",
+        "opening": "D4盾",
+        "profile": "A-fix-D5",
+        "viewport": {
+          "width": 375,
+          "height": 844
+        },
+        "rounds": 24,
+        "winner": "white",
+        "morale": {
+          "white": 25,
+          "black": 19
+        },
+        "mistakes": 10,
+        "eligible": 22,
+        "seconds": 41.68,
+        "sameChain": [
+          [
+            3,
+            "white",
+            "C3"
+          ],
+          [
+            4,
+            "white",
+            "B3"
+          ],
+          [
+            5,
+            "black",
+            "C2"
+          ],
+          [
+            6,
+            "black",
+            "E5"
+          ],
+          [
+            7,
+            "white",
+            "D3"
+          ],
+          [
+            14,
+            "black",
+            "E4"
+          ],
+          [
+            16,
+            "white",
+            "F4"
+          ],
+          [
+            17,
+            "white",
+            "E4"
+          ],
+          [
+            18,
+            "white",
+            "B2"
+          ],
+          [
+            18,
+            "black",
+            "C2"
+          ],
+          [
+            19,
+            "white",
+            "D3"
+          ],
+          [
+            20,
+            "white",
+            "E3"
+          ]
+        ]
+      },
+      {
+        "difficulty": "advanced",
+        "opening": "C3槍",
+        "profile": "A-fix-D5",
+        "viewport": {
+          "width": 375,
+          "height": 844
+        },
+        "rounds": 24,
+        "winner": "black",
+        "morale": {
+          "white": 0,
+          "black": 24
+        },
+        "mistakes": 11,
+        "eligible": 23,
+        "seconds": 38.28,
+        "sameChain": [
+          [
+            4,
+            "white",
+            "C3"
+          ],
+          [
+            5,
+            "white",
+            "C1"
+          ],
+          [
+            6,
+            "white",
+            "B2"
+          ],
+          [
+            7,
+            "white",
+            "C4"
+          ],
+          [
+            8,
+            "white",
+            "D1"
+          ],
+          [
+            9,
+            "white",
+            "B1"
+          ],
+          [
+            9,
+            "black",
+            "B3"
+          ],
+          [
+            10,
+            "black",
+            "A1"
+          ],
+          [
+            11,
+            "black",
+            "C4"
+          ],
+          [
+            12,
+            "white",
+            "B3"
+          ],
+          [
+            12,
+            "black",
+            "D4"
+          ],
+          [
+            13,
+            "black",
+            "D3"
+          ],
+          [
+            14,
+            "black",
+            "B3"
+          ],
+          [
+            15,
+            "white",
+            "D2"
+          ],
+          [
+            15,
+            "black",
+            "E3"
+          ],
+          [
+            16,
+            "white",
+            "E2"
+          ],
+          [
+            16,
+            "black",
+            "C3"
+          ],
+          [
+            17,
+            "white",
+            "B2"
+          ],
+          [
+            17,
+            "black",
+            "F3"
+          ],
+          [
+            18,
+            "black",
+            "F2"
+          ],
+          [
+            21,
+            "white",
+            "F2"
+          ],
+          [
+            22,
+            "white",
+            "B1"
+          ],
+          [
+            23,
+            "white",
+            "D2"
+          ],
+          [
+            23,
+            "black",
+            "C3"
+          ],
+          [
+            24,
+            "black",
+            "F2"
+          ]
+        ]
+      },
+      {
+        "difficulty": "advanced",
+        "opening": "D3將",
+        "profile": "A-fix-D5",
+        "viewport": {
+          "width": 375,
+          "height": 844
+        },
+        "rounds": 21,
+        "winner": "white",
+        "morale": {
+          "white": 49,
+          "black": 0
+        },
+        "mistakes": 8,
+        "eligible": 20,
+        "seconds": 31.23,
+        "sameChain": [
+          [
+            4,
+            "white",
+            "D4"
+          ],
+          [
+            4,
+            "black",
+            "C3"
+          ],
+          [
+            5,
+            "white",
+            "C4"
+          ],
+          [
+            6,
+            "white",
+            "C3"
+          ],
+          [
+            9,
+            "white",
+            "E2"
+          ],
+          [
+            9,
+            "black",
+            "C2"
+          ],
+          [
+            10,
+            "white",
+            "E1"
+          ],
+          [
+            10,
+            "black",
+            "A2"
+          ],
+          [
+            11,
+            "white",
+            "D2"
+          ],
+          [
+            11,
+            "black",
+            "B3"
+          ],
+          [
+            12,
+            "white",
+            "C3"
+          ],
+          [
+            13,
+            "white",
+            "F2"
+          ],
+          [
+            14,
+            "white",
+            "F3"
+          ],
+          [
+            15,
+            "white",
+            "G3"
+          ],
+          [
+            20,
+            "white",
+            "E1"
+          ]
+        ]
+      },
+      {
+        "difficulty": "advanced",
+        "opening": "C5盾",
+        "profile": "TianShi-D5",
+        "viewport": {
+          "width": 375,
+          "height": 844
+        },
+        "rounds": 24,
+        "winner": "black",
+        "morale": {
+          "white": 22,
+          "black": 38
+        },
+        "mistakes": 12,
+        "eligible": 22,
+        "seconds": 35.11,
+        "sameChain": [
+          [
+            5,
+            "white",
+            "C6"
+          ],
+          [
+            16,
+            "white",
+            "F4"
+          ],
+          [
+            17,
+            "white",
+            "F3"
+          ],
+          [
+            18,
+            "white",
+            "G4"
+          ]
+        ]
+      },
+      {
+        "difficulty": "advanced",
+        "opening": "D4槍",
+        "profile": "TianShi-D5",
+        "viewport": {
+          "width": 375,
+          "height": 844
+        },
+        "rounds": 24,
+        "winner": "black",
+        "morale": {
+          "white": 13,
+          "black": 48
+        },
+        "mistakes": 13,
+        "eligible": 23,
+        "seconds": 40,
+        "sameChain": [
+          [
+            4,
+            "white",
+            "E3"
+          ],
+          [
+            5,
+            "white",
+            "D2"
+          ],
+          [
+            5,
+            "black",
+            "C1"
+          ],
+          [
+            6,
+            "white",
+            "C3"
+          ],
+          [
+            6,
+            "black",
+            "C2"
+          ],
+          [
+            7,
+            "white",
+            "B3"
+          ],
+          [
+            7,
+            "black",
+            "B2"
+          ],
+          [
+            8,
+            "white",
+            "B4"
+          ],
+          [
+            10,
+            "black",
+            "C2"
+          ],
+          [
+            11,
+            "white",
+            "C4"
+          ],
+          [
+            12,
+            "white",
+            "B3"
+          ],
+          [
+            15,
+            "white",
+            "B5"
+          ],
+          [
+            16,
+            "black",
+            "B2"
+          ],
+          [
+            17,
+            "black",
+            "A3"
+          ],
+          [
+            18,
+            "white",
+            "A4"
+          ],
+          [
+            18,
+            "black",
+            "E2"
+          ],
+          [
+            19,
+            "white",
+            "B3"
+          ],
+          [
+            20,
+            "white",
+            "C2"
+          ],
+          [
+            21,
+            "white",
+            "E3"
+          ],
+          [
+            21,
+            "black",
+            "B2"
+          ],
+          [
+            22,
+            "white",
+            "E4"
+          ],
+          [
+            22,
+            "black",
+            "A3"
+          ],
+          [
+            23,
+            "black",
+            "D2"
+          ]
+        ]
+      },
+      {
+        "difficulty": "advanced",
+        "opening": "G4槍",
+        "profile": "TianShi-D5",
+        "viewport": {
+          "width": 375,
+          "height": 844
+        },
+        "rounds": 24,
+        "winner": "white",
+        "morale": {
+          "white": 46,
+          "black": 1
+        },
+        "mistakes": 10,
+        "eligible": 22,
+        "seconds": 45.8,
+        "sameChain": [
+          [
+            5,
+            "white",
+            "G5"
+          ],
+          [
+            6,
+            "white",
+            "G6"
+          ],
+          [
+            7,
+            "white",
+            "F5"
+          ],
+          [
+            9,
+            "black",
+            "F4"
+          ],
+          [
+            10,
+            "black",
+            "D4"
+          ],
+          [
+            11,
+            "black",
+            "E5"
+          ],
+          [
+            12,
+            "black",
+            "E3"
+          ],
+          [
+            13,
+            "black",
+            "E2"
+          ],
+          [
+            14,
+            "black",
+            "E1"
+          ],
+          [
+            15,
+            "black",
+            "F1"
+          ],
+          [
+            16,
+            "black",
+            "F2"
+          ],
+          [
+            17,
+            "black",
+            "D4"
+          ],
+          [
+            18,
+            "white",
+            "F4"
+          ],
+          [
+            19,
+            "white",
+            "E4"
+          ],
+          [
+            20,
+            "black",
+            "D4"
+          ],
+          [
+            21,
+            "white",
+            "D5"
+          ],
+          [
+            22,
+            "white",
+            "D4"
+          ]
+        ]
+      },
+      {
+        "difficulty": "hard",
+        "opening": "D4盾",
+        "profile": "A-fix-D5",
+        "viewport": {
+          "width": 375,
+          "height": 844
+        },
+        "rounds": 24,
+        "winner": "white",
+        "morale": {
+          "white": 37,
+          "black": 32
+        },
+        "mistakes": 0,
+        "eligible": 0,
+        "seconds": 86.87,
+        "sameChain": [
+          [
+            3,
+            "white",
+            "C3"
+          ],
+          [
+            3,
+            "black",
+            "E3"
+          ],
+          [
+            4,
+            "white",
+            "C2"
+          ],
+          [
+            5,
+            "white",
+            "D3"
+          ],
+          [
+            6,
+            "white",
+            "C1"
+          ],
+          [
+            6,
+            "black",
+            "E2"
+          ],
+          [
+            7,
+            "white",
+            "D1"
+          ],
+          [
+            7,
+            "black",
+            "E1"
+          ],
+          [
+            8,
+            "white",
+            "D2"
+          ],
+          [
+            8,
+            "black",
+            "F1"
+          ],
+          [
+            9,
+            "white",
+            "D1"
+          ],
+          [
+            9,
+            "black",
+            "F2"
+          ],
+          [
+            10,
+            "white",
+            "D3"
+          ],
+          [
+            10,
+            "black",
+            "E1"
+          ],
+          [
+            11,
+            "white",
+            "E4"
+          ],
+          [
+            11,
+            "black",
+            "F4"
+          ],
+          [
+            12,
+            "black",
+            "D1"
+          ],
+          [
+            13,
+            "black",
+            "F4"
+          ],
+          [
+            18,
+            "white",
+            "E7"
+          ],
+          [
+            22,
+            "black",
+            "E4"
+          ],
+          [
+            24,
+            "white",
+            "D2"
+          ]
+        ]
+      },
+      {
+        "difficulty": "hard",
+        "opening": "C3槍",
+        "profile": "A-fix-D5",
+        "viewport": {
+          "width": 375,
+          "height": 844
+        },
+        "rounds": 21,
+        "winner": "black",
+        "morale": {
+          "white": 0,
+          "black": 24
+        },
+        "mistakes": 0,
+        "eligible": 0,
+        "seconds": 64.22,
+        "sameChain": [
+          [
+            9,
+            "black",
+            "D2"
+          ],
+          [
+            10,
+            "white",
+            "B3"
+          ],
+          [
+            11,
+            "white",
+            "C3"
+          ],
+          [
+            12,
+            "black",
+            "D3"
+          ],
+          [
+            13,
+            "black",
+            "E2"
+          ],
+          [
+            14,
+            "white",
+            "D3"
+          ],
+          [
+            14,
+            "black",
+            "C2"
+          ],
+          [
+            17,
+            "white",
+            "E3"
+          ],
+          [
+            17,
+            "black",
+            "D2"
+          ],
+          [
+            18,
+            "white",
+            "E4"
+          ],
+          [
+            18,
+            "black",
+            "E2"
+          ]
+        ]
+      },
+      {
+        "difficulty": "hard",
+        "opening": "D3將",
+        "profile": "TianShi-D5",
+        "viewport": {
+          "width": 375,
+          "height": 844
+        },
+        "rounds": 24,
+        "winner": "black",
+        "morale": {
+          "white": 3,
+          "black": 29
+        },
+        "mistakes": 0,
+        "eligible": 0,
+        "seconds": 132.42,
+        "sameChain": [
+          [
+            6,
+            "black",
+            "E3"
+          ],
+          [
+            7,
+            "white",
+            "F4"
+          ],
+          [
+            9,
+            "black",
+            "D3"
+          ],
+          [
+            10,
+            "white",
+            "C6"
+          ],
+          [
+            10,
+            "black",
+            "D2"
+          ],
+          [
+            11,
+            "white",
+            "C4"
+          ],
+          [
+            15,
+            "black",
+            "F3"
+          ],
+          [
+            16,
+            "black",
+            "G3"
+          ],
+          [
+            21,
+            "black",
+            "D3"
+          ],
+          [
+            22,
+            "black",
+            "B1"
+          ],
+          [
+            23,
+            "white",
+            "D3"
+          ],
+          [
+            23,
+            "black",
+            "E3"
+          ],
+          [
+            24,
+            "black",
+            "C2"
+          ]
+        ]
+      },
+      {
+        "difficulty": "hard",
+        "opening": "C5盾",
+        "profile": "TianShi-D5",
+        "viewport": {
+          "width": 375,
+          "height": 844
+        },
+        "rounds": 17,
+        "winner": "black",
+        "morale": {
+          "white": 0,
+          "black": 52
+        },
+        "mistakes": 0,
+        "eligible": 0,
+        "seconds": 78.2,
+        "sameChain": [
+          [
+            3,
+            "white",
+            "D4"
+          ],
+          [
+            3,
+            "black",
+            "B5"
+          ],
+          [
+            4,
+            "white",
+            "E4"
+          ],
+          [
+            13,
+            "white",
+            "D6"
+          ],
+          [
+            13,
+            "black",
+            "B6"
+          ],
+          [
+            14,
+            "white",
+            "D7"
+          ],
+          [
+            14,
+            "black",
+            "E4"
+          ]
+        ]
+      },
+      {
+        "difficulty": "novice",
+        "opening": "D4盾",
+        "profile": "A-fix-D5",
+        "viewport": {
+          "width": 1366,
+          "height": 768
+        },
+        "rounds": 24,
+        "winner": "white",
+        "morale": {
+          "white": 38,
+          "black": 23
+        },
+        "mistakes": 15,
+        "eligible": 23,
+        "seconds": 32.26,
+        "sameChain": [
+          [
+            10,
+            "black",
+            "B3"
+          ],
+          [
+            11,
+            "white",
+            "E2"
+          ],
+          [
+            11,
+            "black",
+            "D1"
+          ],
+          [
+            12,
+            "white",
+            "C4"
+          ],
+          [
+            12,
+            "black",
+            "C3"
+          ],
+          [
+            13,
+            "white",
+            "E1"
+          ],
+          [
+            14,
+            "white",
+            "D2"
+          ],
+          [
+            15,
+            "white",
+            "D1"
+          ],
+          [
+            17,
+            "white",
+            "B5"
+          ],
+          [
+            18,
+            "white",
+            "D2"
+          ],
+          [
+            19,
+            "white",
+            "C3"
+          ],
+          [
+            20,
+            "white",
+            "B4"
+          ],
+          [
+            21,
+            "white",
+            "F2"
+          ],
+          [
+            21,
+            "black",
+            "B5"
+          ],
+          [
+            22,
+            "white",
+            "B4"
+          ],
+          [
+            22,
+            "black",
+            "C6"
+          ],
+          [
+            23,
+            "white",
+            "D6"
+          ]
+        ]
+      },
+      {
+        "difficulty": "novice",
+        "opening": "C3槍",
+        "profile": "A-fix-D5",
+        "viewport": {
+          "width": 1366,
+          "height": 768
+        },
+        "rounds": 22,
+        "winner": "white",
+        "morale": {
+          "white": 46,
+          "black": 0
+        },
+        "mistakes": 16,
+        "eligible": 22,
+        "seconds": 31.37,
+        "sameChain": [
+          [
+            9,
+            "white",
+            "B3"
+          ],
+          [
+            10,
+            "white",
+            "C3"
+          ],
+          [
+            11,
+            "white",
+            "C4"
+          ],
+          [
+            12,
+            "white",
+            "A3"
+          ],
+          [
+            17,
+            "white",
+            "A1"
+          ],
+          [
+            18,
+            "white",
+            "D3"
+          ]
+        ]
+      },
+      {
+        "difficulty": "novice",
+        "opening": "D3將",
+        "profile": "A-fix-D5",
+        "viewport": {
+          "width": 1366,
+          "height": 768
+        },
+        "rounds": 17,
+        "winner": "black",
+        "morale": {
+          "white": 0,
+          "black": 28
+        },
+        "mistakes": 10,
+        "eligible": 15,
+        "seconds": 23.34,
+        "sameChain": [
+          [
+            3,
+            "white",
+            "B3"
+          ],
+          [
+            10,
+            "black",
+            "C3"
+          ],
+          [
+            11,
+            "white",
+            "D5"
+          ],
+          [
+            12,
+            "white",
+            "C4"
+          ],
+          [
+            12,
+            "black",
+            "D6"
+          ],
+          [
+            15,
+            "white",
+            "D3"
+          ],
+          [
+            16,
+            "white",
+            "E5"
+          ]
+        ]
+      },
+      {
+        "difficulty": "novice",
+        "opening": "C5盾",
+        "profile": "A-fix-D5",
+        "viewport": {
+          "width": 1366,
+          "height": 768
+        },
+        "rounds": 24,
+        "winner": "white",
+        "morale": {
+          "white": 33,
+          "black": 7
+        },
+        "mistakes": 15,
+        "eligible": 23,
+        "seconds": 31.22,
+        "sameChain": [
+          [
+            5,
+            "black",
+            "E5"
+          ],
+          [
+            7,
+            "white",
+            "E4"
+          ],
+          [
+            8,
+            "white",
+            "C5"
+          ],
+          [
+            12,
+            "white",
+            "C5"
+          ],
+          [
+            16,
+            "white",
+            "A5"
+          ],
+          [
+            19,
+            "white",
+            "C6"
+          ],
+          [
+            20,
+            "white",
+            "D5"
+          ],
+          [
+            23,
+            "white",
+            "E5"
+          ]
+        ]
+      },
+      {
+        "difficulty": "novice",
+        "opening": "D4槍",
+        "profile": "TianShi-D5",
+        "viewport": {
+          "width": 1366,
+          "height": 768
+        },
+        "rounds": 22,
+        "winner": "white",
+        "morale": {
+          "white": 79,
+          "black": 0
+        },
+        "mistakes": 17,
+        "eligible": 21,
+        "seconds": 28.46,
+        "sameChain": [
+          [
+            4,
+            "white",
+            "D3"
+          ],
+          [
+            5,
+            "white",
+            "B3"
+          ],
+          [
+            6,
+            "white",
+            "C3"
+          ],
+          [
+            7,
+            "white",
+            "D2"
+          ],
+          [
+            8,
+            "white",
+            "C2"
+          ],
+          [
+            9,
+            "white",
+            "E2"
+          ],
+          [
+            10,
+            "white",
+            "E1"
+          ],
+          [
+            11,
+            "white",
+            "F2"
+          ],
+          [
+            12,
+            "white",
+            "F3"
+          ],
+          [
+            13,
+            "white",
+            "D1"
+          ],
+          [
+            14,
+            "white",
+            "A4"
+          ],
+          [
+            15,
+            "white",
+            "C2"
+          ],
+          [
+            16,
+            "white",
+            "B4"
+          ],
+          [
+            21,
+            "white",
+            "F2"
+          ],
+          [
+            22,
+            "white",
+            "C2"
+          ]
+        ]
+      },
+      {
+        "difficulty": "novice",
+        "opening": "G4槍",
+        "profile": "TianShi-D5",
+        "viewport": {
+          "width": 1366,
+          "height": 768
+        },
+        "rounds": 21,
+        "winner": "white",
+        "morale": {
+          "white": 70,
+          "black": 0
+        },
+        "mistakes": 11,
+        "eligible": 19,
+        "seconds": 27.35,
+        "sameChain": [
+          [
+            4,
+            "white",
+            "B3"
+          ],
+          [
+            8,
+            "white",
+            "C3"
+          ],
+          [
+            12,
+            "black",
+            "B1"
+          ],
+          [
+            20,
+            "white",
+            "C1"
+          ],
+          [
+            21,
+            "white",
+            "A2"
+          ]
+        ]
+      },
+      {
+        "difficulty": "novice",
+        "opening": "A1盾",
+        "profile": "TianShi-D5",
+        "viewport": {
+          "width": 1366,
+          "height": 768
+        },
+        "rounds": 16,
+        "winner": "white",
+        "morale": {
+          "white": 69,
+          "black": 0
+        },
+        "mistakes": 13,
+        "eligible": 15,
+        "seconds": 27.33,
+        "sameChain": [
+          [
+            5,
+            "white",
+            "C2"
+          ],
+          [
+            11,
+            "white",
+            "D2"
+          ],
+          [
+            12,
+            "white",
+            "B3"
+          ],
+          [
+            13,
+            "white",
+            "B4"
+          ]
+        ]
+      },
+      {
+        "difficulty": "novice",
+        "opening": "E4盾",
+        "profile": "TianShi-D5",
+        "viewport": {
+          "width": 1366,
+          "height": 768
+        },
+        "rounds": 24,
+        "winner": "white",
+        "morale": {
+          "white": 26,
+          "black": 4
+        },
+        "mistakes": 20,
+        "eligible": 23,
+        "seconds": 37.74,
+        "sameChain": [
+          [
+            3,
+            "white",
+            "F3"
+          ],
+          [
+            4,
+            "white",
+            "E4"
+          ],
+          [
+            5,
+            "white",
+            "E3"
+          ],
+          [
+            6,
+            "white",
+            "F5"
+          ],
+          [
+            7,
+            "white",
+            "F3"
+          ],
+          [
+            8,
+            "white",
+            "F2"
+          ],
+          [
+            9,
+            "white",
+            "E4"
+          ],
+          [
+            10,
+            "white",
+            "D3"
+          ],
+          [
+            13,
+            "white",
+            "D2"
+          ],
+          [
+            13,
+            "black",
+            "D4"
+          ],
+          [
+            14,
+            "white",
+            "E5"
+          ],
+          [
+            14,
+            "black",
+            "C2"
+          ],
+          [
+            15,
+            "white",
+            "D3"
+          ],
+          [
+            15,
+            "black",
+            "B2"
+          ],
+          [
+            18,
+            "white",
+            "D4"
+          ],
+          [
+            18,
+            "black",
+            "D2"
+          ],
+          [
+            21,
+            "white",
+            "D3"
+          ],
+          [
+            22,
+            "white",
+            "D4"
+          ],
+          [
+            23,
+            "white",
+            "D3"
+          ]
+        ]
+      },
+      {
+        "difficulty": "standard",
+        "opening": "D4盾",
+        "profile": "A-fix-D5",
+        "viewport": {
+          "width": 1366,
+          "height": 768
+        },
+        "rounds": 24,
+        "winner": "white",
+        "morale": {
+          "white": 42,
+          "black": 26
+        },
+        "mistakes": 6,
+        "eligible": 19,
+        "seconds": 47.17,
+        "sameChain": [
+          [
+            5,
+            "white",
+            "E2"
+          ],
+          [
+            5,
+            "black",
+            "C2"
+          ],
+          [
+            6,
+            "white",
+            "C4"
+          ],
+          [
+            6,
+            "black",
+            "C3"
+          ],
+          [
+            7,
+            "black",
+            "D2"
+          ],
+          [
+            10,
+            "black",
+            "C3"
+          ],
+          [
+            11,
+            "white",
+            "D3"
+          ],
+          [
+            11,
+            "black",
+            "A2"
+          ],
+          [
+            12,
+            "white",
+            "D2"
+          ],
+          [
+            13,
+            "white",
+            "C3"
+          ],
+          [
+            14,
+            "white",
+            "D2"
+          ],
+          [
+            15,
+            "white",
+            "B3"
+          ],
+          [
+            15,
+            "black",
+            "A3"
+          ],
+          [
+            16,
+            "white",
+            "C5"
+          ],
+          [
+            16,
+            "black",
+            "B5"
+          ],
+          [
+            17,
+            "black",
+            "A6"
+          ],
+          [
+            18,
+            "black",
+            "A7"
+          ],
+          [
+            19,
+            "white",
+            "B4"
+          ],
+          [
+            19,
+            "black",
+            "B3"
+          ],
+          [
+            20,
+            "white",
+            "C6"
+          ],
+          [
+            20,
+            "black",
+            "B5"
+          ],
+          [
+            21,
+            "white",
+            "C2"
+          ],
+          [
+            21,
+            "black",
+            "B6"
+          ],
+          [
+            24,
+            "black",
+            "C7"
+          ]
+        ]
+      },
+      {
+        "difficulty": "standard",
+        "opening": "C3槍",
+        "profile": "A-fix-D5",
+        "viewport": {
+          "width": 1366,
+          "height": 768
+        },
+        "rounds": 22,
+        "winner": "black",
+        "morale": {
+          "white": 0,
+          "black": 66
+        },
+        "mistakes": 4,
+        "eligible": 10,
+        "seconds": 33.06,
+        "sameChain": [
+          [
+            7,
+            "black",
+            "D2"
+          ],
+          [
+            12,
+            "black",
+            "C2"
+          ],
+          [
+            13,
+            "black",
+            "D1"
+          ],
+          [
+            14,
+            "black",
+            "C2"
+          ],
+          [
+            15,
+            "black",
+            "E2"
+          ],
+          [
+            20,
+            "black",
+            "D2"
+          ],
+          [
+            21,
+            "black",
+            "D4"
+          ],
+          [
+            22,
+            "black",
+            "C1"
+          ]
+        ]
+      },
+      {
+        "difficulty": "standard",
+        "opening": "D3將",
+        "profile": "A-fix-D5",
+        "viewport": {
+          "width": 1366,
+          "height": 768
+        },
+        "rounds": 24,
+        "winner": "black",
+        "morale": {
+          "white": 1,
+          "black": 27
+        },
+        "mistakes": 2,
+        "eligible": 18,
+        "seconds": 37.91,
+        "sameChain": [
+          [
+            5,
+            "black",
+            "E4"
+          ],
+          [
+            8,
+            "white",
+            "C3"
+          ],
+          [
+            8,
+            "black",
+            "D3"
+          ],
+          [
+            9,
+            "white",
+            "C2"
+          ],
+          [
+            9,
+            "black",
+            "E3"
+          ],
+          [
+            10,
+            "white",
+            "B2"
+          ],
+          [
+            10,
+            "black",
+            "D2"
+          ],
+          [
+            11,
+            "white",
+            "C4"
+          ],
+          [
+            11,
+            "black",
+            "E2"
+          ],
+          [
+            12,
+            "white",
+            "B1"
+          ],
+          [
+            17,
+            "black",
+            "C5"
+          ],
+          [
+            18,
+            "black",
+            "D3"
+          ],
+          [
+            19,
+            "black",
+            "E1"
+          ],
+          [
+            20,
+            "black",
+            "F1"
+          ],
+          [
+            21,
+            "white",
+            "D1"
+          ],
+          [
+            21,
+            "black",
+            "C4"
+          ],
+          [
+            22,
+            "white",
+            "C3"
+          ],
+          [
+            23,
+            "white",
+            "A3"
+          ]
+        ]
+      },
+      {
+        "difficulty": "standard",
+        "opening": "C5盾",
+        "profile": "TianShi-D5",
+        "viewport": {
+          "width": 1366,
+          "height": 768
+        },
+        "rounds": 24,
+        "winner": "black",
+        "morale": {
+          "white": 27,
+          "black": 45
+        },
+        "mistakes": 4,
+        "eligible": 16,
+        "seconds": 58.36,
+        "sameChain": [
+          [
+            7,
+            "white",
+            "E3"
+          ],
+          [
+            7,
+            "black",
+            "E2"
+          ],
+          [
+            8,
+            "white",
+            "F3"
+          ],
+          [
+            8,
+            "black",
+            "E1"
+          ],
+          [
+            9,
+            "black",
+            "B2"
+          ],
+          [
+            10,
+            "black",
+            "F2"
+          ],
+          [
+            11,
+            "white",
+            "D2"
+          ],
+          [
+            11,
+            "black",
+            "F1"
+          ],
+          [
+            12,
+            "white",
+            "G2"
+          ],
+          [
+            12,
+            "black",
+            "E2"
+          ],
+          [
+            13,
+            "white",
+            "E3"
+          ],
+          [
+            13,
+            "black",
+            "G1"
+          ],
+          [
+            14,
+            "white",
+            "D2"
+          ],
+          [
+            14,
+            "black",
+            "F2"
+          ],
+          [
+            15,
+            "white",
+            "E2"
+          ],
+          [
+            15,
+            "black",
+            "C2"
+          ],
+          [
+            16,
+            "black",
+            "B3"
+          ],
+          [
+            17,
+            "black",
+            "C2"
+          ],
+          [
+            18,
+            "white",
+            "D2"
+          ],
+          [
+            19,
+            "white",
+            "D1"
+          ],
+          [
+            20,
+            "white",
+            "C3"
+          ],
+          [
+            21,
+            "white",
+            "E2"
+          ],
+          [
+            22,
+            "white",
+            "B4"
+          ],
+          [
+            22,
+            "black",
+            "D2"
+          ],
+          [
+            23,
+            "white",
+            "G2"
+          ],
+          [
+            23,
+            "black",
+            "F2"
+          ]
+        ]
+      },
+      {
+        "difficulty": "standard",
+        "opening": "D4槍",
+        "profile": "TianShi-D5",
+        "viewport": {
+          "width": 1366,
+          "height": 768
+        },
+        "rounds": 21,
+        "winner": "black",
+        "morale": {
+          "white": 0,
+          "black": 95
+        },
+        "mistakes": 4,
+        "eligible": 14,
+        "seconds": 55.53,
+        "sameChain": [
+          [
+            10,
+            "black",
+            "B4"
+          ],
+          [
+            18,
+            "black",
+            "B1"
+          ],
+          [
+            19,
+            "black",
+            "C4"
+          ],
+          [
+            20,
+            "white",
+            "A5"
+          ],
+          [
+            20,
+            "black",
+            "A4"
+          ],
+          [
+            21,
+            "white",
+            "C5"
+          ],
+          [
+            21,
+            "black",
+            "D5"
+          ]
+        ]
+      },
+      {
+        "difficulty": "standard",
+        "opening": "G4槍",
+        "profile": "TianShi-D5",
+        "viewport": {
+          "width": 1366,
+          "height": 768
+        },
+        "rounds": 24,
+        "winner": "black",
+        "morale": {
+          "white": 13,
+          "black": 34
+        },
+        "mistakes": 4,
+        "eligible": 18,
+        "seconds": 72.83,
+        "sameChain": [
+          [
+            8,
+            "white",
+            "B5"
+          ],
+          [
+            9,
+            "white",
+            "A4"
+          ],
+          [
+            10,
+            "white",
+            "A5"
+          ],
+          [
+            13,
+            "white",
+            "D3"
+          ],
+          [
+            13,
+            "black",
+            "C2"
+          ],
+          [
+            14,
+            "white",
+            "B3"
+          ],
+          [
+            14,
+            "black",
+            "D2"
+          ],
+          [
+            15,
+            "black",
+            "E2"
+          ],
+          [
+            16,
+            "black",
+            "A3"
+          ],
+          [
+            17,
+            "white",
+            "A4"
+          ],
+          [
+            17,
+            "black",
+            "C2"
+          ],
+          [
+            18,
+            "white",
+            "E3"
+          ],
+          [
+            18,
+            "black",
+            "B3"
+          ],
+          [
+            19,
+            "white",
+            "D3"
+          ],
+          [
+            19,
+            "black",
+            "A3"
+          ],
+          [
+            20,
+            "white",
+            "F3"
+          ],
+          [
+            20,
+            "black",
+            "D2"
+          ],
+          [
+            21,
+            "white",
+            "A4"
+          ],
+          [
+            21,
+            "black",
+            "C3"
+          ],
+          [
+            22,
+            "white",
+            "A3"
+          ],
+          [
+            22,
+            "black",
+            "B3"
+          ],
+          [
+            23,
+            "white",
+            "E3"
+          ]
+        ]
+      }
+    ],
+    "campaign": [
+      {
+        "level": "novice",
+        "revision": 26,
+        "stage": 1,
+        "round": 6,
+        "winner": "black",
+        "score": [
+          49,
+          61
+        ],
+        "earned": 1,
+        "progress": [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "actions": 12,
+        "attempt": 1,
+        "extra": false,
+        "seconds": 11.8
+      },
+      {
+        "level": "novice",
+        "revision": 26,
+        "stage": 2,
+        "round": 8,
+        "winner": "white",
+        "score": [
+          41,
+          41
+        ],
+        "earned": 3,
+        "progress": [
+          1,
+          3,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "actions": 16,
+        "attempt": 1,
+        "extra": false,
+        "seconds": 15.4
+      },
+      {
+        "level": "advanced",
+        "revision": 26,
+        "stage": 3,
+        "round": 16,
+        "winner": "white",
+        "score": [
+          82,
+          0
+        ],
+        "earned": 7,
+        "progress": [
+          1,
+          3,
+          7,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "actions": 32,
+        "attempt": 1,
+        "extra": false,
+        "seconds": 42.3
+      },
+      {
+        "level": "advanced",
+        "revision": 26,
+        "stage": 4,
+        "round": 6,
+        "winner": "white",
+        "score": [
+          51,
+          48
+        ],
+        "earned": 5,
+        "progress": [
+          1,
+          3,
+          7,
+          5,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "actions": 12,
+        "attempt": 1,
+        "extra": false,
+        "seconds": 22.5
+      },
+      {
+        "level": "advanced",
+        "revision": 26,
+        "stage": 5,
+        "round": 8,
+        "winner": "white",
+        "score": [
+          47,
+          46
+        ],
+        "earned": 5,
+        "progress": [
+          1,
+          3,
+          7,
+          5,
+          5,
+          0,
+          0,
+          0,
+          0
+        ],
+        "actions": 16,
+        "attempt": 1,
+        "extra": false,
+        "seconds": 27.3
+      },
+      {
+        "level": "advanced",
+        "revision": 26,
+        "stage": 5,
+        "round": 8,
+        "winner": "white",
+        "score": [
+          63,
+          18
+        ],
+        "earned": 7,
+        "progress": [
+          1,
+          3,
+          7,
+          5,
+          7,
+          0,
+          0,
+          0,
+          0
+        ],
+        "actions": 16,
+        "attempt": 2,
+        "extra": true,
+        "seconds": 24.2
+      },
+      {
+        "level": "advanced",
+        "revision": 26,
+        "stage": 5,
+        "round": 8,
+        "winner": "white",
+        "score": [
+          41,
+          35
+        ],
+        "earned": 5,
+        "progress": [
+          1,
+          3,
+          7,
+          5,
+          7,
+          0,
+          0,
+          0,
+          0
+        ],
+        "actions": 16,
+        "attempt": 3,
+        "extra": true,
+        "seconds": 20.6
+      },
+      {
+        "level": "advanced",
+        "revision": 26,
+        "stage": 5,
+        "round": 8,
+        "winner": "white",
+        "score": [
+          58,
+          33
+        ],
+        "earned": 7,
+        "progress": [
+          1,
+          3,
+          7,
+          5,
+          7,
+          0,
+          0,
+          0,
+          0
+        ],
+        "actions": 16,
+        "attempt": 4,
+        "extra": true,
+        "seconds": 24.3
+      },
+      {
+        "level": "standard",
+        "revision": 26,
+        "stage": 6,
+        "round": 24,
+        "winner": "white",
+        "score": [
+          42,
+          29
+        ],
+        "earned": 3,
+        "progress": [
+          1,
+          3,
+          7,
+          5,
+          7,
+          3,
+          0,
+          0,
+          0
+        ],
+        "actions": 48,
+        "attempt": 1,
+        "extra": false,
+        "seconds": 81.5
+      },
+      {
+        "level": "standard",
+        "revision": 26,
+        "stage": 7,
+        "round": 6,
+        "winner": "black",
+        "score": [
+          21,
+          64
+        ],
+        "earned": 0,
+        "progress": [
+          1,
+          3,
+          7,
+          5,
+          7,
+          3,
+          0,
+          0,
+          0
+        ],
+        "actions": 12,
+        "attempt": 1,
+        "extra": false,
+        "seconds": 30.5
+      },
+      {
+        "level": "standard",
+        "revision": 26,
+        "stage": 7,
+        "round": 6,
+        "winner": "white",
+        "score": [
+          42,
+          35
+        ],
+        "earned": 1,
+        "progress": [
+          1,
+          3,
+          7,
+          5,
+          7,
+          3,
+          1,
+          0,
+          0
+        ],
+        "actions": 12,
+        "attempt": 2,
+        "extra": false,
+        "seconds": 23.5
+      },
+      {
+        "level": "standard",
+        "revision": 26,
+        "stage": 7,
+        "round": 6,
+        "winner": "white",
+        "score": [
+          40,
+          35
+        ],
+        "earned": 1,
+        "progress": [
+          1,
+          3,
+          7,
+          5,
+          7,
+          3,
+          1,
+          0,
+          0
+        ],
+        "actions": 12,
+        "attempt": 3,
+        "extra": true,
+        "seconds": 19.9
+      },
+      {
+        "level": "standard",
+        "revision": 26,
+        "stage": 7,
+        "round": 6,
+        "winner": "white",
+        "score": [
+          40,
+          36
+        ],
+        "earned": 1,
+        "progress": [
+          1,
+          3,
+          7,
+          5,
+          7,
+          3,
+          1,
+          0,
+          0
+        ],
+        "actions": 12,
+        "attempt": 4,
+        "extra": true,
+        "seconds": 19.9
+      },
+      {
+        "level": "standard",
+        "revision": 26,
+        "stage": 7,
+        "round": 6,
+        "winner": "white",
+        "score": [
+          61,
+          36
+        ],
+        "earned": 5,
+        "progress": [
+          1,
+          3,
+          7,
+          5,
+          7,
+          3,
+          5,
+          0,
+          0
+        ],
+        "actions": 12,
+        "attempt": 5,
+        "extra": true,
+        "seconds": 21.4
+      },
+      {
+        "level": "standard",
+        "revision": 26,
+        "stage": 7,
+        "round": 6,
+        "winner": "black",
+        "score": [
+          40,
+          55
+        ],
+        "earned": 0,
+        "progress": [
+          1,
+          3,
+          7,
+          5,
+          7,
+          3,
+          5,
+          0,
+          0
+        ],
+        "actions": 12,
+        "attempt": 6,
+        "extra": true,
+        "seconds": 21.5
+      },
+      {
+        "level": "standard",
+        "revision": 26,
+        "stage": 8,
+        "round": 8,
+        "winner": "white",
+        "score": [
+          48,
+          34
+        ],
+        "earned": 7,
+        "progress": [
+          1,
+          3,
+          7,
+          5,
+          7,
+          3,
+          5,
+          7,
+          0
+        ],
+        "actions": 16,
+        "attempt": 1,
+        "extra": false,
+        "seconds": 50.4
+      },
+      {
+        "level": "hard",
+        "revision": 26,
+        "stage": 9,
+        "round": 24,
+        "winner": "white",
+        "score": [
+          47,
+          15
+        ],
+        "earned": 7,
+        "progress": [
+          1,
+          3,
+          7,
+          5,
+          7,
+          3,
+          5,
+          7,
+          7
+        ],
+        "actions": 48,
+        "attempt": 1,
+        "extra": false,
+        "seconds": 216
+      }
+    ],
+    "controls": [
+      {
+        "viewport": {
+          "width": 375,
+          "height": 844
+        },
+        "duel": {
+          "one": [
+            [
+              8,
+              11
+            ],
+            {
+              "white": 50,
+              "black": 50
+            },
+            "direct"
+          ],
+          "history": 1,
+          "actions": 2,
+          "visible": false
+        },
+        "paths": [
+          "D4 → D5盾兵　分配 3，目標來襲合計 3，實扣 1 HP",
+          "D4 → D3盾兵　分配 4，目標來襲合計 4，實扣 1 HP"
+        ],
+        "timing": {
+          "pre": "第1輪交戰中",
+          "visible": true,
+          "mode": "direct",
+          "post": "第1輪已結算。D4槍 HP 10→10→8；D5盾 HP 14→14→11；D4→D5攻擊份額6，實扣HP見目標；D5→D4攻擊份額3，實扣HP見目標；白方士氣50→50；黑方士氣50→50",
+          "history": 1
+        },
+        "oldSave": true
+      },
+      {
+        "viewport": {
+          "width": 1366,
+          "height": 768
+        },
+        "duel": {
+          "one": [
+            [
+              8,
+              11
+            ],
+            {
+              "white": 50,
+              "black": 50
+            },
+            "direct"
+          ],
+          "history": 1,
+          "actions": 2,
+          "visible": false
+        },
+        "paths": [
+          "D4 → D5盾兵　分配 3，目標來襲合計 3，實扣 1 HP",
+          "D4 → D3盾兵　分配 4，目標來襲合計 4，實扣 1 HP"
+        ],
+        "timing": {
+          "pre": "第1輪交戰中",
+          "visible": true,
+          "mode": "direct",
+          "post": "第1輪已結算。D4槍 HP 10→10→8；D5盾 HP 14→14→11；D4→D5攻擊份額6，實扣HP見目標；D5→D4攻擊份額3，實扣HP見目標；白方士氣50→50；黑方士氣50→50",
+          "history": 1
+        },
+        "oldSave": true
+      }
+    ],
+    "loopback": [
+      {
+        "label": "empty",
+        "hash": "25ea59578af6a4f4f1f4a49eaae5756ac2e1ffef867ee8fdc16b86f33a276e9a",
+        "round": 1,
+        "actions": 0,
+        "morale": {
+          "white": 50,
+          "black": 50
+        },
+        "link": {
+          "white": null,
+          "black": null
+        }
+      },
+      {
+        "label": "R1",
+        "hash": "6aa7e520067286f08d26eece6f10a370638cfba56a6de88a1a1f0f479b23833c",
+        "round": 2,
+        "actions": 2,
+        "morale": {
+          "white": 50,
+          "black": 50
+        },
+        "link": {
+          "white": null,
+          "black": null
+        }
+      },
+      {
+        "label": "R2",
+        "hash": "709fd4343bd7b5dc3a0f51452eb66b7da2169f834855bda522b1e21e71d08ea6",
+        "round": 3,
+        "actions": 4,
+        "morale": {
+          "white": 52,
+          "black": 52
+        },
+        "link": {
+          "white": 4,
+          "black": 3
+        }
+      },
+      {
+        "label": "restored",
+        "hash": "709fd4343bd7b5dc3a0f51452eb66b7da2169f834855bda522b1e21e71d08ea6",
+        "round": 3,
+        "actions": 4,
+        "morale": {
+          "white": 52,
+          "black": 52
+        },
+        "link": {
+          "white": 4,
+          "black": 3
+        }
+      },
+      {
+        "label": "R3",
+        "hash": "0e8553328a88fa9de2035fe0aeff3d84a8b790e518b4b998382a3386fac5a80c",
+        "round": 4,
+        "actions": 6,
+        "morale": {
+          "white": 53,
+          "black": 53
+        },
+        "link": {
+          "white": 5,
+          "black": 6
+        }
+      }
+    ]
+  }
+}

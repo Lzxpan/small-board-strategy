@@ -58,13 +58,22 @@
     return side(event.side)+'對'+side(target?.owner || R.other(event.side))+' '+event.coord+
       (target ? ' '+name(target.type) : '')+' '+label;
   }
+  function skillName(k,rules) {
+    return (k?.art ? J.arts[k.skill]?.name : rules.skills[k?.skill]?.name) || '技能';
+  }
+  function formationCause(event) {
+    if(event.kind==='link')return event.repeat?'接續上輪已得分的同串':'新舊友棋相連，至少一枚接敵，共兩氣以上且兩枚都存活';
+    if(event.kind==='rescue')return '接回一氣的接敵友軍，救至至少兩氣並存活';
+    if(event.kind==='pressure')return '敵軍只剩一氣且存活';
+    return '敵軍零氣且存活，已領逼氣只補差額';
+  }
   function roundEntry(state, r) {
     const rules = R.settingsFor(state);
     const actions = opening(state, r.round, r.weather?.rolls, r.moves, r.visual?.before);
     for (const s of R.SIDES) {
       const k = r.skills.find(k => k.side === s);
       if (!k) { actions.push(side(s) + '不放技能'); continue; }
-      const skill = k.art ? J.arts[k.skill].name : rules.skills[k.skill]?.name || '技能';
+      const skill = skillName(k,rules);
       const text = [side(s), k.actor, skill].filter(Boolean).join(' ');
       actions.push(k.status === 'activated'
         ? text + (k.target ? ' → ' + k.target + ' 實補 ' + k.amount + ' HP' : '') + '，實扣 ' + k.cost + ' 士氣'
@@ -86,13 +95,19 @@
     for (const s of r.surrounds) {
       const label = R.formationNames[s.kind] || '包圍';
       outcomes.push(formationText(s, r.hp) + ' ' + signed(s.award) +
-        (s.reason === label+'得分' ? '' : '（' + s.reason + '）'));
+        (s.award>0 && (s.kind==='link'||s.kind==='rescue') ? '（'+formationCause(s)+'）' : s.reason === label+'得分' ? '' : '（' + s.reason + '）'));
     }
     const {white:w, black:b} = r.morale;
     const ledger = [['起始',w.start,b.start]];
     const labels = {withdrawal:'撤回', skill:'技能', ...R.formationNames, kills:'擊殺', losses:'陣亡'};
     for (const [key,label] of Object.entries(labels)) {
-      if (w[key] || b[key]) ledger.push([label,signed(w[key]),signed(b[key])]);
+      if (!w[key] && !b[key]) continue;
+      const value = s => {
+        const amount = signed(r.morale[s][key]);
+        if(key!=='skill'||!r.morale[s].skill)return amount;
+        return skillName(r.skills.find(k=>k.side===s),rules)+' '+amount;
+      };
+      ledger.push([label,value('white'),value('black')]);
     }
     if (w.unclamped !== w.final || b.unclamped !== b.final) ledger.push(['限制前',w.unclamped,b.unclamped]);
     ledger.push(['最終',w.final,b.final]);
@@ -125,5 +140,5 @@
     if (result) lines.push('', result.title+'　白 '+result.white+'／黑 '+result.black, result.reason);
     return lines.join('\n');
   }
-  return {build,plain,lead,roundEntry,formationText};
+  return {build,plain,lead,roundEntry,formationText,formationCause,skillName};
 });

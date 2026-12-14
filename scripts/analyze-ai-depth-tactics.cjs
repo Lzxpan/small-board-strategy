@@ -1,8 +1,7 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),crypto=require('node:crypto');
 const R=require('../rules.js'),out=process.argv[2]||'/tmp/fangcun-ai-depth-tactics';fs.mkdirSync(out,{recursive:true});
-// Rebuild legal public decisions under the current protocol. The archived
-// fc-rules-7 positions cannot be used as live states by the v8 engine.
+// Historical v26 experiment. Keep both the AI and formation policy frozen.
 const J=require('../campaign'),results=[];
 const dice=require('../test/fixtures/formation-100-v0.1.20.json');
 const gate=require('../test/fixtures/gate3-defense-v0.1.25.json');
@@ -12,6 +11,7 @@ function positionsFrom(line) {
   const book=J.empty();book.seals.fill(1,0,2);book.trained=gate.trained;
   J.setup(state,book,3);
  }
+ state.rulesVersion='fc-rules-8';state.aiRevision=26;delete state.linkAnchor;
  const positions=[];
  for(const row of line.rounds||line.rows){
   if(row.dice)assert.ok(R.setRoundWeather(state,row.dice).ok);
@@ -43,5 +43,5 @@ for(const [index,position]of plan.positions.entries()){
  results.push({index,archivePair:position.archivePair,round:position.round,levels,ablations});
 }
 const changed={};for(const [a,b]of[['novice','advanced'],['advanced','standard'],['standard','hard']])changed[a+'-'+b]=results.filter(r=>JSON.stringify([r.levels[a].choice.move,r.levels[a].choice.skill])!==JSON.stringify([r.levels[b].choice.move,r.levels[b].choice.skill])).length;
-const mistakeRates={};for(const difficulty of Object.keys(R.AI_LEVELS)){const pool=[{move:{kind:'deploy',unitType:'shield',x:0,y:0},skill:null,value:20,immediateRank:0,outcomeRank:0},{move:{kind:'deploy',unitType:'spear',x:1,y:0},skill:null,value:10,immediateRank:0,outcomeRank:0}],random=R.aiRandom({gameId:'frequency',round:1,revision:0},'black');let mistakes=0;for(let i=0;i<10000;i++)mistakes+=R.pickAiChoice(pool,random,{difficulty}).decision.mistake?1:0;mistakeRates[difficulty]={eligibleSamples:10000,mistakes,rate:mistakes/10000};}
+const mistakeRates={};for(const difficulty of Object.keys(R.AI_LEVELS)){const pool=[{move:{kind:'deploy',unitType:'shield',x:0,y:0},skill:null,value:20,immediateRank:0,outcomeRank:0},{move:{kind:'deploy',unitType:'spear',x:1,y:0},skill:null,value:10,immediateRank:0,outcomeRank:0}],random=R.aiRandom({gameId:'frequency',round:1,revision:0},'black');let mistakes=0;for(let i=0;i<10000;i++)mistakes+=R.pickAiChoice(pool,random,{difficulty,aiRevision:26}).decision.mistake?1:0;mistakeRates[difficulty]={eligibleSamples:10000,mistakes,rate:mistakes/10000};}
 const report={kind:'20 fc-rules-8 public positions from v0.1.20 weather and v0.1.25 campaign records, not new games; no hidden skills supplied',sourceSha256:crypto.createHash('sha256').update(fs.readFileSync(path.join(__dirname,'../rules.js'))).digest('hex'),positions:results.length,changed,depthAblations:Object.fromEntries(['standard','hard'].map(d=>[d,results.filter(r=>r.ablations[d].changed).length])),mistakeRates,results};fs.writeFileSync(path.join(out,'report.json'),JSON.stringify(report,null,2));console.log(JSON.stringify({positions:report.positions,changed,depthAblations:report.depthAblations,mistakeRates}));

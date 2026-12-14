@@ -200,6 +200,16 @@ export function validPublicState(state, config) {
     return true;
   }
   if (state.lastSettlement != null && !validSettlement(state.lastSettlement)) return false;
+  if (config.shape?.repeat!=null) {
+    const anchor=state.linkAnchor;
+    if(!anchor || Object.keys(anchor).length!==2) return false;
+    for(const player of ['white','black']){
+      const paid=state.lastSettlement?.surrounds.filter(row=>row.side===player && row.kind==='link' && row.award>0) || [];
+      if(paid.length>1 || anchor[player] !== (paid[0]?.id??null)) return false;
+      if(paid.length && (!state.units.some(u=>u.id===anchor[player] && u.owner===player && u.linkScored)
+          || state.lastSettlement.round!==state.round-(state.done?0:1)))return false;
+    }
+  }
   if (!Array.isArray(state.roundHistory) || state.roundHistory.length>config.roundLimit || state.roundHistory.some(item=>!validSettlement(item)||item.round>state.round)
     || new Set(state.roundHistory.map(item=>item.round)).size!==state.roundHistory.length) return false;
   return ['white', 'black'].every(player => {

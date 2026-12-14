@@ -60,7 +60,7 @@ function setSheet(title,html){
 function passOptions(stage,mission){
   const goal=Jianghu.goals[stage.objective];
   const alternative=mission?`<p class="lesson-option"><b>任務通關 · 1 枚戰印</b><br>${Jianghu.missions[stage.id]}</p>`:'';
-  return `<p>贏得對戰即可通關。勝出時，${goal}、部署將軍並存活各加 1 枚戰印。</p>${alternative}`;
+  return `<p><b>過關條件</b>　贏得對戰即可通關。</p>${alternative}<p><b>額外戰印</b>　勝出時，${goal}、部署將軍並存活各加 1 枚戰印。</p>`;
 }
 function showStages(id){
   const J=Jianghu,stage=J.stages[id-1],n=J.clears(book);
@@ -110,6 +110,7 @@ function lessonLines(){
     const {rounds,morale}=Jianghu.defense;
     const n=Jianghu.linkRounds(G),need=Math.max(0,rounds-n),left=c.limit-G.roundHistory.length;
     return [`連氣或解圍 ${n}/${rounds} 輪　·　終局守住 ${morale} 士氣`,
+      ...(!need&&left>0?[`得分輪數已達標，還剩 ${left} 輪。守住士氣，輪滿才判定任務。`]:[]),
       ...(need>left?['得分輪數已不足，贏下對戰仍可通關。']:[])];
   }
   if(G.round===1&&!G.done)return ['下 A2 盾接上 A1，讓雙盾活過首輪。'];
