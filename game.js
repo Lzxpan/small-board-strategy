@@ -885,8 +885,59 @@ function renderRoundHeader() {
   $('#actionTitle').textContent = G.phase === 'reveal' ? '等待技能揭露' : G.done ? '戰局結算' : '佈陣與暗選技能';
 }
 
+// 僅限 GitHub Pages 網頁對局，統計失敗不影響遊戲。
+function startPresence() {
+  const key = "workshop.small-board-strategy.v1";
+  let stopped = false;
+  function browserId() {
+    let id = localStorage.getItem(key);
+    if (!id) {
+      id = crypto.randomUUID();
+      localStorage.setItem(key, id);
+    }
+    return localStorage.getItem(key) === id ? id : null;
+  }
+  async function report() {
+    if (document.hidden || !navigator.onLine) return;
+    try {
+      const id = navigator.locks ? await navigator.locks.request(key, browserId) : browserId();
+      if (!id || stopped || document.hidden) return;
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 8000);
+      try {
+        await fetch("https://tools-creative-workshop.lzxpan.chatgpt.site/api/games/small-board-strategy", {
+          method: "POST", body: id, credentials: "omit", referrerPolicy: "no-referrer",
+          redirect: "error", signal: controller.signal
+        });
+      } finally { clearTimeout(timeout); }
+    } catch { /* 無法使用本機儲存或網路時略過。 */ }
+  }
+  report();
+  const timer = setInterval(report, 25000);
+  document.addEventListener("visibilitychange", report);
+  window.addEventListener("online", report);
+  return () => {
+    stopped = true;
+    clearInterval(timer);
+    document.removeEventListener("visibilitychange", report);
+    window.removeEventListener("online", report);
+  };
+}
+
+let stopPresence;
+function syncPresence() {
+  if (location.origin !== "https://lzxpan.github.io") return;
+  const live = !G.done && $('#homeScreen').hidden && (!isOnline() || (net?.ready && playingMatch(net)));
+  if (live && !stopPresence) stopPresence = startPresence();
+  if (!live && stopPresence) {
+    stopPresence();
+    stopPresence = null;
+  }
+}
+
 function render() {
   if (!G) return;
+  syncPresence();
   const focused = document.activeElement;
   const focusCell = focused?.classList.contains('cell') ? { x: focused.dataset.x, y: focused.dataset.y } : null;
   const focusSelector = focused?.id ? `#${focused.id}` : focused?.dataset?.unitType ? `[data-unit-type="${focused.dataset.unitType}"]${focused.dataset.unitId ? `[data-unit-id="${focused.dataset.unitId}"]` : ':not([data-unit-id])'}` : focused?.dataset?.skillChoice ? `[data-skill-choice="${focused.dataset.skillChoice}"]` : focused?.dataset?.moveSelection ? `[data-move-selection="${focused.dataset.moveSelection}"]` : null;
